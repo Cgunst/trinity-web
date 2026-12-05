@@ -31,7 +31,10 @@ export function buildIcs(opts: {
 }): string {
   const now = stamp(new Date());
   const start = new Date(opts.startIso);
-  const end = opts.endIso ? new Date(opts.endIso) : new Date(start.getTime() + 3600 * 1000);
+  // All-day events: DTEND is exclusive, so default to start + 1 day.
+  const end = opts.endIso
+    ? new Date(opts.endIso)
+    : new Date(start.getTime() + (opts.allDay ? 24 : 1) * 3600 * 1000);
   let dtstart: string;
   let dtend: string;
   if (opts.allDay) {

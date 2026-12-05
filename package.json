@@ -16,6 +16,7 @@
     "@fontsource/atkinson-hyperlegible": "^5.2.5",
     "@fontsource/literata": "^5.2.5",
     "astro": "^5.16.0",
+    "node-ical": "^0.27.7",
     "typescript": "^5.9.0"
   }
 }
