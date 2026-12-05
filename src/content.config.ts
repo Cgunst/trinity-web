@@ -121,7 +121,7 @@ async function gcalEntries(): Promise<Array<{ id: string; data: Record<string, u
   }
 }
 
-const eventSchema = z.object({
+const eventBaseSchema = z.object({
   title: z.string(),
   start: z.string(),
   end: z.string().optional(),
@@ -129,6 +129,7 @@ const eventSchema = z.object({
   category: z.enum(['worship', 'bible-study', 'community', 'market', 'groups']),
   room: reference('rooms').optional(),
   entrance: z.string().optional(),
+  entranceConfirmed: z.boolean().optional(),
   summary: z.string(),
   featured: z.boolean().default(false),
   outreachNote: z.string().optional(),
@@ -141,6 +142,14 @@ const eventSchema = z.object({
   dateLabel: z.string().optional(),
 });
 
+/** Markdown events: `sample: true` implies `dateConfirmed: false`. */
+const eventSchema = eventBaseSchema.transform((data) => ({
+  ...data,
+  // A sample event is by definition unconfirmed: it can never produce an .ics,
+  // a Google Calendar link, a /events.ics entry, or a This-Week placement.
+  dateConfirmed: data.dateConfirmed && !data.sample,
+}));
+
 const events = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/events' }),
   schema: eventSchema,
@@ -148,7 +157,7 @@ const events = defineCollection({
 
 const gcalEvents = defineCollection({
   loader: async () => (await gcalEntries()).map((e) => ({ id: e.id, data: e.data })),
-  schema: eventSchema.omit({ room: true }),
+  schema: eventBaseSchema.omit({ room: true }),
 });
 
 const rooms = defineCollection({
@@ -159,6 +168,8 @@ const rooms = defineCollection({
     roomNumber: z.string().optional(),
     building: z.string().default('Trinity Community Center'),
     capacity: z.number().optional(),
+    /** Capacity may only be published from posted occupancy limits. */
+    capacityConfirmed: z.boolean().optional(),
     features: z.array(z.string()).default([]),
     photo: z.string().optional(),
     mapId: z.string().optional(),

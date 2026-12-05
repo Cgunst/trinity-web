@@ -89,6 +89,18 @@ it's friendly-voice marketing copy that should get a human sign-off.
 | Farmers market events | "While you're here, see what else happens at the community center — you're always welcome at worship with us, too." | Pastor |
 | Bible study event | "Bible study is open to everyone, whether you've read the Bible or never opened it." | Pastor |
 | Site meta description | Homepage `<meta>` description wording | Office |
+| Visit FAQ | "You won't be singled out, asked to stand, or asked to give." | Pastor |
+| Visit FAQ | "You'll see everything from jeans to dresses." | Pastor |
+| Visit FAQ | "About an hour." (service length phrasing) | Pastor |
+| Visit FAQ | "Yes — wiggles and all." (kids welcome phrasing) | Pastor |
+| Give page | "Offering plates are passed during worship…" | Pastor / treasurer |
+| Pantry page | "no questions asked" phrasing | Office / committee |
+| Visit page | Which entrance/door visitors should use (replaced invented "main road-facing entrance") | Cody / office |
+| Visit page | Parking location (replaced invented "lot off County Rd S") | Cody / office |
+| Rooms | Real room names (former Meeting Room A/B and others) | Committee |
+| Rooms | Capacities — only from posted occupancy limits (all invented numbers removed) | Committee |
+| Rooms | Room features lists (all invented lists removed) | Committee |
+| Events | Which entrance/door each event uses (all invented values removed) | Office |
 
 Note: "A gathering place for the Town of Herman and the Hartford area" (TCC pages) comes from
 docs/PLAN.md §6.6 and is not treated as invented.

@@ -1,5 +1,6 @@
 ---
 sample: true
+dateConfirmed: false
 title: "Lent Midweek Service"
 category: worship
 start: "2027-02-17T19:00:00-06:00"
