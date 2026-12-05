@@ -12,7 +12,8 @@
     "test": "vitest run",
     "facts": "node scripts/check-facts.mjs",
     "exif": "node scripts/strip-exif.mjs --check",
-    "exif:strip": "node scripts/strip-exif.mjs"
+    "exif:strip": "node scripts/strip-exif.mjs",
+    "prepare": "simple-git-hooks"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",
@@ -24,6 +25,10 @@
     "typescript": "^5.9.0"
   },
   "devDependencies": {
+    "simple-git-hooks": "^2.14.0",
     "vitest": "^5.1.2"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "node scripts/pre-commit-exif.mjs"
   }
 }

@@ -26,7 +26,7 @@ const description = `${data.name} at Trinity Community Center — capacity, feat
       <tbody>
         <tr><th scope="row">Room</th><td>{data.name}{data.nameConfirmed ? '' : ' [[TODO: confirm room name]]'}{data.roomNumber ? ` (${data.roomNumber})` : ''}</td></tr>
         <tr><th scope="row">Building</th><td>{data.building}</td></tr>
-        <tr><th scope="row">Capacity</th><td>{data.capacityConfirmed && data.capacity ? `About ${data.capacity} (posted occupancy limit)` : '[[TODO: confirm capacity from posted occupancy limit]]'}</td></tr>
+        <tr><th scope="row">Capacity</th><td>{data.capacityConfirmed && data.capacity ? `Posted limit: ${data.capacity}` : '[[TODO: confirm capacity from posted occupancy limit]]'}</td></tr>
         <tr><th scope="row">Features</th><td>{data.features.length ? data.features.join(', ') : '—'}</td></tr>
         <tr><th scope="row">Accessible</th><td>{data.accessible ? 'Yes' : '[[TODO: confirm]]'}</td></tr>
         <tr><th scope="row">On the map</th><td><a href={`${withBase('/community-center/map/')}?room=${data.mapId || room.id}`}>Show on the building map</a></td></tr>

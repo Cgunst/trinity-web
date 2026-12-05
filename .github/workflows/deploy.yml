@@ -24,6 +24,8 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true   # first run enables Pages with source = GitHub Actions
+      - name: EXIF guard (no dirty image may deploy)
+        run: node scripts/strip-exif.mjs --check
       - uses: withastro/action@v3
 
       # Optional: merge a public Google Calendar ICS into the events collection.

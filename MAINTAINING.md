@@ -37,9 +37,16 @@ Photos live in `src/assets/photos/`. Pages reference them by file name:
    fails if a photo file exists without alt text**.
 4. Commit. The site renders a responsive AVIF/WebP `<Picture>` automatically;
    if the file doesn't exist yet, the neutral placeholder shows instead.
-5. EXIF safety: `scripts/strip-exif.mjs` runs in CI and strips/flags any EXIF
-   (GPS location, device info) in images under `src/assets/` and `public/`.
-   Locally: `npm run exif:strip` before committing, or `npm run exif` to check.
+5. EXIF safety: **CI fails the build** (`strip-exif.mjs --check`, in both the
+   quality gate and the deploy workflow) if any committed image still carries
+   EXIF (GPS location, device info) — CI never strips, because the original
+   would remain in git history. A **pre-commit hook** (simple-git-hooks,
+   installed via `npm install`) strips staged images and re-stages them on
+   your machine before they're ever committed. Manual fallback:
+   `npm run exif:strip` (strip) or `npm run exif` (check only).
+   HEIC/HEIF files are rejected outright — convert iPhone photos to JPEG.
+   `tests/exif.test.ts` proves the fixture-with-GPS → check-fails →
+   strip-passes cycle.
 
 ## Switch the forms on (Formspree / Basin)
 

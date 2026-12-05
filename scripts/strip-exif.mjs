@@ -15,9 +15,14 @@ import { readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import sharp from 'sharp';
 
-const IMG_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.tif', '.tiff']);
+const IMG_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.tif', '.tiff', '.heic', '.heif']);
+// HEIC/HEIF are rejected outright: iPhone default format, unsupported for publishing.
+const REJECT_EXT = new Set(['.heic', '.heif']);
 const DIRS = ['src/assets', 'public'];
 const checkOnly = process.argv.includes('--check');
+// Explicit file arguments (used by the pre-commit hook) narrow the scan.
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const scope = args.length ? args : DIRS;
 
 function* walk(dir) {
   let entries;
@@ -35,7 +40,15 @@ function* walk(dir) {
 }
 
 const withExif = [];
-for (const file of [...DIRS.flatMap((d) => [...walk(d)])]) {
+const rejected = [];
+const residual = [];
+for (const file of [...scope.flatMap((d) => (statSync(d).isDirectory() ? [...walk(d)] : [d]))]) {
+  const ext = extname(file).toLowerCase();
+  if (REJECT_EXT.has(ext)) {
+    rejected.push(file);
+    console.error(`FAIL: ${file} — HEIC/HEIF images are not accepted in this repo (iPhone default format). Convert to JPEG first.`);
+    continue;
+  }
   try {
     const meta = await sharp(file).metadata();
     // Any EXIF block (incl. GPS) or other metadata segments counts.
@@ -52,8 +65,7 @@ for (const file of [...DIRS.flatMap((d) => [...walk(d)])]) {
       // Verify
       const recheck = await sharp(file).metadata();
       if (recheck.exif || recheck.iptc || recheck.xmp) {
-        console.error(`FAIL: ${file} still has EXIF after stripping`);
-        process.exitCode = 1;
+        residual.push(file);
       }
     }
   } catch (err) {
@@ -61,10 +73,10 @@ for (const file of [...DIRS.flatMap((d) => [...walk(d)])]) {
   }
 }
 
-if (withExif.length && checkOnly) {
-  console.error(`FAIL: ${withExif.length} image(s) contain EXIF metadata (GPS/device data):`);
-  for (const f of withExif) console.error(`  - ${f}`);
-  console.error('Run `node scripts/strip-exif.mjs` to strip them, then re-commit.');
+if (checkOnly ? (withExif.length || rejected.length) > 0 : residual.length || rejected.length) {
+  console.error(`FAIL: ${checkOnly ? withExif.length : residual.length} image(s) contain EXIF metadata (GPS/device data), ${rejected.length} rejected HEIC/HEIF:`);
+  for (const f of [...(checkOnly ? withExif : residual), ...rejected]) console.error(`  - ${f}`);
+  console.error('Run `npm run exif:strip` to strip them (or convert HEIC to JPEG), then re-commit.');
   process.exit(1);
 }
-if (!process.exitCode) console.log(`strip-exif OK — ${checkOnly ? 'no' : 'no remaining'} EXIF metadata in src/assets or public.`);
+if (!process.exitCode) console.log(`strip-exif OK — ${checkOnly ? 'no' : 'no remaining'} EXIF metadata in scope.`);

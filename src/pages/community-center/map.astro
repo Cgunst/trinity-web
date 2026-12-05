@@ -60,14 +60,14 @@ const description =
             <tr
               data-room={room.data.mapId || room.id}
               data-name={room.data.name}
-              data-capacity={room.data.capacityConfirmed && room.data.capacity ? `About ${room.data.capacity} (posted occupancy limit)` : ''}
+              data-capacity={room.data.capacityConfirmed && room.data.capacity ? `Posted limit: ${room.data.capacity}` : ''}
               data-features={room.data.features.join(', ')}
               data-description={room.data.description}
               data-href={withBase(`/community-center/spaces/${room.id}/`)}
             >
               <td>{room.data.name}{room.data.nameConfirmed ? '' : ' [[TODO: confirm room name]]'}</td>
               <td>{room.data.building}</td>
-              <td>{room.data.capacityConfirmed && room.data.capacity ? `About ${room.data.capacity} (posted)` : '[[TODO: confirm]]'}</td>
+              <td>{room.data.capacityConfirmed && room.data.capacity ? `Posted limit: ${room.data.capacity}` : '[[TODO: confirm]]'}</td>
               <td>{room.data.features.join(', ') || '—'}</td>
               <td><a href={withBase(`/community-center/spaces/${room.id}/`)}>Room page</a></td>
             </tr>
