@@ -21,6 +21,12 @@ jobs:
         run: npx vitest run
       - name: Build
         run: npm run build
+      # Lighthouse/pa11y must measure the production configuration; the deployed
+      # preview site stays noindexed via site.json `preview: true`.
+      - name: Build for gates (preview off)
+        run: SITE_PREVIEW=false npm run build
+        env:
+          SITE_PREVIEW: 'false'
       - name: Internal link check (base path respected)
         run: node scripts/check-links.mjs
 
@@ -76,6 +82,6 @@ jobs:
           npx -y pa11y-ci@3 --config .pa11yci.json --json > pa11y.json 2> pa11y.log || RESULT=fail
           if [ "$RESULT" = "fail" ]; then
             python3 scripts/pa11y_report.py || true
-            tail -20 pa11y.log | while IFS= read -r line; do echo "::error::$line"; done
+            head -5 pa11y.log | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           fi

@@ -15,7 +15,12 @@ interface Props {
 }
 
 const { title, description, area = 'church', pathname = '', ogType = 'website' } = Astro.props;
-const preview = SITE.preview === true;
+// `preview: true` in site.json keeps the prototype out of search engines.
+// CI quality gates override it (SITE_PREVIEW=false) so Lighthouse SEO measures
+// the production configuration; the deployed preview site stays noindexed.
+const preview =
+  SITE.preview === true &&
+  (typeof process === 'undefined' || process.env.SITE_PREVIEW !== 'false');
 
 const fullTitle = `${title} | ${area === 'tcc' ? SITE.tcc.name : SITE.church.name}`;
 const canonical = new URL(withBase(pathname), Astro.site);
