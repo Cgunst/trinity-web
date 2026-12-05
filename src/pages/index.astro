@@ -48,21 +48,26 @@ const description =
   </section>
 
   <section class="section wrap" aria-labelledby="this-week">
-    <h2 id="this-week">{stripHeading}</h2>
     {upcoming.length === 0 ? (
-      <p>No public events on the calendar right now — check back soon, or <a href={withBase('/contact/')}>contact the office</a>.</p>
+      <>
+        <h2 id="this-week">Coming up</h2>
+        <p>No confirmed events on the calendar yet — check back soon, or <a href={withBase('/contact/')}>contact the office</a>.</p>
+      </>
     ) : (
-      <ul>
-        {upcoming.map((e) => (
-          <li>
-            <strong>{formatDate(e.data.start)}</strong> — {e.data.title}
-            {e.data.allDay ? ' (all day)' : `, ${formatTime(e.data.start)}`}
-            · <span class="badge">{stripTag(e.data.category)}</span>
-            {e.data.sample && <span class="badge badge--sample">Sample event — date not confirmed</span>}
-            · <a href={withBase(`/events/${e.id}/`)}>details</a>
-          </li>
-        ))}
-      </ul>
+      <>
+        <h2 id="this-week">{stripHeading}</h2>
+        <ul>
+          {upcoming.map((e) => (
+            <li>
+              <strong>{formatDate(e.data.start)}</strong> — {e.data.title}
+              {e.data.allDay ? ' (all day)' : `, ${formatTime(e.data.start)}`}
+              · <span class="badge">{stripTag(e.data.category)}</span>
+              {e.data.sample && <span class="badge badge--sample">Sample event — date not confirmed</span>}
+              · <a href={withBase(`/events/${e.id}/`)}>details</a>
+            </li>
+          ))}
+        </ul>
+      </>
     )}
   </section>
 
