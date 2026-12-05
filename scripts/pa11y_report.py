@@ -21,4 +21,5 @@ for r in results:
         msg = f"{page} | {i.get('code','')}: {i.get('message','')}".replace("\n", " ")[:380]
         print("::error::" + msg)
         n += 1
-print(f"::error::pa11y total issues: {d.get('total', '?')}, errors: {d.get('errors', '?')}")
+tot = d.get("total", "?") if isinstance(d, dict) else "?"
+print(f"::error::pa11y issues summary total={tot}")
