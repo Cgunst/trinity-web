@@ -29,6 +29,16 @@ jobs:
           SITE_PREVIEW: 'false'
       - name: Internal link check (base path respected)
         run: node scripts/check-links.mjs
+      # Print stylesheet check: nav, footer, buttons and filters must hide
+      # when printing (one-page-fit itself is a manual test — see
+      # docs/REVIEW-CHECKLIST.md task 8).
+      - name: Serve dist (for print check)
+        run: |
+          mkdir ghroot && ln -s ../dist ghroot/trinity-web
+          npx http-server ghroot --silent --port 4321 &
+          sleep 2
+      - name: Print check (Playwright, print media)
+        run: npx playwright install --with-deps chromium && node scripts/print-check.mjs
       # FAIL (never strip) in CI: stripping here would hide the problem while
       # the original with GPS/device data stays in git history.
       - name: EXIF guard (fail on any image with metadata)

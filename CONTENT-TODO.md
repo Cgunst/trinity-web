@@ -2,6 +2,17 @@
 
 Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Update this file (and remove resolved items) as content arrives. Searchable source: `grep -rn "\[\[TODO\|\[\[PHOTO" src/ docs/`.
 
+## Decisions needed from council (before Phase 4 review / cutover)
+
+| # | Decision | Notes | Owner |
+|---|---|---|---|
+| 1 | Naming: "Huilsburg" vs "Hartford" across site, and the YouTube handle @TrinityHuilsburg — keep, change, or both-with-redirect | Plan §2 note; affects every page's name usage and the YouTube link | Council |
+| 2 | Photo & consent policy: what we may photograph/publish; rules for minors; pantry/counseling areas off-limits | Needed before the photo walk produces real images | Council |
+| 3 | Tenant directory approvals: which groups agree to be listed, with what contact info | Each tenant's permission required; currently all unlisted | Council / each tenant |
+| 4 | Rental policy: what we may publish (rules, rates?), and who receives inquiry form messages | /community-center/rent/ shows the form; endpoint pending too | Property Use Committee |
+| 5 | Domain & Wix account ownership: who owns trinityhartfordwi.org registration and the Wix subscription, and who can authorize the Phase 5 cutover | Email (info@/mgorte@) must keep working — MX records checked before DNS changes (docs/CUTOVER.md) | Council / treasurer |
+| 6 | Final website approval: who signs off before the noindex preview flips to the live site | Plan §10 question 1 | Council (+ Pastor for doctrinal pages) |
+
 ## Pastor Gorte (doctrinal/theological — Hermes is not allowed to write these)
 
 - [ ] "What we believe" page copy (`src/content/pages/beliefs.md`)
