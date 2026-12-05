@@ -26,8 +26,10 @@ The `.ics` download, Google Calendar link, homepage "This week" strip, and `/eve
 
 ## Add a photo
 
-Photos live in `src/assets/photos/`. Pages reference them by file name:
-`<PhotoPlaceholder photo="chapel.jpg" alt="..." caption="..." />`
+Photos live in `src/assets/photos/`. Pages reference them by SLUG (no
+extension — jpg/png/webp/avif are all found automatically; the build fails if
+two files share one slug):
+`<PhotoPlaceholder photo="chapel" alt="..." caption="..." />`
 
 1. Take the photo (phone is fine). Put the original in the intake inbox:
    `/home/hermes/wo/trinity-photos-inbox/` (outside the repo). **Never upload

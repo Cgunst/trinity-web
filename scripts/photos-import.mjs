@@ -89,7 +89,7 @@ for (const [file, slug] of pairs) {
   const dest = join(DEST, `${slug}${outExt}`);
   writeFileSync(dest, buf);
   report.push(`imported: ${file} → ${dest} (${check.width}×${check.height}, ${buf.length} bytes, no metadata)`);
-  if (ext !== outExt) report.push(`  note: ${ext} was saved as ${outExt} — update the page's photo="..." prop to "${slug}${outExt}"`);
+  if (ext !== outExt) report.push(`  note: ${ext} was saved as ${outExt} — pages reference the slug "${slug}", no page change needed`);
 }
 console.log('\n=== photos:import report ===');
 for (const line of report) console.log(line);

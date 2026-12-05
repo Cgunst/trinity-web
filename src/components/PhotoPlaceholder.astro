@@ -13,13 +13,24 @@ interface Props {
 
 const { alt, caption, ratio = '3 / 2', photo, eager = false } = Astro.props;
 
-// Photos live in src/assets/photos/ and are referenced by file name.
-// When the named file exists we render a real responsive <Picture>; otherwise
-// the neutral placeholder. Alt text is mandatory either way.
+// Photos live in src/assets/photos/ and are referenced by SLUG only — the
+// extension is resolved automatically (jpg/png/webp/avif). When exactly one
+// file matches we render a real responsive <Picture>; zero matches → the
+// neutral placeholder; more than one → build error (ambiguous). Alt text is
+// mandatory either way.
+const PHOTO_EXT = ['jpg', 'jpeg', 'png', 'webp', 'avif'];
 const modules = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/*', {
   eager: true,
 });
-const found = photo ? modules[`/src/assets/photos/${photo}`]?.default : undefined;
+const matches = photo
+  ? PHOTO_EXT.map((e) => modules[`/src/assets/photos/${photo}.${e}`]?.default).filter(Boolean)
+  : [];
+if (matches.length > 1) {
+  throw new Error(
+    `[photo] ambiguous: multiple files match "${photo}" (${matches.length}). Keep one of ${PHOTO_EXT.map((e) => photo + '.' + e).join(', ')}.`,
+  );
+}
+const found = matches[0];
 if (found && !alt?.trim()) {
   throw new Error(`[photo] ${photo} exists but has no alt text — alt text is required.`);
 }
