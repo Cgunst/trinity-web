@@ -20,7 +20,7 @@ for path in sorted(glob.glob(".lighthouseci/lhr-*.json")):
         parts.append(f"{c}={round(s * 100)}")
         if s < MIN[c]:
             bad.append((c, s))
-    print(f"LH-SCORE [{page}] " + " ".join(parts))
+    print(f"::notice::LH-SCORE [{page}] " + " ".join(parts))
     for c, s in bad:
         failing = []
         for rg in lhr.get("categories", {}).get(c, {}).get("auditRefs", []):
