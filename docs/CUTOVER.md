@@ -1,0 +1,45 @@
+# Cutover checklist — www.trinityhartfordwi.org from Wix to GitHub Pages
+
+> **DOCUMENT ONLY. DO NOT EXECUTE without approval.** The checklist below records the agreed plan; DNS and domain actions are explicitly out of scope for Hermes.
+
+## Before touching DNS
+
+- [ ] Confirm who owns the `trinityhartfordwi.org` registration and where DNS is hosted (likely through Wix) — Cody + treasurer
+- [ ] **Inventory email DNS records first**: MX, SPF, DKIM, DMARC for `info@trinityhartfordwi.org` and `mgorte@trinityhartfordwi.org`. Screenshot/export them. Email must keep working — only `www`/apex **web** records change.
+- [ ] Confirm Wix subscription end date (avoid paying for months we don't need; avoid a hard cutover date that outlives the subscription)
+- [ ] Council/pastor approval of site content is complete (Phase 4)
+
+## Site changes in the repo (safe to prepare early)
+
+- [ ] In `astro.config.mjs`: set `site: 'https://www.trinityhartfordwi.org'` and `base: '/'`
+- [ ] Search `src/content/` for hardcoded `https://cgunst.github.io/trinity-web/...` URLs and replace with root-relative paths
+- [ ] Update `robots.txt` sitemap URL
+- [ ] Add a `CNAME` file in `public/` containing `www.trinityhartfordwi.org`; enable "Enforce HTTPS" in repo Pages settings
+- [ ] Verify every page in a local build at base `/`
+
+## Redirects from old Wix URLs
+
+Serve 301s (GitHub Pages can't redirect paths natively — use a Cloudflare/worker-free approach: Jekyll-style redirect pages in `public/` work for Pages):
+
+- [ ] `/calender` (sic) → `/events/`
+- [ ] `/services` → `/worship/`
+- [ ] `/new-meet-our-pastor` → `/about/pastor/`
+- [ ] `/about-us` → `/about/`
+- [ ] `/trinity-community-center` → `/community-center/`
+
+## DNS changes (the actual cutover)
+
+- [ ] Point `www` CNAME → `cgunst.github.io` (keep proxied if behind Cloudflare)
+- [ ] Apex `A` records → GitHub Pages IPs (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) **only if** apex hosting is wanted; otherwise redirect apex → www at the DNS provider
+- [ ] **Do not modify** MX/SPF/DKIM/DMARC records
+- [ ] Wait for propagation; verify HTTPS enforced and email still delivers (send test to both addresses)
+
+## After cutover
+
+- [ ] Test old URLs redirect correctly
+- [ ] Google Search Console: verify new property, submit sitemap
+- [ ] Google Business Profile: update website URL
+- [ ] Facebook page + YouTube channel descriptions: update website URL
+- [ ] QR codes on TCC signage, market booth, Wi-Fi portal → update to production URLs
+- [ ] Cancel Wix subscription after a week of stable serving
+- [ ] Keep the cgunst.github.io prototype running until search results migrate
