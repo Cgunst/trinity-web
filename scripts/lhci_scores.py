@@ -35,5 +35,19 @@ for path in sorted(glob.glob(".lighthouseci/lhr-*.json")):
         print(f"::error::LH [{page}] {c}={round(s * 100)} failing audits (weight-sorted): "
               + "; ".join(f"{rid} {dv}".strip() for _, rid, dv in failing[:8]))
 
+# Extra diagnostics: which elements caused layout shift / TBT tasks
+for path in sorted(glob.glob(".lighthouseci/lhr-*.json")):
+    with open(path) as f:
+        lhr = json.load(f)
+    audits = lhr.get("audits", {})
+    ls = audits.get("cumulative-layout-shift", {})
+    for item in (ls.get("details", {}) or {}).get("items", [])[:4]:
+        n = item.get("node", {})
+        sel = n.get("selector", n.get("nodeLabel", "?"))
+        print(f"::error::CLS-ITEM {lhr.get('finalDisplayedUrl','?')} score={item.get('score')} {sel} {str(n.get('explanation',''))[:120]}")
+    tbt = audits.get("total-blocking-time", {})
+    for item in (tbt.get("details", {}).get("items", []) or [])[:5]:
+        print(f"::error::TBT-ITEM {lhr.get('finalDisplayedUrl','?')} {item.get('url','')[:80]} {item.get('bucket','')} {item.get('scriptParseCompile','')} blocking={item.get('blockingTime','')}")
+
 if not glob.glob(".lighthouseci/lhr-*.json"):
     print("::error::no LHR files found in .lighthouseci/")

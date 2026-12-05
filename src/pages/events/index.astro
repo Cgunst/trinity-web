@@ -23,9 +23,9 @@ const isCurrentCat = (cat: string) => (Astro.url.searchParams.get('category') ||
     <p><a href={withBase('/events.ics')}>Subscribe to the full calendar (ics feed)</a></p>
 
     <div class="event-filters" role="group" aria-label="Filter events by category" data-filter-group>
-      <a class="btn btn--ghost" href={withBase('/events/')} aria-pressed={isCurrentCat('all') ? 'true' : 'false'}>All</a>
+      <a class="btn btn--ghost" href={withBase('/events/')} aria-current={isCurrentCat('all') ? 'page' : undefined}>All</a>
       {CATEGORY_IDS.map((cat) => (
-        <a class="btn btn--ghost" href={`${withBase('/events/')}?category=${cat}`} aria-pressed={isCurrentCat(cat) ? 'true' : 'false'}>
+        <a class="btn btn--ghost" href={`${withBase('/events/')}?category=${cat}`} aria-current={isCurrentCat(cat) ? 'page' : undefined}>
           {CATEGORY_LABELS[cat]}
         </a>
       ))}
