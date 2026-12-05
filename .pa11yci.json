@@ -1,0 +1,30 @@
+{
+  "defaults": {
+    "standard": "WCAG2AA",
+    "timeout": 30000,
+    "ignore": []
+  },
+  "urls": [
+    "http://127.0.0.1:4321/",
+    "http://127.0.0.1:4321/404.html",
+    "http://127.0.0.1:4321/visit/",
+    "http://127.0.0.1:4321/worship/",
+    "http://127.0.0.1:4321/worship/watch/",
+    "http://127.0.0.1:4321/about/",
+    "http://127.0.0.1:4321/about/pastor/",
+    "http://127.0.0.1:4321/about/beliefs/",
+    "http://127.0.0.1:4321/connect/",
+    "http://127.0.0.1:4321/give/",
+    "http://127.0.0.1:4321/events/",
+    "http://127.0.0.1:4321/community-center/",
+    "http://127.0.0.1:4321/community-center/spaces/",
+    "http://127.0.0.1:4321/community-center/rent/",
+    "http://127.0.0.1:4321/community-center/map/",
+    "http://127.0.0.1:4321/community-center/directory/",
+    "http://127.0.0.1:4321/community-center/market/",
+    "http://127.0.0.1:4321/community-center/pantry/",
+    "http://127.0.0.1:4321/community-center/wifi/",
+    "http://127.0.0.1:4321/contact/",
+    "http://127.0.0.1:4321/privacy/"
+  ]
+}
