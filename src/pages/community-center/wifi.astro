@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FromTrinity from '../../components/FromTrinity.astro';
+import FormBlock from '../../components/FormBlock.astro';
+import { getEntry, render } from 'astro:content';
+
+const page = (await getEntry('pages', 'wifi-terms'))!;
+const { Content } = await render(page);
+const description = 'Free guest Wi-Fi at Trinity Community Center — terms of use and mailing-list signup.';
+---
+
+<BaseLayout title="Guest Wi-Fi" description={description} pathname="/community-center/wifi/" area="tcc">
+  <div class="wrap section prose">
+    <h1>Guest Wi-Fi</h1>
+    <Content />
+    <FormBlock
+      id="mailing-list-form"
+      heading="Stay in the loop"
+      description="Occasional emails about community events, the farmers market, and building news. Unsubscribe anytime."
+      fields={[{ name: 'email', label: 'Email address', type: 'email', required: true }]}
+      submitLabel="Sign up"
+    />
+    <FromTrinity />
+  </div>
+</BaseLayout>

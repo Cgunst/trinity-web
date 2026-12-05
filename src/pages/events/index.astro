@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EventCard from '../../components/EventCard.astro';
+import { getAllEvents, groupByDate, CATEGORY_IDS, CATEGORY_LABELS } from '../../lib/events';
+import { withBase } from '../../lib/site';
+
+const events = await getAllEvents();
+const grouped = groupByDate(events);
+
+const description =
+  'Upcoming events at Trinity Ev. Lutheran Church and Trinity Community Center — worship, Bible study, community events, farmers market, and group meetings.';
+const pageTitle = 'Events';
+const isCurrentCat = (cat: string) => (Astro.url.searchParams.get('category') || 'all') === cat;
+---
+
+<BaseLayout title={pageTitle} description={description} pathname="/events/">
+  <div class="wrap section prose">
+    <h1>Events</h1>
+    <p class="lede">
+      Everything public that's happening at the church and community center.
+      Private rentals never appear here.
+    </p>
+    <p><a href={withBase('/events.ics')}>Subscribe to the full calendar (ics feed)</a></p>
+
+    <div class="event-filters" role="group" aria-label="Filter events by category" data-filter-group>
+      <a class="btn btn--ghost" href={withBase('/events/')} aria-pressed={isCurrentCat('all') ? 'true' : 'false'}>All</a>
+      {CATEGORY_IDS.map((cat) => (
+        <a class="btn btn--ghost" href={`${withBase('/events/')}?category=${cat}`} aria-pressed={isCurrentCat(cat) ? 'true' : 'false'}>
+          {CATEGORY_LABELS[cat]}
+        </a>
+      ))}
+    </div>
+
+    {grouped.length === 0 && <p>No upcoming events right now. Check back soon!</p>}
+
+    <div data-events-list>
+      {grouped.map(([date, dayEvents]) => (
+        <section class="event-group" aria-label={date}>
+          <h2>
+            {new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' })}
+          </h2>
+          {dayEvents.map((event) => (
+            <EventCard event={event} />
+          ))}
+        </section>
+      ))}
+    </div>
+
+    <p><small>Filtering uses plain links, so it works with JavaScript disabled.</small></p>
+  </div>
+</BaseLayout>

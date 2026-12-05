@@ -1,0 +1,54 @@
+---
+import { withBase } from '../lib/site';
+
+interface Props {
+  action?: string;
+  id: string;
+  heading: string;
+  description?: string;
+  fields: Array<{ name: string; label: string; type?: string; required?: boolean; hint?: string }>;
+  submitLabel?: string;
+  note?: string;
+}
+const {
+  action = '[[TODO: form endpoint]]',
+  id,
+  heading,
+  description,
+  fields,
+  submitLabel = 'Send',
+  note,
+} = Astro.props;
+---
+
+<form method="POST" action={action} id={id} novalidate={undefined}>
+  <h2>{heading}</h2>
+  {description && <p>{description}</p>}
+  {/* Honeypot — hidden from humans, catches bots */}
+  <div class="hp-field" aria-hidden="true">
+    <label for={`${id}-company`}>Company</label>
+    <input type="text" id={`${id}-company`} name="company" tabindex="-1" autocomplete="off" />
+  </div>
+  {fields.map((f) => (
+    <div class="form-field">
+      <label for={`${id}-${f.name}`}>
+        {f.label}
+        {f.required ? ' (required)' : ''}
+        {f.hint && <span class="hint"> — {f.hint}</span>}
+      </label>
+      {f.type === 'textarea' ? (
+        <textarea id={`${id}-${f.name}`} name={f.name} required={f.required} rows="5"></textarea>
+      ) : (
+        <input
+          type={(f.type || 'text') as 'text' | 'email' | 'tel' | 'date' | 'number'}
+          id={`${id}-${f.name}`}
+          name={f.name}
+          required={f.required}
+        />
+      )}
+    </div>
+  ))}
+  <button class="btn" type="submit">{submitLabel}</button>
+  {note && <p><small>{note}</small></p>}
+  <p class="no-js-note"><small>Form delivery needs a form service — the endpoint is not yet configured ([[TODO: form endpoint]]). Until then, please <a href={withBase('/contact/')}>call or email us</a>.</small></p>
+</form>

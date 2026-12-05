@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormBlock from '../../components/FormBlock.astro';
+import { withBase } from '../../lib/site';
+
+const description =
+  "Planning your first visit to Trinity? Here's what to expect, where to park, which door to use, and answers to common questions.";
+---
+
+<BaseLayout title="Plan a Visit" description={description} pathname="/visit/">
+  <div class="wrap section prose">
+    <h1>Plan a visit</h1>
+    <p class="lede">
+      Visiting a church for the first time can feel like a lot of unknowns. Here's everything up front —
+      and if you have a question we didn't answer, <a href={withBase('/contact/')}>call or write</a>.
+    </p>
+
+    <h2>Where to go</h2>
+    <p><strong>Address:</strong> W691 County Rd S, Hartford, WI 53027. <strong>Door:</strong> the main road-facing entrance — you'll see it from the parking lot. <a href={withBase('/community-center/map/')}>See the building map</a>.</p>
+
+    <h2>What to expect</h2>
+    <p>
+      A worship service at Trinity lasts about an hour. You won't be singled out, asked to stand, or asked to give.
+      [[TODO: PASTOR-WRITTEN "what to expect in a Lutheran (WELS) service" explainer]]
+    </p>
+
+    <h2>Common questions</h2>
+    <details>
+      <summary>What should I wear?</summary>
+      <div><p>Come as you are. You'll see everything from jeans to dresses.</p></div>
+    </details>
+    <details>
+      <summary>How long is the service?</summary>
+      <div><p>About an hour. [[TODO: pastor to confirm/adjust description]]</p></div>
+    </details>
+    <details>
+      <summary>Are kids welcome?</summary>
+      <div><p>Yes — wiggles and all. [[TODO: pastor to add Sunday school / children's detail]]</p></div>
+    </details>
+    <details>
+      <summary>Is there a nursery or parents' space?</summary>
+      <div><p>[[TODO: confirm nursery/parents' space availability and location]]</p></div>
+    </details>
+    <details>
+      <summary>Where do I park and which door do I use?</summary>
+      <div><p>Free parking in the lot off County Rd S. Use the main road-facing entrance. Accessible parking and the accessible entrance are marked on the <a href={withBase('/community-center/map/')}>building map</a>.</p></div>
+    </details>
+    <details>
+      <summary>Is the building accessible?</summary>
+      <div><p>[[TODO: confirm accessibility details — entrances, restrooms, hearing assistance]]</p></div>
+    </details>
+    <details>
+      <summary>Do I have to be a member to attend Bible class?</summary>
+      <div><p>No — Bible class is open to everyone, at any level of Bible knowledge.</p></div>
+    </details>
+    <details>
+      <summary>What about communion?</summary>
+      <div><p>[[TODO: pastor-written note on the Lord's Supper practice]]</p></div>
+    </details>
+
+    <FormBlock
+      id="visit-form"
+      heading="Let us know you're coming (optional)"
+      description="Tell us when you're planning to come and we'll watch for you. This goes to the church office."
+      fields={[
+        { name: 'name', label: 'Your name', required: true },
+        { name: 'contact', label: 'Email or phone', required: true },
+        { name: 'date', label: 'Date you plan to visit', type: 'date' },
+        { name: 'guests', label: 'How many people?', type: 'number' },
+        { name: 'questions', label: 'Questions for us?', type: 'textarea' },
+      ]}
+      note="Your message goes to the church office only."
+    />
+  </div>
+</BaseLayout>

@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/site';
+
+const description = 'Page not found — Trinity Ev. Lutheran Church and Trinity Community Center, Hartford, WI.';
+---
+
+<BaseLayout title="Page Not Found" description={description} pathname="/404">
+  <div class="wrap section prose">
+    <h1>Page not found</h1>
+    <p>That page doesn't exist — it may have moved, or we may still be building it.</p>
+    <p>Try one of these instead:</p>
+    <ul>
+      <li><a href={withBase('/')}>Home</a></li>
+      <li><a href={withBase('/events/')}>Events calendar</a></li>
+      <li><a href={withBase('/visit/')}>Plan a visit</a></li>
+      <li><a href={withBase('/community-center/')}>Trinity Community Center</a></li>
+      <li><a href={withBase('/contact/')}>Contact us</a> — or call 262-525-1853</li>
+    </ul>
+    <p>Coming from the old Wix site? The address has changed. [[TODO: at cutover, redirect /calender, /services, /new-meet-our-pastor, /about-us, /trinity-community-center — see docs/CUTOVER.md]]</p>
+  </div>
+</BaseLayout>

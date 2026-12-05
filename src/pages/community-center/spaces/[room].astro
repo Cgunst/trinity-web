@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PhotoPlaceholder from '../../../components/PhotoPlaceholder.astro';
+import FromTrinity from '../../../components/FromTrinity.astro';
+import { getCollection } from 'astro:content';
+import { withBase } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  const rooms = await getCollection('rooms');
+  return rooms.map((room) => ({ params: { room: room.id }, props: { room } }));
+}
+
+const { room } = Astro.props;
+const { data } = room;
+const description = `${data.name} at Trinity Community Center — capacity, features, and how to find it on the building map.`;
+---
+
+<BaseLayout title={data.name} description={description} pathname={`/community-center/spaces/${room.id}/`} area="tcc">
+  <div class="wrap section prose">
+    <p><a href={withBase('/community-center/spaces/')}>← All spaces</a></p>
+    <h1>{data.name}</h1>
+    <p class="lede">{data.description}</p>
+
+    <h2>Details</h2>
+    <table>
+      <tbody>
+        <tr><th scope="row">Room</th><td>{data.name}{data.roomNumber ? ` (${data.roomNumber})` : ''}</td></tr>
+        <tr><th scope="row">Building</th><td>{data.building}</td></tr>
+        <tr><th scope="row">Capacity</th><td>{data.capacity ? `about ${data.capacity}` : '[[TODO: confirm capacity]]'}</td></tr>
+        <tr><th scope="row">Features</th><td>{data.features.length ? data.features.join(', ') : '—'}</td></tr>
+        <tr><th scope="row">Accessible</th><td>{data.accessible ? 'Yes' : '[[TODO: confirm]]'}</td></tr>
+        <tr><th scope="row">On the map</th><td><a href={`${withBase('/community-center/map/')}?room=${data.mapId || room.id}`}>Show on the building map</a></td></tr>
+        <tr><th scope="row">Rent it</th><td><a href={withBase('/community-center/rent/')}>Rental inquiry</a></td></tr>
+      </tbody>
+    </table>
+
+    <PhotoPlaceholder alt={`Placeholder: photo of the ${data.name}`} caption={`Photo of the ${data.name}`} />
+
+    <FromTrinity />
+  </div>
+</BaseLayout>

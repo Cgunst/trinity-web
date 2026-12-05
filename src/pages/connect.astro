@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FormBlock from '../components/FormBlock.astro';
+import { withBase } from '../lib/site';
+
+const description =
+  'Connect at Trinity: Bible studies, groups, volunteering, and prayer requests. Everyone is welcome.';
+---
+
+<BaseLayout title="Connect" description={description} pathname="/connect/">
+  <div class="wrap section prose">
+    <h1>Connect</h1>
+    <p class="lede">Faith grows in community. Here's how to plug in — whether you've been here for decades or this is your first week.</p>
+
+    <h2>Bible studies &amp; groups</h2>
+    <ul>
+      <li>Sunday adult Bible study — 9:00 &amp; 11:00 AM between services <span class="badge">[[TODO: confirm]]</span></li>
+      <li>[[TODO: confirm current Bible studies and small groups (topics, times, locations)]]</li>
+    </ul>
+    <p>See <a href={withBase('/events/')}>the calendar</a> for what's happening this week.</p>
+
+    <h2>Volunteer</h2>
+    <p>[[TODO: confirm volunteer opportunities — property committee, pantry, market, AV team]] Tell us where you'd like to help using the form below.</p>
+
+    <h2>Prayer request / ask the pastor</h2>
+    <FormBlock
+      id="prayer-form"
+      heading="Prayer request or question for the pastor"
+      description="This form goes only to Pastor Gorte. It is confidential — it is not shared with staff, elders, or anyone else."
+      fields={[
+        { name: 'name', label: 'Your name (optional)', hint: 'Leave blank to stay anonymous' },
+        { name: 'contact', label: 'Email or phone (optional)', hint: 'Only if you would like a reply' },
+        { name: 'request', label: 'Your prayer request or question', type: 'textarea', required: true },
+      ]}
+      submitLabel="Send privately to Pastor Gorte"
+      note="Confidential — goes only to the pastor."
+    />
+  </div>
+</BaseLayout>

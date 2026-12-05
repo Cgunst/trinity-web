@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getEntry, render } from 'astro:content';
+
+const page = (await getEntry('pages', 'privacy'))!;
+const { Content } = await render(page);
+const description = 'Privacy and photo policy for Trinity Ev. Lutheran Church and Trinity Community Center.';
+---
+
+<BaseLayout title="Privacy & Photo Policy" description={description} pathname="/privacy/">
+  <div class="wrap section prose">
+    <h1>Privacy &amp; photo policy</h1>
+    <Content />
+  </div>
+</BaseLayout>

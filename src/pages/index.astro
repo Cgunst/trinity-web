@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
+import { SITE, withBase, formatDate, formatTime, CATEGORY_LABELS } from '../lib/site';
+import { getAllEvents } from '../lib/events';
+
+const events = (await getAllEvents()).slice(0, 5);
+
+const description =
+  'Trinity Ev. Lutheran Church (WELS) and Trinity Community Center in Hartford, WI — service times, events, community center rentals, and everything you need to plan a visit.';
+---
+
+<BaseLayout title="Home" description={description} pathname="/">
+  <section class="section wrap">
+    <h1>Welcome to Trinity</h1>
+    <p class="lede">
+      Two doors, one place. A church that has gathered on this corner since {SITE.foundedDate} — now {new Date().getFullYear() - SITE.foundedYear} years —
+      and a community center that's open to everyone in the Town of Herman and the Hartford area.
+    </p>
+
+    <div class="grid-2">
+      <a class="card" href={withBase('/visit/')}>
+        <h2>Worship with us</h2>
+        <p>Trinity Ev. Lutheran Church (WELS). Sundays at 8:00 &amp; 10:00 AM. Warm welcome, plain answers, kids welcome.</p>
+        <p class="btn-row"><span class="btn">Plan a visit</span></p>
+      </a>
+      <a class="card" href={withBase('/community-center/')}>
+        <h2>Gather with us</h2>
+        <p>Trinity Community Center: gym, great room, professional kitchen, playground — and a brand-new community room for 2027.</p>
+        <p class="btn-row"><span class="btn btn--tcc">See what's here</span></p>
+      </a>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="this-week">
+    <h2 id="this-week">This week at Trinity</h2>
+    {events.length === 0 ? (
+      <p>No public events on the calendar right now — check back soon, or <a href={withBase('/contact/')}>contact the office</a>.</p>
+    ) : (
+      <ul>
+        {events.map((e) => (
+          <li>
+            <strong>{formatDate(e.data.start)}</strong> — {e.data.title}
+            {e.data.allDay ? ' (all day)' : `, ${formatTime(e.data.start)}`}
+            · <a href={withBase(`/events/${e.id}/`)}>details</a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  <section class="section wrap" aria-labelledby="times">
+    <h2 id="times">Service times</h2>
+    <p class="times-big">
+      Sunday worship — 8:00 &amp; 10:00 AM<br />
+      Sunday Bible class — 9:00 &amp; 11:00 AM <span class="badge">[[TODO: confirm]]</span>
+    </p>
+    <p class="btn-row">
+      <a class="btn" href={withBase('/visit/')}>Plan a Visit</a>
+      <a class="btn btn--ghost" href={withBase('/worship/watch/')}>Watch Online</a>
+    </p>
+  </section>
+
+  <section class="section wrap">
+    <PhotoPlaceholder alt="Placeholder: photo of the church exterior with the main entrance" caption="Exterior photo of Trinity church showing the main entrance and parking" />
+  </section>
+
+  <section class="section wrap">
+    <h2>A word of welcome from Pastor Gorte</h2>
+    <PhotoPlaceholder alt="Placeholder: photo of Pastor Michael Gorte" caption="Photo of Pastor Michael Gorte" ratio="16 / 9" />
+    <p>
+      [[TODO: pastor-written short welcome (2 sentences) or a short video message]]
+    </p>
+  </section>
+</BaseLayout>

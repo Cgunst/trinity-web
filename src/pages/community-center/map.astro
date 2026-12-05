@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FloorPlan from '../../components/FloorPlan.astro';
+import { getCollection } from 'astro:content';
+import { withBase } from '../../lib/site';
+
+const rooms = (await getCollection('rooms')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+const description =
+  'Interactive floor plan of the Trinity Community Center — find rooms, entrances (including the accessible entrance), restrooms, and parking before you leave home.';
+---
+
+<BaseLayout title="Building Map & Wayfinding" description={description} pathname="/community-center/map/" area="tcc">
+  <div class="wrap section">
+    <h1>Building map</h1>
+    <p class="lede">
+      Select a room on the plan (click, or Tab + Enter) to see its details — or just read the room table below.
+      <strong>Note:</strong> this is a placeholder diagram; a traced floor plan is coming. See [[TODO: floor plan source — school drawings or traced from photos (Cody)]].
+    </p>
+
+    <div class="map-layout">
+      <div id="floorplan-slot">
+        <FloorPlan />
+      </div>
+
+      <div>
+        <div id="room-info-panel" class="map-panel" aria-live="polite">
+          <h3>Room info</h3>
+          <p>Select a room on the plan to see its details here.</p>
+        </div>
+
+        <div class="map-toggles">
+          <fieldset>
+            <legend>Map layers</legend>
+            <label><input type="checkbox" data-layer-toggle="entrances" checked /> Entrances</label>
+            <label><input type="checkbox" data-layer-toggle="accessible" checked /> Accessible entrance</label>
+            <label><input type="checkbox" data-layer-toggle="accessible-route" checked /> Accessible route</label>
+            <label><input type="checkbox" data-layer-toggle="restrooms" checked /> Restrooms</label>
+            <label><input type="checkbox" data-layer-toggle="parking" checked /> Parking</label>
+            <label><input type="checkbox" data-layer-toggle="water" checked /> Water fountains</label>
+          </fieldset>
+        </div>
+
+        <p class="btn-row">
+          <a class="btn btn--tcc" href="https://maps.google.com/?q=Trinity+Lutheran+Church+W691+County+Rd+S+Hartford+WI+53027" rel="noopener">
+            Directions to Trinity Community Center
+          </a>
+        </p>
+        <p><a href={withBase('/contact/')}>Printable directions sheet coming with Phase 3</a></p>
+      </div>
+    </div>
+
+    <section class="section">
+      <h2>All rooms</h2>
+      <table id="room-table">
+        <thead>
+          <tr><th scope="col">Room</th><th scope="col">Where</th><th scope="col">Capacity</th><th scope="col">Features</th><th scope="col">Details</th></tr>
+        </thead>
+        <tbody>
+          {rooms.map((room) => (
+            <tr
+              data-room={room.data.mapId || room.id}
+              data-name={room.data.name}
+              data-capacity={room.data.capacity || ''}
+              data-features={room.data.features.join(', ')}
+              data-description={room.data.description}
+              data-href={withBase(`/community-center/spaces/${room.id}/`)}
+            >
+              <td>{room.data.name}</td>
+              <td>{room.data.building}</td>
+              <td>{room.data.capacity || '—'}</td>
+              <td>{room.data.features.join(', ') || '—'}</td>
+              <td><a href={withBase(`/community-center/spaces/${room.id}/`)}>Room page</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</BaseLayout>

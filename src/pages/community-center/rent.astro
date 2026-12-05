@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormBlock from '../../components/FormBlock.astro';
+import FromTrinity from '../../components/FromTrinity.astro';
+import { SITE } from '../../lib/site';
+
+const description =
+  'Rent a room at Trinity Community Center — gym, great room, new community room, kitchen, and meeting rooms. Inquiry form and what happens next.';
+---
+
+<BaseLayout title="Rent a Space" description={description} pathname="/community-center/rent/" area="tcc">
+  <div class="wrap section prose">
+    <h1>Rent a space</h1>
+    <p class="lede">The community center is a popular spot for family reunions, showers, graduations, and meetings. Tell us what you're planning and the building contact will get back to you.</p>
+
+    <h2>What happens next</h2>
+    <ol>
+      <li>You send the inquiry below (or call {SITE.phone}).</li>
+      <li>[[TODO: confirm process — who responds, how fast, approval steps from the Property Use Committee]]</li>
+      <li>Rates, policies, and insurance requirements are [[TODO: confirm rental policy and rates with the Property Use Committee]].</li>
+    </ol>
+
+    <h2>Inquiry form</h2>
+    <FormBlock
+      id="rental-form"
+      heading="Rental inquiry"
+      description="Tell us about your event. No obligation — this is just an inquiry."
+      fields={[
+        { name: 'name', label: 'Your name', required: true },
+        { name: 'contact', label: 'Email or phone', required: true },
+        { name: 'eventtype', label: 'Event type', hint: 'e.g. birthday party, meeting, reunion' },
+        { name: 'date', label: 'Preferred date', type: 'date' },
+        { name: 'headcount', label: 'Expected number of people', type: 'number' },
+        { name: 'spaces', label: 'Space(s) you\'re interested in', hint: 'e.g. gym, kitchen, meeting room' },
+        { name: 'av', label: 'Kitchen / AV / display needs', type: 'textarea' },
+        { name: 'notes', label: 'Anything else?', type: 'textarea' },
+      ]}
+      submitLabel="Send inquiry"
+    />
+
+    <FromTrinity />
+  </div>
+</BaseLayout>

@@ -1,0 +1,48 @@
+---
+import { withBase, formatDate, formatTime, CATEGORY_LABELS } from '../lib/site';
+import type { AnyEvent } from '../lib/events';
+import { googleCalendarLink } from '../lib/ics';
+
+interface Props {
+  event: AnyEvent;
+  detail?: boolean;
+}
+const { event, detail = false } = Astro.props;
+const { data } = event;
+const href = withBase(`/events/${event.id}/`);
+const gcal = googleCalendarLink({
+  title: data.title,
+  startIso: data.start,
+  endIso: data.end,
+  summary: data.summary,
+  location: 'Trinity Community Center, W691 County Rd S, Hartford, WI 53027',
+});
+const roomId = data.room && typeof data.room === 'object' ? data.room.id : data.room;
+const roomName = roomId ? roomId.replace(/-/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : '';
+const startTime = data.allDay ? 'All day' : formatTime(data.start);
+const endTime = data.end && !data.allDay ? `–${formatTime(data.end)}` : '';
+---
+
+<article class="event-card" data-category={data.category}>
+  <p><span class={`badge badge--${data.category === 'community' || data.category === 'market' ? 'community' : 'worship'}`}>{CATEGORY_LABELS[data.category]}</span></p>
+  {detail ? <h1>{data.title}</h1> : <h3><a href={href}>{data.title}</a></h3>}
+  <p class="meta">
+    <time datetime={data.start}>{formatDate(data.start)}</time> · {startTime}{endTime}
+  </p>
+  {roomId && <p class="meta">Room: <a href={withBase(`/community-center/spaces/${roomId}/`)}>{roomName}</a></p>}
+  {data.entrance && <p class="meta">Door: {data.entrance}</p>}
+  <p>{data.summary}</p>
+  {detail && <div class="prose"><slot /></div>}
+  <p class="btn-row no-print">
+    <a class="btn btn--ghost" href={withBase(`/events/${event.id}.ics`)} download>Add to calendar (.ics)</a>
+    <a class="btn btn--ghost" href={gcal} rel="noopener" target="_blank">Google Calendar<span class="visually-hidden"> (opens in a new tab)</span></a>
+    {!detail && <a class="btn btn--ghost" href={href}>Details</a>}
+  </p>
+  {data.outreachNote && (
+    <div class="from-trinity no-print">
+      <h2>From Trinity</h2>
+      <p>{data.outreachNote}</p>
+      <p><a href={withBase('/visit/')}>Plan a visit</a></p>
+    </div>
+  )}
+</article>

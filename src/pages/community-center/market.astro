@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FromTrinity from '../../components/FromTrinity.astro';
+import PhotoPlaceholder from '../../components/PhotoPlaceholder.astro';
+import FormBlock from '../../components/FormBlock.astro';
+import { withBase } from '../../lib/site';
+
+const description = 'The Trinity Farmers Market — summer season dates, hours, vendors, and how to become a vendor.';
+---
+
+<BaseLayout title="Farmers Market" description={description} pathname="/community-center/market/" area="tcc">
+  <div class="wrap section prose">
+    <h1>Trinity Farmers Market</h1>
+    <p class="lede">Local produce, baked goods, and crafts from area vendors — Sundays, rain or shine, at the community center.</p>
+
+    <h2>Season &amp; hours</h2>
+    <p>
+      Summer season — weekly Sunday mornings. See <a href={withBase('/events/?category=market')}>market dates on the calendar</a>.
+      <span class="badge">[[TODO: confirm season dates and hours]]</span>
+    </p>
+
+    <h2>Vendors</h2>
+    <p>Vendor list for the current season: [[TODO: confirm vendor list and whether vendors want to be named]]</p>
+
+    <h2>Become a vendor</h2>
+    <FormBlock
+      id="vendor-form"
+      heading="Vendor application"
+      description="Tell us about your products. The market coordinator will follow up with booth details and fees."
+      fields={[
+        { name: 'name', label: 'Your name / business name', required: true },
+        { name: 'contact', label: 'Email or phone', required: true },
+        { name: 'products', label: 'What do you sell?', required: true },
+        { name: 'needs', label: 'Space / power needs', type: 'textarea' },
+      ]}
+      submitLabel="Apply to be a vendor"
+    />
+
+    <PhotoPlaceholder alt="Placeholder: photo of the farmers market" caption="Photo of the farmers market (with vendor consent)" />
+    <FromTrinity />
+  </div>
+</BaseLayout>

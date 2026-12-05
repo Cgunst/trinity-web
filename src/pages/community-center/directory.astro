@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { withBase } from '../../lib/site';
+
+const tenants = (await getCollection('tenants')).filter((t) => t.data.listed === true);
+
+const description = "Who uses the Trinity Community Center — with each group's permission.";
+---
+
+<BaseLayout title="Building Directory" description={description} pathname="/community-center/directory/" area="tcc">
+  <div class="wrap section prose">
+    <h1>Building directory</h1>
+    <p class="lede">
+      The community center is home to community groups, a counseling practice, local businesses, and the
+      community pantry. Each group decides whether to appear here, so this list grows as permissions come in.
+    </p>
+
+    {tenants.length === 0 ? (
+      <div class="notice">
+        <h2>Directory coming soon</h2>
+        <p>
+          We're asking each group in the building for permission before listing them here.
+          Groups: if you'd like to be listed (name, description, website, and contact — your choice),
+          contact the <a href={withBase('/contact/')}>church office</a>.
+        </p>
+      </div>
+    ) : (
+      <table>
+        <thead><tr><th scope="col">Group</th><th scope="col">What they do</th><th scope="col">Room</th><th scope="col">Contact</th></tr></thead>
+        <tbody>
+          {tenants.map((t) => (
+            <tr>
+              <td>{t.data.website ? <a href={t.data.website} rel="noopener">{t.data.name}</a> : t.data.name}</td>
+              <td>{t.data.description}</td>
+              <td>{t.data.room}</td>
+              <td>{t.data.contact}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </div>
+</BaseLayout>

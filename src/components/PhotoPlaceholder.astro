@@ -1,0 +1,15 @@
+---
+interface Props {
+  alt: string;
+  caption: string;
+  ratio?: string;
+}
+const { alt, caption, ratio = '3 / 2' } = Astro.props;
+---
+
+<figure class="photo-ph" style={`aspect-ratio:${ratio}`}>
+  <div>
+    <p>{alt}</p>
+    <figcaption>[[PHOTO: {caption}]]</figcaption>
+  </div>
+</figure>
