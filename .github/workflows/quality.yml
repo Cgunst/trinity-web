@@ -43,8 +43,9 @@ jobs:
         run: |
           set -o pipefail
           npx -y @lhci/cli@0.14.x autorun 2>&1 | tee lhci.log || RESULT=fail
+          python3 scripts/lhci_scores.py || true
           if [ "$RESULT" = "fail" ]; then
-            tail -60 lhci.log | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "assert|category|minScore|error" lhci.log | tail -30 | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           fi
 
