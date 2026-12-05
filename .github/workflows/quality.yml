@@ -40,8 +40,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm ci
-      - name: Build
+      - name: Build (preview off)
         run: npm run build
+        env:
+          SITE_PREVIEW: 'false'
       # dist/ is flat but every page lives under the /trinity-web/ base path.
       # Serve a parent dir with a symlink so URLs match production.
       - name: Serve dist under base path
@@ -69,8 +71,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm ci
-      - name: Build
+      - name: Build (preview off)
         run: npm run build
+        env:
+          SITE_PREVIEW: 'false'
       - name: Serve dist under base path
         run: |
           mkdir ghroot && ln -s ../dist ghroot/trinity-web
