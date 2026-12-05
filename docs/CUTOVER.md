@@ -16,6 +16,9 @@
       official Trinity website" banner on every page. Do this only at cutover, never before.
       Note: `public/robots.txt` is not honored at `cgunst.github.io/trinity-web` (only
       `cgunst.github.io/robots.txt` would count) — the meta tag is the real mechanism.
+- [ ] In `.github/workflows/deploy.yml`: REMOVE the "Preview guard (noindex meta + preview
+      notice on every page)" step — it fails the build once `preview` is false (that's its
+      job while we're a preview; at cutover it would block every deploy).
 - [ ] In `astro.config.mjs`: set `site: 'https://www.trinityhartfordwi.org'` and `base: '/'`
 - [ ] Search `src/content/` for hardcoded `https://cgunst.github.io/trinity-web/...` URLs and replace with root-relative paths
 - [ ] Update `robots.txt` sitemap URL

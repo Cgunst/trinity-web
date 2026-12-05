@@ -39,6 +39,19 @@ jobs:
         if: ${{ vars.GCAL_ICS_URL }}
         run: GCAL_ICS_URL="${{ vars.GCAL_ICS_URL }}" npm run build
 
+      # Preview guard: the deployed site must stay unindexable. Fails if any
+      # built page is missing the noindex meta or the preview notice.
+      # REMOVE THIS STEP at cutover, together with flipping `preview` to false
+      # in site.json (docs/CUTOVER.md).
+      - name: Preview guard (noindex meta + notice on every page)
+        run: |
+          missing=0
+          for f in $(find dist -name '*.html'); do
+            grep -q '<meta name="robots" content="noindex, nofollow"' "$f" || { echo "missing noindex meta: $f"; missing=1; }
+            grep -q 'Preview — not yet the official Trinity website' "$f" || { echo "missing preview notice: $f"; missing=1; }
+          done
+          exit $missing
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
