@@ -29,6 +29,8 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 
 ## Church office
 
+- [ ] Pastor / office: the Google Calendar lists the Community Center at **6409 Co Rd P, Mayville, WI 53050** and **10:00 AM Sunday worship** there. Confirm both with the office before activation. Keep the existing `[[TODO: confirm TCC address / same campus?]]` and do not assign service-time locations until verified.
+
 - [ ] Confirm Christmas Eve/Day service times
 - [ ] Confirm Advent/Lent midweek service schedule
 - [ ] Confirm annual meeting date

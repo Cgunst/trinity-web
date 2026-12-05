@@ -16,11 +16,15 @@ export interface GoogleOccurrence {
   summary: string;
   category: EventCategory;
   brand: Brand;
-  explicitTcc: boolean;
 }
 interface CalendarImport {
   occurrences: GoogleOccurrence[];
   redactedUids: Set<string>;
+  duplicateUids: Set<string>;
+}
+interface CalendarAudit {
+  excluded?: (entry: { start: string; allDay: boolean; title: string; reason: string }) => void;
+  duplicate?: (kept: GoogleOccurrence, dropped: GoogleOccurrence) => void;
 }
 const MAX_BYTES = 2_000_000;
 const MAX_STEPS = 160_000;
@@ -35,6 +39,17 @@ const personalContact = /[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?1[ .-]?)?(?:\(\d{3}\)
 const escapeRegex = (term: string) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const terms = SITE.calendar.denylist.map((term) => term.trim()).filter(Boolean);
 const denied = terms.length ? new RegExp(`\\b(?:${terms.map(escapeRegex).join('|')})\\b`, 'i') : /(?!)/;
+const titleKey = (value: string) => value.normalize('NFKC').toLowerCase().trim();
+const locationKey = (value: string) => titleKey(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const hiddenAllDay = new Set(SITE.calendar.hideAllDayTitles.map(titleKey));
+const locationAliases = Object.entries(SITE.calendar.locationAliases)
+  .map(([fragment, display]) => [locationKey(fragment), display] as const)
+  .sort(([a], [b]) => b.length - a.length);
+function displayLocation(value: string): string | undefined {
+  if (!value || personalContact.test(value)) return undefined;
+  const normalized = ` ${locationKey(value)} `;
+  return locationAliases.find(([fragment]) => fragment && normalized.includes(` ${fragment} `))?.[1] ?? value;
+}
 function category(title: string, tcc: boolean): EventCategory {
   if (/\b(market|farmers? market)\b/i.test(title)) return 'market';
   if (/\b(bible|catechism)\b/i.test(title)) return 'bible-study';
@@ -77,7 +92,7 @@ function time(c: Component, key: string): Time | undefined {
 const validTime = (t: Time) => t.isDate ? t.toString() : new Date(t.toUnixTime() * 1000).toISOString();
 const countCal = (source: string, line: string) => source.match(new RegExp(`^${line}\\s*$`, 'gim'))?.length ?? 0;
 
-export function parseGoogleCalendar(source: string, now = new Date()): CalendarImport {
+export function parseGoogleCalendar(source: string, now = new Date(), audit?: CalendarAudit): CalendarImport {
   const clean = source.replace(/^\uFEFF/, '').trim();
   const eventCount = countCal(clean, 'BEGIN:VEVENT');
   if (Buffer.byteLength(clean) > MAX_BYTES || eventCount > MAX_EVENTS || countCal(clean, 'END:VEVENT') !== eventCount ||
@@ -113,6 +128,10 @@ export function parseGoogleCalendar(source: string, now = new Date()): CalendarI
   const day = (value: Time) => value.isDate ? validTime(value) : centralDateKey(validTime(value));
   const privateClass = (component: Component) => /^(PRIVATE|CONFIDENTIAL)$/i.test(text(component, 'class'));
   const cancelled = (component: Component) => /^CANCELLED$/i.test(text(component, 'status'));
+  const inWindow = (start: Time, end?: Time) => day(start) <= lastDay && (day(start) >= firstDay || !!(end && day(end) >= firstDay));
+  const exclude = (reason: string, record: Component, start: Time, end?: Time) => {
+    if (audit?.excluded && inWindow(start, end)) audit.excluded({ start: validTime(start), allDay: start.isDate, title: stripMarkers(text(record, 'summary')), reason });
+  };
   const redactedUids = new Set<string>();
   const isRedacted = (uid: string, component: Component) => {
     const title = stripMarkers(text(component, 'summary'));
@@ -126,23 +145,30 @@ export function parseGoogleCalendar(source: string, now = new Date()): CalendarI
   let steps = 0;
   function add(uid: string, record: Component, original: Time, start: Time, end?: Time, master?: Component) {
     if (cancelled(record) || privateClass(record) || (master && privateClass(master))) return;
-    if (day(start) > lastDay || (day(start) < firstDay && (!end || day(end) < firstDay))) return;
+    if (!inWindow(start, end)) return;
     const title = text(record, 'summary');
     const location = text(record, 'location') || (!record.hasProperty('location') && master && text(master, 'location')) || '';
     const desc = text(record, 'description'); // Never inherit approval to publish an override description.
     const marks = [...tokens(title), ...tokens(desc)];
     const publicTitle = stripMarkers(title);
-    if (!publicTitle || personalContact.test(publicTitle) || (!marks.includes('#public') && denied.test(publicTitle))) return;
+    if (personalContact.test(publicTitle)) { exclude('Contact information in title', record, start, end); return; }
+    const deniedWord = !marks.includes('#public') ? denied.exec(publicTitle)?.[0] : undefined;
+    if (deniedWord) { exclude(`Denylist: ${deniedWord.toLowerCase()}`, record, start, end); return; }
+    if (start.isDate && hiddenAllDay.has(titleKey(publicTitle))) {
+      redactedUids.add(uid);
+      exclude('All-day marker title', record, start, end);
+      return;
+    }
     const startIso = validTime(start);
     const endIso = end ? validTime(end) : undefined;
     if (end && (end.isDate !== start.isDate || !endIso || endIso <= startIso)) throw new Error('Invalid event duration');
     const explicitTcc = marks.includes('#tcc') || marks.includes('[tcc]');
     const cat = category(publicTitle, explicitTcc);
-    const brand = explicitTcc || cat === 'community' || cat === 'market' ? 'tcc' : 'church';
+    const brand = explicitTcc ? 'tcc' : 'church';
     const summary = marks.includes('#public-details') && !personalContact.test(desc) ? stripMarkers(desc) : '';
     const id = `gcal-${createHash('sha256').update(JSON.stringify([uid, validTime(original)])).digest('hex').slice(0, 32)}`;
     results.set(id, { id, uid, title: publicTitle, start: startIso, end: endIso, allDay: start.isDate, summary,
-      location: !personalContact.test(location) ? location || undefined : undefined, category: cat, brand, explicitTcc });
+      location: displayLocation(location), category: cat, brand });
   }
   const endOf = (component: Component, start: Time, master?: Component) => {
     // DTEND is an exact instant for timed events; DURATION can express nominal
@@ -188,7 +214,18 @@ export function parseGoogleCalendar(source: string, now = new Date()): CalendarI
       add(uid, override, original, start, endOf(override, start, master), master);
     }
   }
-  return { occurrences: [...results.values()], redactedUids };
+  const unique = new Map<string, GoogleOccurrence>();
+  const duplicateUids = new Set<string>();
+  // Sort first so the published ID and routing do not depend on feed record order.
+  for (const event of [...results.values()].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
+    const key = JSON.stringify([event.title, event.start, locationKey(event.location ?? '')]);
+    const kept = unique.get(key);
+    if (kept) {
+      duplicateUids.add(event.uid);
+      audit?.duplicate?.(kept, event);
+    } else unique.set(key, event);
+  }
+  return { occurrences: [...unique.values()], redactedUids, duplicateUids };
 }
 async function fetchCalendar(): Promise<string> {
   const response = await fetch(SITE.calendar.icsUrl, { redirect: 'error', signal: AbortSignal.timeout(12_000) });
@@ -210,7 +247,7 @@ async function fetchCalendar(): Promise<string> {
 }
 export async function loadCalendar(now: Date): Promise<CalendarImport> {
   const fixture = process.env.GCAL_FIXTURE_PATH;
-  const empty = { occurrences: [], redactedUids: new Set<string>() };
+  const empty = { occurrences: [], redactedUids: new Set<string>(), duplicateUids: new Set<string>() };
   if (!fixture && !liveCalendarEnabled()) return empty;
   try {
     const source = fixture ? await readFile(fixture, 'utf8') : await fetchCalendar();

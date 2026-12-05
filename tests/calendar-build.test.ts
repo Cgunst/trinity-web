@@ -9,7 +9,7 @@ let root: string;
 let output: string;
 let emptyOutput: string;
 const fixture = (slug: string, frontmatter: string) => writeFileSync(join(root, `src/content/events/${slug}.md`), `---\n${frontmatter}\n---\n`);
-const entry = (title: string, fields: string) => `title: ${title}\ncategory: community\nsummary: Synthetic fixture.\n${fields}`;
+const entry = (title: string, fields: string) => `title: ${title}\nbrand: tcc\ncategory: community\nsummary: Synthetic fixture.\n${fields}`;
 const built = (path: string) => readFileSync(join(output, path), 'utf8');
 const build = (outDir: string, gcal?: string, fixturePath?: string) => {
   const env: NodeJS.ProcessEnv = { ...process.env, TZ: 'Pacific/Kiritimati', SITE_PREVIEW: 'false' };
@@ -72,6 +72,7 @@ afterAll(() => { if (root) rmSync(root, { recursive: true, force: true }); });
 it('builds the exact synthetic Google occurrences and falls back atomically on malformed input', () => {
   fixture('enrich-google-fixture', entry('Markdown enrichment only', 'googleUid: weekly-test@example.test\nentrance: Synthetic confirmed entrance\nentranceConfirmed: true\ndateConfirmed: false'));
   fixture('redacted-markdown-fallback', entry('Fixture redacted Markdown fallback', 'googleUid: class-private@example.test\nstart: "2027-03-08T20:00:00Z"\ndateConfirmed: true'));
+  fixture('brand-church-fixture', 'title: Fixture Markdown Church\ncategory: community\nsummary: Synthetic fixture.\ndateConfirmed: false');
   const fixtureDist = join(root, 'fixture-dist');
   build(fixtureDist, undefined, resolve('tests/fixtures/google-calendar.ics'));
   const file = (p: string) => readFileSync(join(fixtureDist, p), 'utf8');
@@ -79,7 +80,10 @@ it('builds the exact synthetic Google occurrences and falls back atomically on m
   const imported = [...all.matchAll(/BEGIN:VEVENT\r?\n([\s\S]*?)END:VEVENT/g)].map(([, item]) => item).filter((item) => /SUMMARY:Fixture /.test(item));
   expect(imported.map((item) => [item.match(/SUMMARY:(.*)/)?.[1], item.match(/DTSTART(?:;VALUE=DATE)?:(.*)/)?.[1]])).toEqual([
     ['Fixture Sunday Worship','20270307T150000Z'], ['Fixture Council','20270310T170000Z'], ['Fixture Workshop','20270311T220000Z'],
-    ['Fixture Market Weekend','20270313'], ['Fixture DST Span','20270314T073000Z'], ['Fixture Sunday Worship','20270314T140000Z'], ['Fixture Moved Worship','20270329T160000Z'],
+    ['Fixture Market Weekend','20270313'], ['Fixture DST Span','20270314T073000Z'], ['Fixture Sunday Worship','20270314T140000Z'],
+    ['Fixture Shared Worship','20270320T140000Z'], ['Fixture Holiday Worship','20270321'],
+    ['Fixture Mayville Service','20270322T150000Z'], ['Fixture Second Tag','20270322T180000Z'],
+    ['Fixture Shared Worship','20270327T140000Z'], ['Fixture Moved Worship','20270329T160000Z'],
   ]);
   expect(all).toContain('DTEND;VALUE=DATE:20270316');
   expect(imported.find((item) => item.includes('Fixture DST Span'))).toContain('DTEND:20270314T083000Z');
@@ -114,6 +118,24 @@ it('builds the exact synthetic Google occurrences and falls back atomically on m
   expect(file('events/index.html')).not.toContain('Fixture Workshop');
   expect(file('community-center/events/index.html')).toContain('Fixture Workshop');
   expect(file('community-center/events/index.html')).not.toContain('Fixture Sunday Worship');
+  const lowId = (start: string) => ['overlap-one@example.test','overlap-two@example.test'].map((uid) =>
+    `gcal-${createHash('sha256').update(JSON.stringify([uid,start])).digest('hex').slice(0,32)}`).sort()[0];
+  for (const start of ['2027-03-20T14:00:00.000Z','2027-03-27T14:00:00.000Z']) {
+    expect(file(`events/${lowId(start)}.ics`)).toContain('SUMMARY:Fixture Shared Worship');
+  }
+  expect(file('events/index.html')).toContain('Time to be announced');
+  expect(file('events/index.html')).toContain('Trinity Community Center, 6409 County Rd P, Mayville');
+  expect(file('events/index.html')).toContain('Trinity Ev. Lutheran Church, W691 County Rd S, Hartford');
+  expect(all).toContain('DTSTART;VALUE=DATE:20270321');
+  expect(all.match(/SUMMARY:New Year's Day/g)).toHaveLength(1);
+  expect(all).toContain('DTSTART:20270322T140000Z');
+  for (const path of ['community-center/events/index.html','community-center/events/all/index.html','community-center/events/category/market/index.html','community-center/events/category/groups/index.html']) {
+    expect(file(path)).not.toMatch(/Fixture Market Weekend|Fixture Council|Fixture Markdown Church|Fixture Mayville Service/);
+  }
+  expect(file('community-center/events/index.html')).toContain('Fixture Second Tag');
+  expect(file('community-center/events/index.html')).toContain('Dedication fixture');
+  expect(file('events/index.html')).toContain('Fixture Markdown Church');
+  expect(file('events/index.html')).toContain('Fixture Market Weekend');
   const bad = join(root, 'fixture-bad.ics');
   writeFileSync(bad, 'BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:must never publish\n');
   const badDist = join(root, 'bad-dist');
@@ -142,7 +164,7 @@ it('uses the same base-aware event URL and UID on both ICS exports', () => {
   const aggregate = built('events.ics');
   for (const ics of [individual, aggregate]) {
     expect(ics).toContain('UID:timed-fixture@trinityhartfordwi.org');
-    expect(ics).toContain('URL:https://cgunst.github.io/trinity-web/events/timed-fixture/');
+    expect(ics.replace(/\r\n[ \t]/g, '')).toContain('URL:https://cgunst.github.io/trinity-web/community-center/events/timed-fixture/');
     expect(ics).not.toContain('LOCATION:');
   }
   expect(individual).not.toContain('DTEND:');

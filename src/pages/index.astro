@@ -10,7 +10,7 @@ import ServiceTimes from '../components/ServiceTimes.astro';
 import Icon from '../components/Icon.astro';
 import { siteUrl } from '../lib/brand';
 import { SITE, formatDate, formatTime } from '../lib/site';
-import { getUpcomingConfirmedEvents, isThisWeekEvent, eventInBrand, buildTime } from '../lib/events';
+import { allDayEventLabel, getUpcomingConfirmedEvents, isThisWeekEvent, eventInBrand, buildTime } from '../lib/events';
 import '../styles/landing.css';
 const url = (path: string) => siteUrl('church', path);
 const now = buildTime;
@@ -32,7 +32,7 @@ const upcoming = thisWeek.length ? thisWeek : allEvents.slice(0, 3);
   <section class="landing-band" aria-labelledby="this-week">
     <div class="wrap">
       <h2 id="this-week" class="landing-heading">{thisWeek.length ? 'This week at Trinity' : 'Coming up'}</h2>
-      {upcoming.length ? <ul>{upcoming.map((event) => <li><a href={url(`/events/${event.id}/`)}>{event.data.title}</a> — {formatDate(event.data.start)}{event.data.allDay ? ' (all day)' : `, ${formatTime(event.data.start)}`}</li>)}</ul> : <p>No confirmed events are listed right now.</p>}
+      {upcoming.length ? <ul>{upcoming.map((event) => <li><a href={url(`/events/${event.id}/`)}>{event.data.title}</a> — {formatDate(event.data.start)}{event.data.allDay ? ` · ${allDayEventLabel(event)}` : `, ${formatTime(event.data.start)}`}</li>)}</ul> : <p>No confirmed events are listed right now.</p>}
       <a href={url('/events/')}>Browse church events</a>
     </div>
   </section>

@@ -55,8 +55,24 @@
       "memorial",
       "appointment",
       "counseling",
+      "bulletin",
+      "announcement",
       "pantry"
-    ]
+    ],
+    "hideAllDayTitles": [
+      "Christmas Eve",
+      "Christmas Day",
+      "New Year's Eve",
+      "New Year's Day",
+      "Easter",
+      "Good Friday",
+      "Thanksgiving"
+    ],
+    "locationAliases": {
+      "W691 County Rd S": "Trinity Ev. Lutheran Church, W691 County Rd S, Hartford",
+      "6409 Co Rd P": "Trinity Community Center, 6409 County Rd P, Mayville",
+      "County Rd P": "Trinity Community Center, 6409 County Rd P, Mayville"
+    }
   },
   "foundedYear": 1852,
   "foundedDate": "May 23, 1852"

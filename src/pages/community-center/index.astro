@@ -6,7 +6,7 @@ import PillarBand from '../../components/PillarBand.astro';
 import OtherHome from '../../components/OtherHome.astro';
 import { siteUrl } from '../../lib/brand';
 import { SITE } from '../../lib/site';
-import { getUpcomingConfirmedEvents, eventDateLabel, eventInBrand } from '../../lib/events';
+import { allDayEventLabel, getUpcomingConfirmedEvents, eventDateLabel, eventInBrand } from '../../lib/events';
 import '../../styles/landing.css';
 const url = (path: string) => siteUrl('tcc', path);
 const upcoming = (await getUpcomingConfirmedEvents()).filter((event) => eventInBrand(event, 'tcc')).slice(0, 4);
@@ -24,7 +24,7 @@ const upcoming = (await getUpcomingConfirmedEvents()).filter((event) => eventInB
   <PillarBand labels={['Gather','Celebrate','Learn','Serve the community']} />
   <section class="landing-band"><div class="wrap">
     <h2 class="landing-heading">Upcoming community events</h2>
-    {upcoming.length ? <ul>{upcoming.map((event) => <li><a href={url(`/events/${event.id}/`)}>{event.data.title}</a> — {eventDateLabel(event)}</li>)}</ul> : <p>No confirmed community events are listed right now.</p>}
+    {upcoming.length ? <ul>{upcoming.map((event) => <li><a href={url(`/events/${event.id}/`)}>{event.data.title}</a> — {eventDateLabel(event)}{event.data.allDay && ` · ${allDayEventLabel(event)}`}</li>)}</ul> : <p>No confirmed community events are listed right now.</p>}
     <a href={url('/events/')}>Browse Community Center events</a>
   </div></section>
   <OtherHome brand="tcc" />

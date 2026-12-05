@@ -1,7 +1,7 @@
 ---
 import { siteUrl, type Brand } from '../lib/brand';
 import { getEntry } from 'astro:content';
-import { eventDateLabel, isCalendarEvent, type AnyEvent } from '../lib/events';
+import { allDayEventLabel, eventDateLabel, isCalendarEvent, type AnyEvent } from '../lib/events';
 import { withBase, formatDate, formatTime, CATEGORY_LABELS, scheduleStartDay, centralDateKey, shiftCivilDate } from '../lib/site';
 import { googleCalendarLink } from '../lib/ics';
 
@@ -36,7 +36,7 @@ const communityEvent = data.category === 'community' || data.category === 'group
       <>
         <time datetime={data.start}>{eventDateLabel(event)}{!data.allDay && `, ${formatTime(data.start)}`}</time>
         {data.allDay && allDayLast && allDayLast !== data.start && <> – <time datetime={allDayLast}>{formatDate(allDayLast)}</time></>}
-        {data.allDay && ' · All day'}
+        {data.allDay && ` · ${allDayEventLabel(event)}`}
         {timedEnd && <> – <time datetime={timedEnd}>{endsAnotherDay && `${formatDate(timedEnd)}, `}{formatTime(timedEnd)}</time></>}
       </>
     ) : <span>{eventDateLabel(event)}</span>}

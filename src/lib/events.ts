@@ -6,16 +6,16 @@ import { formatDate, isDuringChicagoWeek, isUpcomingSchedule, scheduleStartDay }
 export { CATEGORY_LABELS } from './site';
 
 type MarkdownEvent = CollectionEntry<'events'>;
-export type AnyEvent = MarkdownEvent & { imported?: true; providerBrand?: Brand; explicitTcc?: boolean; location?: string; enrichment?: MarkdownEvent };
+export type AnyEvent = MarkdownEvent & { imported?: true; location?: string; enrichment?: MarkdownEvent };
 export type ConfirmedEvent = AnyEvent & { data: Extract<AnyEvent['data'], { dateConfirmed: true }> };
 
 export const CATEGORY_IDS = ['worship', 'bible-study', 'community', 'market', 'groups'] as const;
 export type EventCategory = (typeof CATEGORY_IDS)[number];
-/** Groups are discoverable on both landings; an explicit provider route takes precedence. */
 export function eventInBrand(event: AnyEvent, brand: Brand): boolean {
-  if (event.providerBrand) return event.providerBrand === brand || (event.data.category === 'groups' && !event.explicitTcc && brand === 'tcc');
-  const { category } = event.data;
-  return (brand === 'tcc' ? ['community', 'market', 'groups'].includes(category) : ['worship', 'bible-study', 'groups'].includes(category));
+  return event.data.brand === brand;
+}
+export function allDayEventLabel(event: AnyEvent): string {
+  return /\b(?:worship|services?)\b/i.test(event.data.title) ? 'Time to be announced' : 'All day';
 }
 export const EVENT_FEED_PATH = '/events.ics';
 export const buildTime = fixtureCalendarDate();
@@ -31,25 +31,24 @@ export function getPublicEvents(): Promise<AnyEvent[]> {
   return merged ??= mergePublicEvents();
 }
 async function mergePublicEvents(): Promise<AnyEvent[]> {
-  const [markdown, { occurrences: google, redactedUids }] = await Promise.all([getCollection('events'), loadCalendar(buildTime)]);
+  const [markdown, { occurrences: google, redactedUids, duplicateUids }] = await Promise.all([getCollection('events'), loadCalendar(buildTime)]);
   const matches = new Map(markdown.filter((event) => event.data.googleUid).sort(compareIdentity).reverse().map((event) => [event.data.googleUid, event]));
   const imported: AnyEvent[] = google.flatMap((event) => {
     const enrichment = matches.get(event.uid);
     if (enrichment && !isPublicEvent(enrichment)) return [];
     const approved = enrichment && !enrichment.data.sample ? enrichment : undefined;
     const fields = { title: event.title, start: event.start, end: event.end, allDay: event.allDay,
-      dateConfirmed: true as const, category: event.category, summary: approved?.data.summary || event.summary,
+      dateConfirmed: true as const, category: event.category, brand: event.brand, summary: approved?.data.summary || event.summary,
       public: true, sample: false as const, featured: approved?.data.featured ?? false,
       room: approved?.data.room, roomConfirmed: approved?.data.roomConfirmed ?? false,
       entrance: approved?.data.entrance, entranceConfirmed: approved?.data.entranceConfirmed ?? false,
       outreachConfirmed: false };
     const data: ConfirmedEvent['data'] = fields.allDay ? { ...fields, allDay: true } : { ...fields, allDay: false };
-    return [{ collection: 'events', id: event.id, data, imported: true, providerBrand: event.brand,
-      explicitTcc: event.explicitTcc, location: event.location, enrichment: approved }];
+    return [{ collection: 'events', id: event.id, data, imported: true, location: event.location, enrichment: approved }];
   });
   // Linked Markdown replaces the imported metadata, not the recurrence schedule.
   // If the feed is missing, a separately confirmed Markdown entry can still stand alone.
-  const activeUids = new Set([...redactedUids, ...google.map((event) => event.uid)]);
+  const activeUids = new Set([...redactedUids, ...duplicateUids, ...google.map((event) => event.uid)]);
   return [...markdown.filter((event) => isPublicEvent(event) && (!event.data.googleUid || !activeUids.has(event.data.googleUid))), ...imported];
 }
 
@@ -105,7 +104,7 @@ export function groupByDate(events: AnyEvent[]): Array<[string | undefined, AnyE
 export function toIcsEvent(event: ConfirmedEvent, site: URL): IcsEvent {
   return {
     uid: `${event.id}@trinityhartfordwi.org`,
-    url: new URL(siteUrl(event.providerBrand ?? 'church', `/events/${event.id}/`), site).href,
+    url: new URL(siteUrl(event.data.brand, `/events/${event.id}/`), site).href,
     title: event.data.title,
     summary: event.data.summary,
     location: event.location,

@@ -15,6 +15,7 @@ const timedInstant = z.string().refine((value) => {
 
 const eventBase = z.object({
   title: z.string(),
+  brand: z.enum(['church', 'tcc']).default('church'),
   googleUid: z.string().trim().min(1).optional(),
   category: z.enum(['worship', 'bible-study', 'community', 'market', 'groups']),
   room: reference('rooms').optional(),

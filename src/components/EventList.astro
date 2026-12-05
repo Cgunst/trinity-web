@@ -9,7 +9,8 @@ import { brandInfo, siteUrl, type Brand } from '../lib/brand';
 interface Props { brand: Brand; filter?: EventCategory | 'all' }
 const { brand, filter } = Astro.props;
 const events = await getAllEvents();
-const grouped = groupByDate(events.filter((event) => filter === 'all' || (filter ? event.data.category === filter : eventInBrand(event, brand))));
+const scope = (brand === 'tcc' || !filter) ? events.filter((event) => eventInBrand(event, brand)) : events;
+const grouped = groupByDate(scope.filter((event) => !filter || filter === 'all' || event.data.category === filter));
 const categoryPath = (cat: EventCategory) => `/events/category/${cat}/`;
 const filterPath = filter === 'all' ? '/events/all/' : filter ? categoryPath(filter) : '/events/';
 const url = (path: string) => siteUrl(brand, path);
