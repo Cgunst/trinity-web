@@ -50,3 +50,7 @@ GitHub Pages static compatibility pages can link or redirect in the browser, but
 - [ ] QR codes on TCC signage, market booth, Wi-Fi portal → update to production URLs
 - [ ] Cancel Wix subscription after a week of stable serving
 - [ ] Keep the cgunst.github.io prototype running until search results migrate
+
+## Option: TCC on its own subdomain
+
+A future `tcc.trinityhartfordwi.org` could serve a second GitHub Pages deployment (its own repo or a separate build output deployed to a second Pages site). It gets its own root URL and branding, but adds a second deployment, metadata, canonical/redirect work, and a coordinated release process. Alternatively, use a DNS-backed HTTP redirect service to send that hostname to the existing Community Center path. The redirect is simpler to maintain but changes the visitor's visible URL; a DNS record alone can't redirect to a URL path. The layout and `siteUrl(brand, path)` centralize the route boundary. Neither option is implemented or approved.

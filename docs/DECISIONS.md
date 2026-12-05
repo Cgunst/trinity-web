@@ -2,6 +2,13 @@
 
 Rows below record decisions at the time they were made, not current guarantees. Later entries supersede earlier implementations. See `MAINTAINING.md` for current procedures.
 
+## Two front doors and optional Google Calendar
+
+- `brand` is explicit. Community Center routes use `/community-center/` and shared events, details, contact, privacy and print components. Branded index routes apply their defaults; static All events and category routes keep the visitor in that brand. Markdown groups are discoverable from both defaults; Google groups default to church and are also discoverable from the Community Center unless explicitly routed. Imported detail pages and ICS share a stable ID computed from provider UID and original occurrence start. Moving an occurrence updates its schedule without changing that ID.
+- `ical.js` expands recurrence, applies exceptions and preserves Chicago wall-clock times across DST. Imports are bounded to starts through 120 Chicago days ahead, retaining overlapping events from the previous day, and capped for input size and recurrence work. Malformed or unsupported input falls back atomically to Markdown without printing provider strings. Explicit private/confidential classes and cancellations always stay out.
+- `site.json` owns the case-insensitive title denylist. Standalone whitespace-delimited `#public` can override a denylisted title, but not classification or cancellation. `#public-details` separately permits that record's description; move/override descriptions do not inherit approval. `[TCC]` or `#tcc` explicitly routes a record to the Community Center. Markers are removed from public text. Email/phone-looking strings are additionally blocked in public titles and stripped by withholding affected locations/descriptions. A denylist cannot identify every person's name: the office must keep private entries off the public source calendar altogether.
+- GitHub's `GCAL_ICS_URL` repository variable alone is not an activation switch. Deploy and nightly builds also require the checked-in workflow gate `GCAL_LIVE_APPROVED` to be changed after Cody says `calendar approved`. The direct Google link is gated too because it bypasses the site's filters. The synthetic fixture never enters the deployed build.
+
 ## Independent review follow-up (supersedes #4, #6–10, #15, #18, #21–29 where applicable)
 
 - Public static routes and calendar exports use the same event visibility and date rules. Markdown is the only active source. The optional Google Calendar importer and deploy wiring are deferred. Calendar filters are generated routes, not query-string simulation. Never put private event details in public Git history, even with `public: false`.

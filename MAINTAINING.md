@@ -2,7 +2,7 @@
 
 This repository, Git history, and Pages preview are public. The preview is marked noindex; it is **not private**. Volunteers can give approved facts and photos to Cody without editing the site. Cody or a designated maintainer makes and verifies changes. Don’t put unpublished schedules, names/photos of members or children, any pantry/counseling client identifiers, or private facility/reference materials in this repo, even in a branch or a disabled item.
 
-## Public events (Markdown only)
+## Public events (Markdown; Google is approval-gated)
 
 Send the maintainer the approved title, category, date, time and time zone, **actual** end if known, and public description. Include entrance or room details only if verified. The maintainer creates `src/content/events/<slug>.md` using the example below as a format reference, not as real event content:
 
@@ -21,13 +21,20 @@ summary: "Approved public description goes here."
 - Replace all example values with approved values before creating a real entry. Categories: `worship`, `bible-study`, `community`, `market`, `groups`.
 - Timed events require ISO date/time with an explicit offset or `Z` (Chicago generally `-06:00` in standard time and `-05:00` in daylight time). For an all-day event set `allDay: true` and quote civil dates (`"YYYY-MM-DD"`); the optional end is the first date **not** included. Omit unknown ends rather than inventing one.
 - Sample events use `sample: true`, `dateConfirmed: false`, no `start`/`end`, and may have a clearly qualified `dateLabel`. Never use a sample as a real announcement. `public: false` suppresses site output; it is **not** permission to commit a real private item. Keep private event details outside the repo.
-- Public Markdown is the only source in this release. Don’t set `GCAL_ICS_URL`. Static category links work without JavaScript. Calendar links and exports require a confirmed date; the subscription link is omitted until there is a confirmed public item to export.
+- Markdown stays active with or without Google. Static category links work without JavaScript. Calendar exports require a confirmed public date; the aggregate link/file appears only when there is a confirmed upcoming public occurrence.
+
+### Google Calendar (office)
+
+- Keep private rentals, names, phone numbers, private ceremonies and internal business on a **separate private calendar**. The raw Google calendar and web link are both public; this site cannot make Google entries private. Ask Cody to review the private survey and report `calendar approved` before setting up publication.
+- The importer normally publishes only the title, dates/times, all-day flag and public location. A standalone `#public-details` in the title or description opts that description in. Use it only after reviewing the whole description. `#public` overrides a denylisted **title**, not private/confidential status or cancellations. Add `[TCC]` or `#tcc` to route a record to the Community Center; normal keywords classify market, Bible study, worship, community and groups. Markers are case-insensitive, separated by spaces, and stripped from displayed text. The title denylist is editable in `src/data/site.json` under `calendar.denylist`.
+- To enrich a Google series, add `googleUid: "the-exact-ICS-UID"` to one approved public Markdown event. Its public summary, confirmed room and confirmed entrance can enrich every occurrence. Do not commit private or unapproved content. Keep `dateConfirmed: false` and omit dates unless Markdown is intentionally an independent fallback. With no live occurrences from that UID, a separately confirmed Markdown event still works.
+- **After approval only:** `Cgunst/trinity-web` → **Settings** → **Secrets and variables** → **Actions** → **Variables** → **New repository variable**. Name: `GCAL_ICS_URL`. Value: `https://calendar.google.com/calendar/ical/trinity.lutheran.hartford%40gmail.com/public/basic.ics`. Select **Add variable**. Do not use a secret. The maintainer then changes `GCAL_LIVE_APPROVED` in `.github/workflows/deploy.yml` to `true` in a separately authorized deploy. The same workflow handles nightly refresh. Roll back by setting the checked-in gate back to `false` and deploying. Never enable the gate for fixture verification.
 
 ## Photo handoff
 
 1. Give Cody approved, consented building or event photos privately. Do not include photos of members, children, pantry/counseling clients, identifying material, or any evacuation maps/reference notes. Do not upload photos in GitHub’s web UI, including pull requests.
 2. The maintainer sets `PHOTOS_INBOX` to a private directory outside the repository, then uses `npm run photos:import -- chapel.jpg chapel` (filename then slug). Use a new slug unless a replacement was specifically approved. Convert HEIC/HEIF to JPEG first and still pass the conversion through intake. Check the crop, orientation, color, alpha, and people/signage before staging. Leave originals outside the repo.
-3. Supply meaningful alt text describing what the photo contributes to that page; never use template/placeholder text as actual alt. The maintainer connects the slug and alt to the slot and verifies the responsive rendered image. The pre-commit hook checks staged bytes, never changes them. Never bypass it or push a raw original for CI to clean. Metadata verification is not consent or approval, and an image can identify someone without EXIF.
+3. Supply meaningful alt text describing what the photo contributes to that page; never use template/placeholder text as actual alt. For existing landing slots, add approved plain-text alt in `src/assets/photos/<slug>.alt.txt`; for other slots, the maintainer connects the slug and alt to the slot and verifies the responsive rendered image. The pre-commit hook checks staged bytes, never changes them. Never bypass it or push a raw original for CI to clean. Metadata verification is not consent or approval, and an image can identify someone without EXIF.
 4. The [image dependency assessment](docs/PHOTO-DEPENDENCIES.md) clears only Cody’s own approved, consented JPEG/PNG phone photos on the verified lockfile. No third-party inputs or raw HEIC/AVIF/SVG/TIFF. Reassess when dependencies, input scope or hosting change.
 
 ## Forms, tenants, rooms and content

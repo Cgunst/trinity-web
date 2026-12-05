@@ -59,7 +59,7 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 - [ ] Logo vector files + brand colors → re-derive design token palette (noted in tokens.css)
 - [ ] Live-stream video ID or preferred YouTube embed method (site.json, `/worship/watch/`)
 - [ ] Approve Formspree and verify recipients and privacy policy for the five general form slots before enabling any. Keep the separate prayer slot disabled until Pastor Gorte and Cody verify an approved pastor-only flow; no general inbox fallback.
-- [ ] Keep Markdown as the published calendar source; separately approve any future provider and integration test plan.
+- [ ] Review the private Google Calendar survey, remove any identifying/private entries from the public source, then approve the live feed separately. Markdown remains the only active source until approval.
 - [ ] Season banner final wording/link (site.json)
 
 ## Each tenant (permission)
@@ -82,6 +82,11 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 - [ ] [[PHOTO: Photo of the farmers market, with vendor consent]] (/community-center/market/)
 - [ ] [[PHOTO: Photo from a previous community event, with consent]] (event detail template)
 
+### Landing and cross-link photo slots
+
+- [ ] `/`: [[PHOTO: Church exterior (`church-exterior`)]]; [[PHOTO: Sanctuary (`sanctuary`)]]; [[PHOTO: Worship (`worship-gathering`, consent rules apply)]]; [[PHOTO: Bible class (`bible-class`)]]; [[PHOTO: Fellowship (`fellowship`)]]; [[PHOTO: Historic church (`church-history`)]]; [[PHOTO: Pastor welcome (`pastor-gorte`)]]; [[PHOTO: Approved worship video thumbnail (`worship-thumbnail`)]]
+- [ ] `/community-center/`: [[PHOTO: Center exterior (`tcc-exterior`)]]; [[PHOTO: Community room (`community-room`)]]; [[PHOTO: Gym (`gym`)]]; [[PHOTO: Farmers market (`farmers-market`)]]; [[PHOTO: Kitchen/setup (`kitchen`)]]. Exterior slots are repeated in the opposite landing's cross-link section. Approve photo + alt once per slug; use no pantry/counseling or private rental identifying photos.
+
 ## Copy needing approval ([[TODO: approve copy]])
 
 Suggested wording invented during prototyping — edit or approve as-is. None of it is doctrine;
@@ -89,10 +94,14 @@ it's friendly-voice marketing copy that should get a human sign-off.
 
 | Where | Copy | Approver |
 |---|---|---|
-| Homepage hero | "Two doors, one place." | Pastor / council |
-| Homepage hero | "on this corner since May 23, 1852" (phrasing) | Pastor / council |
-| Homepage church card | "Warm welcome, plain answers, kids welcome." | Pastor |
-| Homepage TCC card | "a new community room for 2027" (phrasing) | Committee |
+| `/` hero | “Worship, learn, and gather with us in Hartford.” | Pastor / council |
+| `/` pillar band | “Worship · Learn · Gather · Serve” | Pastor / council |
+| `/` other-home section | “The Community Center is a gathering place for the Town of Herman and the Hartford area. Explore its rooms, rentals, and events.” | Committee |
+| `/` closing band | “Join us Sunday” | Pastor |
+| `/community-center/` hero | “A gathering place for the Town of Herman and the Hartford area.” (existing plan wording, new hero placement) | Committee |
+| `/community-center/` pillar band | “Gather · Celebrate · Learn · Serve the community” | Committee |
+| `/community-center/` other-home section | “Trinity Ev. Lutheran Church (WELS) hosts the Community Center. Visit the church website for worship times and first-visit information.” | Pastor / committee |
+| `/community-center/` closing band | “Plan your event here” | Committee |
 | From Trinity box (all TCC pages) | "...you're always welcome here, whatever brings you. If you're ever curious, you're equally welcome to worship with us..." | Pastor |
 | Advent midweek event | "You're always welcome to join us for worship — no membership needed, just come as you are." | Pastor |
 | Christmas Eve event | "Christmas Eve is a wonderful first service to visit — come a few minutes early and we'll help you find a seat." | Pastor |
