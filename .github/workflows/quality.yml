@@ -12,7 +12,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: withastro/action@v3
         with:
-          # keep build from this action; we only want deps + typecheck here
           packageManager: npm
       - name: astro check
         run: npx astro check
@@ -45,11 +44,9 @@ jobs:
           set -o pipefail
           npx -y @lhci/cli@0.14.x autorun 2>&1 | tee lhci.log || RESULT=fail
           if [ "$RESULT" = "fail" ]; then
-            echo "### Lighthouse CI failed — last 60 lines" >> "$GITHUB_STEP_SUMMARY"
-            tail -60 lhci.log >> "$GITHUB_STEP_SUMMARY"
+            tail -60 lhci.log | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           fi
-          grep -E "^http|performance|accessibility|best-practices|seo" lhci.log >> "$GITHUB_STEP_SUMMARY" || true
 
   accessibility:
     runs-on: ubuntu-latest
@@ -73,17 +70,7 @@ jobs:
           set -o pipefail
           npx -y pa11y-ci@3 --config .pa11yci.json --json > pa11y.json 2> pa11y.log || RESULT=fail
           if [ "$RESULT" = "fail" ]; then
-            echo "### pa11y-ci failed" >> "$GITHUB_STEP_SUMMARY"
-            tail -40 pa11y.log >> "$GITHUB_STEP_SUMMARY"
-            python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY" || true
-            import json
-            try:
-                d = json.load(open('pa11y.json'))
-                for r in d.get('results', d if isinstance(d, list) else []):
-                    for i in r.get('issues', [])[:6]:
-                        print(f"- `{r.get('pageUrl')}` {i.get('code')}: {i.get('message')}")
-            except Exception:
-                pass
-            PY
+            python3 scripts/pa11y_report.py || true
+            tail -20 pa11y.log | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           fi
