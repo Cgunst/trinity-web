@@ -55,19 +55,33 @@ for (const file of [...scope.flatMap((d) => (statSync(d).isDirectory() ? [...wal
     if (meta.exif || meta.iptc || meta.xmp || meta.tifftagPhotoshop) {
       withExif.push(file);
       if (checkOnly) continue;
-      // Strip: re-encode without any metadata. withMetadata() is NOT called,
-      // so sharp drops EXIF/IPTC/XMP/GPS entirely.
-      const buf = await sharp(file).toBuffer();
+      // Strip + orient: .rotate() physically applies the EXIF Orientation tag
+      // to the pixels (so portrait photos stay portrait after the tag is gone),
+      // then we re-encode with NO metadata (withMetadata() is never called, so
+      // EXIF/IPTC/XMP/GPS are all dropped). Re-encoded to sRGB so Display P3
+      // phone photos keep their color; JPEG at quality 90 + mozjpeg; PNG/WebP
+      // inputs re-encode lossless.
+      const img = sharp(file).rotate();
+      if (meta.space && meta.space !== 'srgb') img.toColorspace('srgb');
+      const ext = extname(file).toLowerCase();
+      let buf;
+      if (ext === '.jpg' || ext === '.jpeg') buf = await img.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+      else if (ext === '.png') buf = await img.png().toBuffer();
+      else if (ext === '.webp') buf = await img.webp({ lossless: true }).toBuffer();
+      else if (ext === '.avif') buf = await img.avif({ lossless: true }).toBuffer();
+      else buf = await img.toBuffer();
       const before = statSync(file).size;
       const { writeFileSync } = await import('node:fs');
       writeFileSync(file, buf);
-      console.log(`stripped EXIF: ${file} (${before} → ${buf.length} bytes)`);
+      console.log(`stripped EXIF (+oriented): ${file} (${before} → ${buf.length} bytes)`);
       // Verify
       const recheck = await sharp(file).metadata();
       if (recheck.exif || recheck.iptc || recheck.xmp) {
         residual.push(file);
       }
     }
+    // No metadata → leave the file untouched, so repeated runs never
+    // re-encode (and never degrade) an already-clean photo.
   } catch (err) {
     console.error(`WARN: could not read ${file}: ${err.message}`);
   }

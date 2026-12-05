@@ -29,9 +29,18 @@ The `.ics` download, Google Calendar link, homepage "This week" strip, and `/eve
 Photos live in `src/assets/photos/`. Pages reference them by file name:
 `<PhotoPlaceholder photo="chapel.jpg" alt="..." caption="..." />`
 
-1. Take the photo (phone is fine) and name it clearly: `chapel.jpg`,
-   `great-room.jpg`, `main-entrance.jpg`, `farmers-market.jpg`…
-2. Drop it into `src/assets/photos/`.
+1. Take the photo (phone is fine). Put the original in the intake inbox:
+   `/home/hermes/wo/trinity-photos-inbox/` (outside the repo). **Never upload
+   photos through the GitHub website** — the web editor skips the pre-commit
+   hook, so a dirty file lands in public git history before CI can stop it.
+   Always use the inbox and `npm run photos:import` (or git on your machine).
+2. Import it: `npm run photos:import -- chapel.jpg chapel`
+   (inbox file → slug). The script strips EXIF/GPS, auto-orients
+   (Orientation=6 phone photos come out physically portrait), converts to
+   sRGB, re-encodes JPEG at quality 90 (mozjpeg), names it `chapel.jpg`,
+   and writes it into `src/assets/photos/`. Originals stay in the inbox,
+   untouched and never committed. No-arg `npm run photos:import` imports
+   everything in the inbox using file names as slugs.
 3. Write real alt text (what a person who can't see it needs to know) and
    pass it in the `alt` prop of that page's PhotoPlaceholder — **the build
    fails if a photo file exists without alt text**.

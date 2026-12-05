@@ -13,6 +13,7 @@
     "facts": "node scripts/check-facts.mjs",
     "exif": "node scripts/strip-exif.mjs --check",
     "exif:strip": "node scripts/strip-exif.mjs",
+    "photos:import": "node scripts/photos-import.mjs",
     "prepare": "simple-git-hooks"
   },
   "dependencies": {
