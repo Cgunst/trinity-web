@@ -1,5 +1,6 @@
 ---
 sample: true
+public: false
 dateConfirmed: false
 title: "Lent Midweek Service"
 category: worship

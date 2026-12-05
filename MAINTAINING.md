@@ -23,7 +23,13 @@ summary: "Approved public description goes here."
 - Sample events use `sample: true`, `dateConfirmed: false`, no `start`/`end`, and may have a clearly qualified `dateLabel`. Never use a sample as a real announcement. `public: false` suppresses site output; it is **not** permission to commit a real private item. Keep private event details outside the repo.
 - Markdown stays active with or without Google. Static category links work without JavaScript. Calendar exports require a confirmed public date; the aggregate link/file appears only when there is a confirmed upcoming public occurrence.
 
-### Google Calendar (office)
+## For the office
+
+- Put **[TCC]** at the start of a Community Center event title so it appears on the Community Center events page. Leave it off church services, even if they’re held at the Community Center.
+- If an event contains anything personal, open it in Google Calendar and set **Visibility** to **Private**. Keep rentals, funerals, and weddings on a **separate private calendar** instead of adding them to the public one.
+- Give every service a start time, and set realistic end times. Don’t mark a service “All day” just because the time isn’t known yet. When you learn the time, update the calendar entry.
+
+## Google Calendar (maintainer)
 
 - To keep an event off the website and hide its details from the public calendar, open the event in Google Calendar and set Visibility to Private.
 - The importer skips events with a blank title, a title that is exactly `Busy` (case-insensitive), or a `PRIVATE` or `CONFIDENTIAL` classification. No marker overrides this. Update or remove any independently published Markdown copy too; changing Google visibility cannot take down that copy when the feed is unavailable.

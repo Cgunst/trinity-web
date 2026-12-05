@@ -1,5 +1,6 @@
 ---
 sample: true
+public: false
 dateConfirmed: false
 title: "Bible Study"
 category: bible-study

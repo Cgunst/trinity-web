@@ -35,7 +35,7 @@ jobs:
         env:
           SITE_PREVIEW: "true"
           GCAL_ICS_URL: ${{ vars.GCAL_ICS_URL }}
-          GCAL_LIVE_APPROVED: "false" # Change only after Cody replies "calendar approved".
+          GCAL_LIVE_APPROVED: "true" # Approved by Cody; set to "false" and push to roll back.
         run: npm run build
       - name: Verify exact Pages artifact
         run: node scripts/check-links.mjs --dist dist --preview

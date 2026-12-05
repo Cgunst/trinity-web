@@ -1,5 +1,6 @@
 ---
 sample: true
+public: false
 dateConfirmed: false
 title: "Christmas Eve Worship"
 category: worship

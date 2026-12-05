@@ -29,7 +29,7 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 
 ## Church office
 
-- [ ] Pastor / office: the Google Calendar lists the Community Center at **6409 Co Rd P, Mayville, WI 53050** and **10:00 AM Sunday worship** there. Confirm both with the office before activation. Keep the existing `[[TODO: confirm TCC address / same campus?]]` and do not assign service-time locations until verified.
+- [ ] Pastor / office: the Google Calendar lists the Community Center at **6409 Co Rd P, Mayville, WI 53050** and **10:00 AM Sunday worship** there. Confirm both with the office before listing them as verified venue or service-time information. Keep the existing `[[TODO: confirm TCC address / same campus?]]` and do not assign service-time locations until verified.
 
 - [ ] Confirm Christmas Eve/Day service times
 - [ ] Confirm Advent/Lent midweek service schedule
@@ -105,11 +105,8 @@ it's friendly-voice marketing copy that should get a human sign-off.
 | `/community-center/` other-home section | “Trinity Ev. Lutheran Church (WELS) hosts the Community Center. Visit the church website for worship times and first-visit information.” | Pastor / committee |
 | `/community-center/` closing band | “Plan your event here” | Committee |
 | From Trinity box (all TCC pages) | "...you're always welcome here, whatever brings you. If you're ever curious, you're equally welcome to worship with us..." | Pastor |
-| Advent midweek event | "You're always welcome to join us for worship — no membership needed, just come as you are." | Pastor |
-| Christmas Eve event | "Christmas Eve is a wonderful first service to visit — come a few minutes early and we'll help you find a seat." | Pastor |
 | Community Room Dedication | "This is a perfect day to see the building for the first time. Everyone from the Town of Herman and Hartford area is invited." | Pastor / committee |
 | Farmers market events | "While you're here, see what else happens at the community center — you're always welcome at worship with us, too." | Pastor |
-| Bible study event | "Bible study is open to everyone, whether you've read the Bible or never opened it." | Pastor |
 | Site meta description | Homepage `<meta>` description wording | Office |
 | Visit FAQ | "You won't be singled out, asked to stand, or asked to give." | Pastor |
 | Visit FAQ | "You'll see everything from jeans to dresses." | Pastor |
@@ -129,6 +126,8 @@ it's friendly-voice marketing copy that should get a human sign-off.
 Note: "A gathering place for the Town of Herman and the Hartford area" (TCC pages) comes from
 docs/PLAN.md §6.6 and is not treated as invented.
 
-## Sample events to replace with the real calendar (Dec 2026 – Mar/Easter 2027)
+## Calendar follow-up
 
-- [ ] All events in `src/content/events/` are marked **sample** — replace/confirm with the office calendar, including the Community Room Dedication date ([[TODO: date]], mid-Jan 2027) and recurring farmers market dates
+- Church samples for Christmas Eve, Christmas Day, Advent midweek, Sunday Bible study, and Lent midweek are retired (`public: false`). Google Calendar is the source for these listings; the reviewed feed showed Christmas Eve/Day and Bible Class, but no Advent or Lent midweek occurrences in the review window. Add those in Google once confirmed; do not restore sample dates.
+- [ ] Confirm the Trinity Annual Meeting. Its Markdown sample remains because the reviewed feed had no matching announcement. Move private/internal business to a separate private calendar.
+- [ ] Replace the 4-H, Town Board, farmers market, and Community Room Dedication samples only when confirmed public entries exist. For Google entries intended for the Community Center events page, put `[TCC]` in the event title. The dedication date remains `[[TODO: date]]`.
