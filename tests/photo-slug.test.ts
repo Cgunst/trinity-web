@@ -38,6 +38,7 @@ describe('slug-based photo intake (extension-agnostic)', () => {
   it('imports a JPEG under its slug and resolves exactly one match', () => {
     dir = mkdtempSync(join(tmpdir(), 'slug-test-'));
     const inbox = '/home/hermes/wo/trinity-photos-inbox';
+    mkdirSync(inbox, { recursive: true }); // CI runners don't have the inbox
     makeImage(`${inbox}/slugtest.jpg`, 'jpeg');
     const out = importPhoto('slugtest.jpg', 'slugtest');
     expect(out).toContain('src/assets/photos/slugtest.jpg');
@@ -48,6 +49,7 @@ describe('slug-based photo intake (extension-agnostic)', () => {
 
   it('imports a transparent PNG under .png (bytes match extension)', () => {
     const inbox = '/home/hermes/wo/trinity-photos-inbox';
+    mkdirSync(inbox, { recursive: true });
     makeImage(`${inbox}/slugpng.png`, 'png', true);
     importPhoto('slugpng.png', 'slugpng');
     const resolved = resolveSlug('slugpng');
@@ -57,6 +59,7 @@ describe('slug-based photo intake (extension-agnostic)', () => {
 
   it('reports the conversion when a flat PNG becomes .jpg', () => {
     const inbox = '/home/hermes/wo/trinity-photos-inbox';
+    mkdirSync(inbox, { recursive: true });
     makeImage(`${inbox}/slugflat.png`, 'png');
     const out = importPhoto('slugflat.png', 'slugflat');
     expect(out).toContain('slugflat.jpg');
