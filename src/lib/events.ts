@@ -31,7 +31,7 @@ export function getPublicEvents(): Promise<AnyEvent[]> {
   return merged ??= mergePublicEvents();
 }
 async function mergePublicEvents(): Promise<AnyEvent[]> {
-  const [markdown, google] = await Promise.all([getCollection('events'), loadCalendar(buildTime)]);
+  const [markdown, { occurrences: google, redactedUids }] = await Promise.all([getCollection('events'), loadCalendar(buildTime)]);
   const matches = new Map(markdown.filter((event) => event.data.googleUid).sort(compareIdentity).reverse().map((event) => [event.data.googleUid, event]));
   const imported: AnyEvent[] = google.flatMap((event) => {
     const enrichment = matches.get(event.uid);
@@ -49,7 +49,7 @@ async function mergePublicEvents(): Promise<AnyEvent[]> {
   });
   // Linked Markdown replaces the imported metadata, not the recurrence schedule.
   // If the feed is missing, a separately confirmed Markdown entry can still stand alone.
-  const activeUids = new Set(google.map((event) => event.uid));
+  const activeUids = new Set([...redactedUids, ...google.map((event) => event.uid)]);
   return [...markdown.filter((event) => isPublicEvent(event) && (!event.data.googleUid || !activeUids.has(event.data.googleUid))), ...imported];
 }
 

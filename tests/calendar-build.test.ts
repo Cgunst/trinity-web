@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -70,6 +71,7 @@ afterAll(() => { if (root) rmSync(root, { recursive: true, force: true }); });
 
 it('builds the exact synthetic Google occurrences and falls back atomically on malformed input', () => {
   fixture('enrich-google-fixture', entry('Markdown enrichment only', 'googleUid: weekly-test@example.test\nentrance: Synthetic confirmed entrance\nentranceConfirmed: true\ndateConfirmed: false'));
+  fixture('redacted-markdown-fallback', entry('Fixture redacted Markdown fallback', 'googleUid: class-private@example.test\nstart: "2027-03-08T20:00:00Z"\ndateConfirmed: true'));
   const fixtureDist = join(root, 'fixture-dist');
   build(fixtureDist, undefined, resolve('tests/fixtures/google-calendar.ics'));
   const file = (p: string) => readFileSync(join(fixtureDist, p), 'utf8');
@@ -85,8 +87,18 @@ it('builds the exact synthetic Google occurrences and falls back atomically on m
   expect(all).toContain('DESCRIPTION:Fixture explicitly approved details');
   expect(all).not.toMatch(/Fixture unpublished|Fixture Private Rental/);
   const documents = readdirSync(fixtureDist, { recursive: true, encoding: 'utf8' });
+  const suppressed = [
+    ['busy-redacted@example.test', '2027-03-08T18:00:00.000Z'],
+    ['blank-redacted@example.test', '2027-03-08T19:00:00.000Z'],
+    ['class-private@example.test', '2027-03-08T20:00:00.000Z'],
+    ['class-confidential@example.test', '2027-03-08T21:00:00.000Z'],
+    ['override-privacy@example.test', '2027-03-16T17:00:00.000Z'],
+  ].map((key) => `gcal-${createHash('sha256').update(JSON.stringify(key)).digest('hex').slice(0, 32)}`);
+  expect(documents.filter((path) => suppressed.some((id) => path.includes(id)))).toEqual([]);
+  expect(documents.some((path) => path.includes('redacted-markdown-fallback'))).toBe(false);
   for (const doc of documents.filter((path) => /\.(html|ics|xml)$/.test(path))) {
-    expect(file(doc), doc).not.toMatch(/Fixture Private Rental|Fixture unpublished/);
+    expect(file(doc), doc).not.toMatch(/Fixture Private Rental|Fixture unpublished|Fixture redacted|\bbusy\b/i);
+    expect(suppressed.some((id) => file(doc).includes(id)), doc).toBe(false);
   }
   const uids = imported.map((item) => item.match(/UID:(.*)/)?.[1]);
   expect(new Set(uids).size).toBe(imported.length);

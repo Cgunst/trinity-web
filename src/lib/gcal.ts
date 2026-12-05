@@ -18,6 +18,10 @@ export interface GoogleOccurrence {
   brand: Brand;
   explicitTcc: boolean;
 }
+interface CalendarImport {
+  occurrences: GoogleOccurrence[];
+  redactedUids: Set<string>;
+}
 const MAX_BYTES = 2_000_000;
 const MAX_STEPS = 160_000;
 const MAX_EVENTS = 6000;
@@ -73,7 +77,7 @@ function time(c: Component, key: string): Time | undefined {
 const validTime = (t: Time) => t.isDate ? t.toString() : new Date(t.toUnixTime() * 1000).toISOString();
 const countCal = (source: string, line: string) => source.match(new RegExp(`^${line}\\s*$`, 'gim'))?.length ?? 0;
 
-export function parseGoogleCalendar(source: string, now = new Date()): GoogleOccurrence[] {
+export function parseGoogleCalendar(source: string, now = new Date()): CalendarImport {
   const clean = source.replace(/^\uFEFF/, '').trim();
   const eventCount = countCal(clean, 'BEGIN:VEVENT');
   if (Buffer.byteLength(clean) > MAX_BYTES || eventCount > MAX_EVENTS || countCal(clean, 'END:VEVENT') !== eventCount ||
@@ -109,12 +113,21 @@ export function parseGoogleCalendar(source: string, now = new Date()): GoogleOcc
   const day = (value: Time) => value.isDate ? validTime(value) : centralDateKey(validTime(value));
   const privateClass = (component: Component) => /^(PRIVATE|CONFIDENTIAL)$/i.test(text(component, 'class'));
   const cancelled = (component: Component) => /^CANCELLED$/i.test(text(component, 'status'));
+  const redactedUids = new Set<string>();
+  const isRedacted = (uid: string, component: Component) => {
+    const title = stripMarkers(text(component, 'summary'));
+    if (privateClass(component) || !title || /^busy$/i.test(title)) {
+      redactedUids.add(uid);
+      return true;
+    }
+    return false;
+  };
   const results = new Map<string, GoogleOccurrence>();
   let steps = 0;
   function add(uid: string, record: Component, original: Time, start: Time, end?: Time, master?: Component) {
     if (cancelled(record) || privateClass(record) || (master && privateClass(master))) return;
     if (day(start) > lastDay || (day(start) < firstDay && (!end || day(end) < firstDay))) return;
-    const title = text(record, 'summary') || (master && text(master, 'summary')) || '';
+    const title = text(record, 'summary');
     const location = text(record, 'location') || (!record.hasProperty('location') && master && text(master, 'location')) || '';
     const desc = text(record, 'description'); // Never inherit approval to publish an override description.
     const marks = [...tokens(title), ...tokens(desc)];
@@ -152,7 +165,7 @@ export function parseGoogleCalendar(source: string, now = new Date()): GoogleOcc
     return finish;
   };
   for (const [uid, master] of masters) {
-    if (cancelled(master) || privateClass(master)) continue;
+    if (cancelled(master) || isRedacted(uid, master)) continue;
     const start = time(master, 'dtstart');
     if (!start) throw new Error('Missing event start');
     const byStart = overrides.get(uid);
@@ -167,15 +180,15 @@ export function parseGoogleCalendar(source: string, now = new Date()): GoogleOcc
   }
   for (const [uid, map] of overrides) {
     const master = masters.get(uid);
-    if (master && (cancelled(master) || privateClass(master))) continue;
+    if (master && (cancelled(master) || isRedacted(uid, master))) continue;
     for (const override of map.values()) {
-      if (cancelled(override)) continue;
+      if (cancelled(override) || isRedacted(uid, override)) continue;
       const original = time(override, 'recurrence-id')!;
       const start = time(override, 'dtstart') ?? original;
       add(uid, override, original, start, endOf(override, start, master), master);
     }
   }
-  return [...results.values()];
+  return { occurrences: [...results.values()], redactedUids };
 }
 async function fetchCalendar(): Promise<string> {
   const response = await fetch(SITE.calendar.icsUrl, { redirect: 'error', signal: AbortSignal.timeout(12_000) });
@@ -195,15 +208,16 @@ async function fetchCalendar(): Promise<string> {
   }
   return new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
 }
-export async function loadCalendar(now: Date): Promise<GoogleOccurrence[]> {
+export async function loadCalendar(now: Date): Promise<CalendarImport> {
   const fixture = process.env.GCAL_FIXTURE_PATH;
-  if (!fixture && !liveCalendarEnabled()) return [];
+  const empty = { occurrences: [], redactedUids: new Set<string>() };
+  if (!fixture && !liveCalendarEnabled()) return empty;
   try {
     const source = fixture ? await readFile(fixture, 'utf8') : await fetchCalendar();
     return parseGoogleCalendar(source, now);
   } catch {
     // Never include URLs, titles, or raw parser diagnostics from the feed in CI logs.
     console.warn('[gcal-ics] Fetch or parse failed. Continuing with Markdown events only.');
-    return [];
+    return empty;
   }
 }
