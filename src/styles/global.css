@@ -344,6 +344,15 @@ th { background: var(--color-surface-alt); }
 .badge--worship { background: var(--color-primary); color: var(--color-bg); }
 .badge--community { background: var(--color-tcc); color: #fff; }
 .badge--sample { border-style: dashed; border-color: var(--color-primary); color: var(--color-primary); }
+
+/* Site-wide preview notice (only rendered when site.json `preview` is true) */
+.preview-note {
+  background: var(--color-surface-alt);
+  border-bottom: 2px solid var(--color-primary);
+  text-align: center;
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+}
 [data-category] { }
 
 /* Print */

@@ -11,6 +11,11 @@
 
 ## Site changes in the repo (safe to prepare early)
 
+- [ ] In `src/data/site.json`: flip `preview` from `true` to `false` — this removes the
+      `<meta name="robots" content="noindex, nofollow">` tag and the "Preview — not yet the
+      official Trinity website" banner on every page. Do this only at cutover, never before.
+      Note: `public/robots.txt` is not honored at `cgunst.github.io/trinity-web` (only
+      `cgunst.github.io/robots.txt` would count) — the meta tag is the real mechanism.
 - [ ] In `astro.config.mjs`: set `site: 'https://www.trinityhartfordwi.org'` and `base: '/'`
 - [ ] Search `src/content/` for hardcoded `https://cgunst.github.io/trinity-web/...` URLs and replace with root-relative paths
 - [ ] Update `robots.txt` sitemap URL

@@ -15,6 +15,7 @@ interface Props {
 }
 
 const { title, description, area = 'church', pathname = '', ogType = 'website' } = Astro.props;
+const preview = SITE.preview === true;
 
 const fullTitle = `${title} | ${area === 'tcc' ? SITE.tcc.name : SITE.church.name}`;
 const canonical = new URL(withBase(pathname), Astro.site);
@@ -85,6 +86,7 @@ const bannerHtmlActive = bannerActive === true;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
+    {preview && <meta name="robots" content="noindex, nofollow" />}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.toString()} />
     <meta property="og:type" content={ogType} />
@@ -101,6 +103,12 @@ const bannerHtmlActive = bannerActive === true;
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
+
+    {preview && (
+      <div class="preview-note" role="note">
+        Preview — not yet the official Trinity website. Information may be incomplete.
+      </div>
+    )}
 
     {bannerHtmlActive && sb && (
       <div class="seasonal-banner" data-seasonal-banner data-start={sb.startDate} data-end={sb.endDate}>

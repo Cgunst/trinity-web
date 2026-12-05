@@ -1,3 +1,8 @@
+# Preview note: while the site is at cgunst.github.io/trinity-web, this file is
+# NOT read by crawlers — Google only honors https://cgunst.github.io/robots.txt.
+# The effective keep-out mechanism is the <meta name="robots" content="noindex">
+# tag emitted when `preview: true` in src/data/site.json. After flipping
+# `preview` to false (see docs/CUTOVER.md), this robots.txt becomes relevant.
 User-agent: *
 Allow: /
 
