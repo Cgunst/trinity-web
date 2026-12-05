@@ -1,0 +1,15 @@
+# Image dependency assessment
+
+Scope: local intake of Cody’s own consented JPEG/PNG phone photos, Sharp’s build-time optimization of reviewed local assets, and static GitHub Pages output. This is not approval to ingest third-party images or enable remote optimization or on-demand rendering.
+
+The starting lockfile installed Astro 5.18.2 and Sharp 0.34.5, with libvips 8.17.3, libheif 1.20.2 and librsvg 2.61.2 on the test host. The manifest now directly pins Sharp 0.35.5 and overrides Astro 5’s older optional Sharp range so both paths use the same patched Sharp. Verified runtime: libvips 8.18.7, libheif 1.23.5, librsvg 2.63.2. npm no longer reports a Sharp package advisory; it still flags the installed Astro release series.
+
+| npm advisory | Is the trigger part of the approved workflow? | Fix |
+|---|---|---|
+| [GHSA-f88m-g3jw-g9cj](https://github.com/advisories/GHSA-f88m-g3jw-g9cj): libvips CVE-2026-33327, -33328, -35590, -35591 | Upstream advisory identifies untrusted GIF, TIFF and native VIPS decoding. Not required for own JPEG/PNG; build/intake still loads the codec bundle. No deployed decoder. | Sharp ≥0.35.0 per affected range; installed 0.35.5 with patched libvips. |
+| [GHSA-rgj7-g3m4-5g8c](https://github.com/advisories/GHSA-rgj7-g3m4-5g8c): two libheif advisories (`GHSA-g89c-p67h-r497`, `GHSA-2jg2-4ch7-h545`) | Untrusted AVIF decoding is not needed for own JPEG/PNG. Generating AVIF from an approved JPEG/PNG is encoding, not decoding an untrusted AVIF. Untrusted source AVIF remains outside the workflow; Pages only serves finished files. | Sharp ≥0.35.4; installed 0.35.5 with patched libheif. |
+| [GHSA-wq5f-xc86-pv6w](https://github.com/advisories/GHSA-wq5f-xc86-pv6w): librsvg CVE-2026-96889 | Untrusted SVG decoding is not part of photo intake or the JPEG/PNG build. The favicon and any reviewed decorative trace are served as static SVG, not optimized from third-party inputs. | Sharp ≥0.35.5; installed 0.35.5 with patched librsvg. |
+| [GHSA-26w7-cxv4-gfx2](https://github.com/advisories/GHSA-26w7-cxv4-gfx2): Astro AVIF optimization | An attacker must supply an AVIF for Astro to process. There is no deployed image endpoint or untrusted image source; the underlying libheif is patched by the verified Sharp override. Astro 5 itself is still in the npm advisory range. | Official Astro fix ≥7.2.8 (uses Sharp ≥0.35.4); no Astro 5 patch. |
+| [GHSA-r3h5-4585-7x3w](https://github.com/advisories/GHSA-r3h5-4585-7x3w): Astro Node image endpoint | Not applicable: no `@astrojs/node` adapter or on-demand image endpoint, only static files. | Official Astro fix ≥7.4.7. To clear both Astro image advisories together, separately plan upgrading to a supported, tested Astro release ≥7.4.7. |
+
+**Intake decision:** Cleared for Cody’s own approved, consented JPEG/PNG phone photos only, via the private inbox and documented importer, on a clean install of this lockfile. No raw uploads, third-party images, original HEIC/AVIF/SVG/TIFF, or newly enabled image endpoints. Reassess after any change in inputs, dependency lock, or hosting model. Consent and no-member/child/client rules still apply.

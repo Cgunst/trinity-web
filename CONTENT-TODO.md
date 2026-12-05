@@ -21,7 +21,7 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 - [ ] "What to expect" first-visit description (`/visit/`)
 - [ ] Kids/Sunday school details in FAQ (`/visit/`)
 - [ ] Whether Saturday chapel service at TCC is still held, and times (`site.json`-adjacent copy, `/worship/`, chapel room)
-- [ ] Confirm Sunday worship and Bible class schedules, who should attend, and any first-visit guidance; publish through the shared service-times block.
+- [ ] Pastor Gorte: confirm Sunday worship (8:00 &amp; 10:00 AM) and Bible class (9:00 &amp; 11:00 AM), plus who should attend and first-visit guidance. These times come from Trinity’s current official website (`https://www.trinityhartfordwi.org/`), as supplied by Cody. The shared service-times block labels them as being confirmed; they are not calendar entries or structured data.
 - [ ] Current Bible study topics and groups (`/connect/`)
 - [ ] Pastor bio rewrite (keep facts, add start year) (`/about/pastor/`)
 - [ ] Pastor welcome text/video for homepage

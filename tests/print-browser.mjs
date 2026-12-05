@@ -11,17 +11,17 @@ before(async () => {
 });
 after(() => browser?.close());
 
-test('the visit handout prints one US Letter page with contact but no unconfirmed times or directions', async () => {
+test('the visit handout prints one US Letter page with attributed times and no unconfirmed directions', async () => {
   const page = await browser.newPage({ colorScheme: 'dark' });
   try {
     assert.equal((await page.goto(`${base}/print/`)).status(), 200, 'printable route exists');
     await page.emulateMedia({ media: 'print' });
     const handout = page.getByRole('main');
-    assert.match(await handout.textContent(), /Service times.*not confirmed/s);
+    assert.match(await handout.textContent(), /From our current website — being confirmed.*8:00 & 10:00 AM.*9:00 & 11:00 AM/s);
     assert.match(await handout.textContent(), /Church address.*Hartford/s);
     assert.match(await handout.textContent(), /Community Center directions.*not confirmed/s);
     assert.match(await handout.textContent(), /262-525-1853/);
-    assert.doesNotMatch(await handout.textContent(), /\b\d{1,2}:\d{2}\s*[AP]M/);
+
     assert.equal(await handout.locator('a[href*="maps.google"]').count(), 0);
     await page.evaluate(() => document.fonts.ready);
     assertLetterPage(await page.pdf({ format: 'Letter', preferCSSPageSize: true }));

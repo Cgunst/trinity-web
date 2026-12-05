@@ -44,8 +44,19 @@ it('does not promise private routing or offer general email in the prayer notice
   expect(html('about/pastor')).not.toContain('go only to him');
 });
 
-it('does not publish pending worship schedules or default pantry/arrival instructions', () => {
-  expect(html('worship')).not.toMatch(/8:00|9:00|10:00|11:00|same order of service/);
+it('labels the Sunday times on every shared page and omits them from structured data and calendar exports', () => {
+  for (const route of ['', 'visit', 'worship', 'print']) {
+    const rendered = html(route);
+    expect(rendered).toMatch(/From our current website — being confirmed.*Sunday worship.*8:00 &amp; 10:00 AM.*Bible class.*9:00 &amp; 11:00 AM/s);
+    for (const match of rendered.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) {
+      expect(match[1]).not.toMatch(/8:00|9:00|10:00|11:00|openingHours|startDate/);
+    }
+  }
+  expect(readdirSync(output, { recursive: true, encoding: 'utf8' }).some((f) => f.endsWith('.ics'))).toBe(false);
+});
+
+it('does not publish invented service, pantry or arrival instructions', () => {
+  expect(html('worship')).not.toMatch(/same order of service/);
   expect(html('community-center/pantry')).not.toMatch(/rear entrance|no paperwork/);
   expect(html('visit')).not.toContain('accessible entrance are marked');
 });

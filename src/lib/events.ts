@@ -21,11 +21,17 @@ export function getPublicEvents() {
   return getCollection('events', isPublicEvent);
 }
 
+const byTitle = new Intl.Collator('en-US');
+function compareIdentity(a: AnyEvent, b: AnyEvent): number {
+  return byTitle.compare(a.data.title, b.data.title) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+
 function compareEvents(a: ConfirmedEvent, b: ConfirmedEvent): number {
   const day = scheduleStartDay(a.data).localeCompare(scheduleStartDay(b.data));
   if (day) return day;
   if (a.data.allDay !== b.data.allDay) return a.data.allDay ? -1 : 1;
-  return a.data.allDay ? 0 : Date.parse(a.data.start) - Date.parse(b.data.start);
+  const time = a.data.allDay ? 0 : Date.parse(a.data.start) - Date.parse(b.data.start);
+  return time || compareIdentity(a, b);
 }
 
 function upcomingConfirmed(events: AnyEvent[], now: Date): ConfirmedEvent[] {
@@ -45,7 +51,7 @@ export async function getAllEvents(now = buildTime): Promise<AnyEvent[]> {
   const events = await getPublicEvents();
   return [
     ...upcomingConfirmed(events, now),
-    ...events.filter((event) => !isCalendarEvent(event)),
+    ...events.filter((event) => !isCalendarEvent(event)).sort(compareIdentity),
   ];
 }
 

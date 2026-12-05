@@ -40,6 +40,15 @@ beforeAll(() => {
   build(emptyOutput);
   fixture('all-day-fixture', entry('Public all-day fixture', 'start: "2090-03-12"\nend: "2090-03-15"\nallDay: true\npublic: true\ndateConfirmed: true'));
   fixture('timed-fixture', entry('Public timed fixture', 'start: "2090-03-12T23:00:43-05:00"\npublic: true\ndateConfirmed: true'));
+  for (const [kind, fields] of Object.entries({
+    'all-day': 'start: "2090-03-13"\nallDay: true\ndateConfirmed: true',
+    'timed': 'start: "2090-03-13T23:00:43-05:00"\ndateConfirmed: true',
+    'undated': 'dateConfirmed: false',
+  })) {
+    for (const [id, title] of [['a', 'Zulu tie'], ['c', 'Alpha tie'], ['b', 'Alpha tie']]) {
+      fixture(`ties-${kind}-${id}`, entry(title, fields));
+    }
+  }
   const now = Date.now();
   const instant = (minutes: number) => new Date(now + minutes * 60_000).toISOString().replace(/\.\d{3}Z$/, 'Z');
   fixture('ended-fixture', entry('Ended fixture', `start: "${instant(-120)}"\nend: "${instant(-60)}"\ndateConfirmed: true`));
@@ -100,6 +109,14 @@ it('keeps the approximate dedication outside exact date headings and calendar fi
   expect(index).not.toMatch(/January 17, 2027|2027-01-17/);
   expect(existsSync(join(output, 'events/dedication-fixture.ics'))).toBe(false);
   expect(built('events.ics')).not.toContain('Dedication fixture');
+});
+
+it('breaks date and time ties by title then ID and sorts undated cards the same way', () => {
+  const index = built('events/index.html');
+  for (const kind of ['all-day', 'timed', 'undated']) {
+    const slugs = [...index.matchAll(new RegExp(`/trinity-web/events/(ties-${kind}-[abc])/`, 'g'))].map((match) => match[1]);
+    expect(slugs).toEqual(['b', 'c', 'a'].map((id) => `ties-${kind}-${id}`));
+  }
 });
 
 it('filters with real static category links and keeps category selection on the destination', () => {
