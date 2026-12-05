@@ -1,4 +1,5 @@
 ---
+sample: true
 title: "Herman Hornets 4-H Meeting"
 category: groups
 start: "2027-01-20T18:30:00-06:00"

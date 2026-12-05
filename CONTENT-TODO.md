@@ -71,6 +71,28 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 - [ ] [[PHOTO: Photo of the farmers market, with vendor consent]] (/community-center/market/)
 - [ ] [[PHOTO: Photo from a previous community event, with consent]] (event detail template)
 
+## Copy needing approval ([[TODO: approve copy]])
+
+Suggested wording invented during prototyping — edit or approve as-is. None of it is doctrine;
+it's friendly-voice marketing copy that should get a human sign-off.
+
+| Where | Copy | Approver |
+|---|---|---|
+| Homepage hero | "Two doors, one place." | Pastor / council |
+| Homepage hero | "on this corner since May 23, 1852" (phrasing) | Pastor / council |
+| Homepage church card | "Warm welcome, plain answers, kids welcome." | Pastor |
+| Homepage TCC card | "a new community room for 2027" (phrasing) | Committee |
+| From Trinity box (all TCC pages) | "...you're always welcome here, whatever brings you. If you're ever curious, you're equally welcome to worship with us..." | Pastor |
+| Advent midweek event | "You're always welcome to join us for worship — no membership needed, just come as you are." | Pastor |
+| Christmas Eve event | "Christmas Eve is a wonderful first service to visit — come a few minutes early and we'll help you find a seat." | Pastor |
+| Community Room Dedication | "This is a perfect day to see the building for the first time. Everyone from the Town of Herman and Hartford area is invited." | Pastor / committee |
+| Farmers market events | "While you're here, see what else happens at the community center — you're always welcome at worship with us, too." | Pastor |
+| Bible study event | "Bible study is open to everyone, whether you've read the Bible or never opened it." | Pastor |
+| Site meta description | Homepage `<meta>` description wording | Office |
+
+Note: "A gathering place for the Town of Herman and the Hartford area" (TCC pages) comes from
+docs/PLAN.md §6.6 and is not treated as invented.
+
 ## Sample events to replace with the real calendar (Dec 2026 – Mar/Easter 2027)
 
 - [ ] All events in `src/content/events/` are marked **sample** — replace/confirm with the office calendar, including the Community Room Dedication date ([[TODO: date]], mid-Jan 2027) and recurring farmers market dates

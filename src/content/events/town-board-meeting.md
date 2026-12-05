@@ -1,4 +1,5 @@
 ---
+sample: true
 title: "Town of Herman Board — Monthly Meeting"
 category: groups
 start: "2026-12-14T19:00:00-06:00"

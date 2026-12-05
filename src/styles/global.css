@@ -7,6 +7,25 @@
 @import '@fontsource/literata/400.css';
 @import '@fontsource/literata/700.css';
 
+/* Metric-matched fallbacks: keep fallback metrics close to the real fonts so a
+   late font swap doesn't reflow the page (layout shift → Lighthouse CLS). */
+@font-face {
+  font-family: 'Atkinson Fallback';
+  src: local('Arial');
+  size-adjust: 100.5%;
+  ascent-override: 103%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Literata Fallback';
+  src: local('Georgia');
+  size-adjust: 102%;
+  ascent-override: 100%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -324,6 +343,7 @@ th { background: var(--color-surface-alt); }
 }
 .badge--worship { background: var(--color-primary); color: var(--color-bg); }
 .badge--community { background: var(--color-tcc); color: #fff; }
+.badge--sample { border-style: dashed; border-color: var(--color-primary); color: var(--color-primary); }
 [data-category] { }
 
 /* Print */

@@ -17,6 +17,9 @@ export interface NormalizedEvent {
     featured: boolean;
     outreachNote?: string;
     public: boolean;
+    sample: boolean;
+    dateConfirmed: boolean;
+    dateLabel?: string;
   };
 }
 

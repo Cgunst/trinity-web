@@ -87,6 +87,11 @@ Header nav (max 6): Visit · Worship · Events · Community Center · About · *
 
 ## Guardrails
 
+- **Never present invented dates, times, or copy as fact; unconfirmed = `[[TODO]]` or sample-badged.**
+  Every sample event carries `sample: true` (visible "Sample event — date not confirmed" badge), and
+  events with unconfirmed dates/times carry `dateConfirmed: false` — they get no `.ics` file and no
+  Google Calendar link. Marketing taglines invented during prototyping carry `[[TODO: approve copy]]`.
+
 - Do not write doctrinal statements, sermon content, or Lord's Supper policy — placeholders only for pastor review. You may link to wels.net.
 - Do not publish names or photos of members, children, pantry clients, or counseling clients.
 - Do not touch DNS, the Wix site, or any domain.

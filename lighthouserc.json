@@ -1,16 +1,19 @@
 {
   "ci": {
     "collect": {
-      "numberOfRuns": 2,
+      "numberOfRuns": 3,
       "startServerCommand": "npx http-server ghroot --silent --port 4321",
       "url": [
         "http://127.0.0.1:4321/trinity-web/",
         "http://127.0.0.1:4321/trinity-web/events/",
         "http://127.0.0.1:4321/trinity-web/community-center/map/",
-        "http://127.0.0.1:4321/trinity-web/visit/"
+        "http://127.0.0.1:4321/trinity-web/visit/",
+        "http://127.0.0.1:4321/trinity-web/worship/",
+        "http://127.0.0.1:4321/trinity-web/community-center/"
       ]
     },
     "assert": {
+      "aggregationMethod": "median",
       "assertions": {
         "categories:accessibility": [
           "error",

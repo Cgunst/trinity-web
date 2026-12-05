@@ -1,4 +1,5 @@
 ---
+sample: true
 title: "Trinity Annual Meeting"
 category: groups
 start: "2027-01-31T11:30:00-06:00"

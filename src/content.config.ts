@@ -109,6 +109,9 @@ async function gcalEntries(): Promise<Array<{ id: string; data: Record<string, u
           room: undefined,
           entrance: undefined,
           outreachNote: undefined,
+          sample: false,
+          dateConfirmed: true,
+          dateLabel: undefined,
         },
       };
     });
@@ -130,6 +133,12 @@ const eventSchema = z.object({
   featured: z.boolean().default(false),
   outreachNote: z.string().optional(),
   public: z.boolean().default(true),
+  /** Sample/placeholder event — rendered with a visible "not confirmed" badge. */
+  sample: z.boolean().default(false),
+  /** False when the date/time is invented: no .ics is generated and the date shows as unconfirmed. */
+  dateConfirmed: z.boolean().default(true),
+  /** Optional human date label overriding the rendered date/time (e.g. "Mid-January 2027"). */
+  dateLabel: z.string().optional(),
 });
 
 const events = defineCollection({

@@ -4,7 +4,15 @@ import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
 import { SITE, withBase, formatDate, formatTime, CATEGORY_LABELS } from '../lib/site';
 import { getAllEvents } from '../lib/events';
 
-const events = (await getAllEvents()).slice(0, 5);
+const now = Date.now();
+const in7Days = now + 7 * 24 * 3600 * 1000;
+const allEvents = (await getAllEvents()).filter((e) => e.data.dateConfirmed !== false);
+const thisWeek = allEvents.filter((e) => new Date(e.data.start).getTime() <= in7Days).slice(0, 5);
+const upcoming = thisWeek.length > 0 ? thisWeek : allEvents.slice(0, 3);
+const stripHeading = thisWeek.length > 0 ? 'This week at Trinity' : 'Coming up';
+// Civic/community meetings shouldn't read as church services in the strip.
+const stripTag = (cat: string) =>
+  cat === 'community' || cat === 'groups' ? 'Community event at TCC' : CATEGORY_LABELS[cat];
 
 const description =
   'Trinity Ev. Lutheran Church (WELS) and Trinity Community Center in Hartford, WI — service times, events, community center rentals, and everything you need to plan a visit.';
@@ -14,51 +22,48 @@ const description =
   <section class="section wrap">
     <h1>Welcome to Trinity</h1>
     <p class="lede">
-      Two doors, one place. A church that has gathered on this corner since {SITE.foundedDate} — now {new Date().getFullYear() - SITE.foundedYear} years —
-      and a community center that's open to everyone in the Town of Herman and the Hartford area.
+      [[TODO: approve copy — "Two doors, one place."]] A church that has gathered on this corner since
+      {SITE.foundedDate} — now {new Date().getFullYear() - SITE.foundedYear} years — and a community center
+      that's open to everyone in the Town of Herman and the Hartford area.
     </p>
 
     <div class="grid-2">
-      <a class="card" href={withBase('/visit/')}>
+      <div class="card">
         <h2>Worship with us</h2>
-        <p>Trinity Ev. Lutheran Church (WELS). Sundays at 8:00 &amp; 10:00 AM. Warm welcome, plain answers, kids welcome.</p>
-        <p class="btn-row"><span class="btn">Plan a visit</span></p>
-      </a>
-      <a class="card" href={withBase('/community-center/')}>
+        <p class="btn-row"><a class="btn" href={withBase('/visit/')}>Plan a visit</a></p>
+        <p>
+          Trinity Ev. Lutheran Church (WELS). Sundays at 8:00 &amp; 10:00 AM. [[TODO: approve copy — "Warm
+          welcome, plain answers, kids welcome."]]
+        </p>
+      </div>
+      <div class="card">
         <h2>Gather with us</h2>
-        <p>Trinity Community Center: gym, great room, professional kitchen, playground — and a brand-new community room for 2027.</p>
-        <p class="btn-row"><span class="btn btn--tcc">See what's here</span></p>
-      </a>
+        <p class="btn-row"><a class="btn btn--tcc" href={withBase('/community-center/')}>See what's here</a></p>
+        <p>
+          Trinity Community Center: gym, great room, professional kitchen, playground — and a new community
+          room for 2027. [[TODO: approve copy]]
+        </p>
+      </div>
     </div>
   </section>
 
   <section class="section wrap" aria-labelledby="this-week">
-    <h2 id="this-week">This week at Trinity</h2>
-    {events.length === 0 ? (
+    <h2 id="this-week">{stripHeading}</h2>
+    {upcoming.length === 0 ? (
       <p>No public events on the calendar right now — check back soon, or <a href={withBase('/contact/')}>contact the office</a>.</p>
     ) : (
       <ul>
-        {events.map((e) => (
+        {upcoming.map((e) => (
           <li>
             <strong>{formatDate(e.data.start)}</strong> — {e.data.title}
             {e.data.allDay ? ' (all day)' : `, ${formatTime(e.data.start)}`}
+            · <span class="badge">{stripTag(e.data.category)}</span>
+            {e.data.sample && <span class="badge badge--sample">Sample event — date not confirmed</span>}
             · <a href={withBase(`/events/${e.id}/`)}>details</a>
           </li>
         ))}
       </ul>
     )}
-  </section>
-
-  <section class="section wrap" aria-labelledby="times">
-    <h2 id="times">Service times</h2>
-    <p class="times-big">
-      Sunday worship — 8:00 &amp; 10:00 AM<br />
-      Sunday Bible class — 9:00 &amp; 11:00 AM <span class="badge">[[TODO: confirm]]</span>
-    </p>
-    <p class="btn-row">
-      <a class="btn" href={withBase('/visit/')}>Plan a Visit</a>
-      <a class="btn btn--ghost" href={withBase('/worship/watch/')}>Watch Online</a>
-    </p>
   </section>
 
   <section class="section wrap">

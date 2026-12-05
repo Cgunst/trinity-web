@@ -1,6 +1,9 @@
 ---
 import '../styles/global.css';
 import { SITE, withBase, yearsSince1852 } from '../lib/site';
+// Preload the two main weights so first paint uses the real fonts (no swap reflow).
+import atkinson400 from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2?url';
+import literata700 from '@fontsource/literata/files/literata-latin-700-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -93,6 +96,8 @@ const bannerHtmlActive = bannerActive === true;
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} type="application/xml" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={atkinson400} />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={literata700} />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>

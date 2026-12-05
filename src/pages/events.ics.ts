@@ -15,6 +15,9 @@ export const GET: APIRoute = async ({ site }) => {
   ];
   for (const e of events) {
     const { data } = e;
+    // Never publish invented dates/times to the feed.
+    if (data.dateConfirmed === false) continue;
+    const description = data.sample ? `[Sample event — date not confirmed] ${data.summary}` : data.summary;
     const start = new Date(data.start);
     const end = data.end ? new Date(data.end) : new Date(start.getTime() + 3600 * 1000);
     const stamp = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
@@ -29,7 +32,7 @@ export const GET: APIRoute = async ({ site }) => {
         ? `DTEND;VALUE=DATE:${end.toISOString().slice(0, 10).replace(/-/g, '')}`
         : `DTEND:${stamp(end)}`,
       `SUMMARY:${data.title.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,')}`,
-      `DESCRIPTION:${data.summary.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,')}`,
+      `DESCRIPTION:${description.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,')}`,
       `URL:${new URL(`/events/${e.id}/`, site).toString()}`,
       'END:VEVENT',
     );

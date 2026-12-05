@@ -28,8 +28,8 @@
   --color-ok: #1f5c33;
 
   /* Type */
-  --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
-  --font-heading: 'Literata', Georgia, serif;
+  --font-body: 'Atkinson Hyperlegible', 'Atkinson Fallback', system-ui, sans-serif;
+  --font-heading: 'Literata', 'Literata Fallback', Georgia, serif;
   --text-body: 1.125rem;           /* 18px floor; long-form pages bump to 1.25rem */
   --leading: 1.6;
   --measure: 68ch;

@@ -1,4 +1,6 @@
 ---
+sample: true
+dateConfirmed: false
 title: "Christmas Day Worship"
 category: worship
 start: "2026-12-25T10:00:00-06:00"
