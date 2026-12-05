@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: withastro/action@v3
         with:
-          packageManager: npm
+          package-manager: npm
       - name: astro check
         run: npx astro check
       - name: Build
