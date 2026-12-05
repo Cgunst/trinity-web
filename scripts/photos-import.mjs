@@ -65,15 +65,22 @@ for (const [file, slug] of pairs) {
     continue;
   }
   // Strip metadata + auto-orient (same rules as strip-exif.mjs).
+  // Output policy: photos are JPEG q90 (mozjpeg). A PNG keeps its .png name
+  // ONLY when it actually has transparency (a logo/diagram, not a photo);
+  // everything else becomes JPEG so the file extension always matches the
+  // bytes and the site's photo=<slug>.jpg convention stays simple.
   const meta = await sharp(src).metadata();
   const img = sharp(src).rotate();
   if (meta.space && meta.space !== 'srgb') img.toColorspace('srgb');
   let buf;
-  const outExt = '.jpg';
-  if (ext === '.png') buf = await img.png().toBuffer();
-  else if (ext === '.webp') buf = await img.webp({ lossless: true }).toBuffer();
-  else if (ext === '.avif') buf = await img.avif({ lossless: true }).toBuffer();
-  else buf = await img.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+  let outExt;
+  if (ext === '.png' && meta.hasAlpha) {
+    buf = await img.png().toBuffer();
+    outExt = '.png';
+  } else {
+    buf = await img.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+    outExt = '.jpg';
+  }
   const check = await sharp(buf).metadata();
   if (check.exif || check.iptc || check.xmp) {
     report.push(`ERROR: ${file} still has metadata after stripping — not imported.`);
@@ -82,7 +89,7 @@ for (const [file, slug] of pairs) {
   const dest = join(DEST, `${slug}${outExt}`);
   writeFileSync(dest, buf);
   report.push(`imported: ${file} → ${dest} (${check.width}×${check.height}, ${buf.length} bytes, no metadata)`);
-  if (ext !== outExt) report.push(`  note: ${ext} was saved as ${outExt}`);
+  if (ext !== outExt) report.push(`  note: ${ext} was saved as ${outExt} — update the page's photo="..." prop to "${slug}${outExt}"`);
 }
 console.log('\n=== photos:import report ===');
 for (const line of report) console.log(line);
