@@ -1,31 +1,26 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PhotoPlaceholder from '../../components/PhotoPlaceholder.astro';
+import ServiceTimes from '../../components/ServiceTimes.astro';
 import { withBase } from '../../lib/site';
 
 const description =
-  'Worship times at Trinity Ev. Lutheran Church — Sundays at 8:00 and 10:00 AM, Bible class at 9:00 and 11:00 AM, plus livestream and devotions.';
+  'Worship information, service videos and devotions for Trinity Ev. Lutheran Church.';
 ---
 
 <BaseLayout title="Worship" description={description} pathname="/worship/">
   <div class="wrap section prose">
     <h1>Worship</h1>
-    <p class="times-big">
-      Sunday worship — 8:00 &amp; 10:00 AM<br />
-      Sunday Bible class — 9:00 &amp; 11:00 AM <span class="badge">[[TODO: confirm]]</span><br />
-      Saturday chapel service at the Community Center — [[TODO: confirm whether still held, and times]]
-    </p>
-
-    <h2>Which service should I come to?</h2>
-    <p>Whichever fits your morning — both are the same order of service. If it's your first time, <a href={withBase('/visit/')}>start here</a>.</p>
+    <ServiceTimes />
+    <p><a href={withBase('/print/')}>Printable church visit handout</a></p>
+    <p>[[TODO: confirm whether a Saturday chapel service is held]]</p>
 
     <h2>What to expect in a Lutheran (WELS) service</h2>
     <p>[[TODO: PASTOR-WRITTEN explainer — order of service, hymnals, participation, and the Lord's Supper practice]]</p>
 
     <h2>Watch online</h2>
     <p>
-      Can't make it in person? Services are streamed on our YouTube channel —
-      <a href={withBase('/worship/watch/')}>watch the latest service</a>.
+      <a href={withBase('/worship/watch/')}>Find Trinity on YouTube</a>.
     </p>
 
     <h2>Devotions &amp; readings</h2>
@@ -35,6 +30,6 @@ const description =
       <li><a href="https://wels.net/through-my-bible/" rel="noopener">Through My Bible in 3 Years</a></li>
     </ul>
 
-    <PhotoPlaceholder alt="Placeholder: photo inside the church sanctuary" caption="Interior photo of the sanctuary at Trinity" />
+    <PhotoPlaceholder placeholder="Sanctuary photo pending" caption="Interior photo of the sanctuary at Trinity" />
   </div>
 </BaseLayout>

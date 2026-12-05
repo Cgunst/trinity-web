@@ -1,5 +1,15 @@
 # Decisions log
 
+Rows below record decisions at the time they were made, not current guarantees. Later entries supersede earlier implementations. See `MAINTAINING.md` for current procedures.
+
+## Independent review follow-up (supersedes #4, #6–10, #15, #18, #21–29 where applicable)
+
+- Public static routes and calendar exports use the same event visibility and date rules. Markdown is the only active source. The optional Google Calendar importer and deploy wiring are deferred. Calendar filters are generated routes, not query-string simulation. Never put private event details in public Git history, even with `public: false`.
+- Explicit pending markers replace unverified visitor directions, Sunday schedules, policies and service wording. The confirmed church phone fields are unchanged; a Vitest assertion compares every generated click-to-call target to the exact approved URI. The prayer form is disabled without a shared-inbox fallback.
+- The map is a text-first, non-navigational preview. Room buttons enhance the independent HTML directory, and a reviewed trace, if added, is decorative. The printable visit route has its own one-page Letter check. Preview copy is not a substitute for the on-site walkthrough or review with older visitors.
+- Photo tests isolate inbox and output; staged raster checks inspect indexed bytes without re-staging. The metadata gate fails on unreadable/unsupported raster media in scope. Local sanitization, consent and editorial approval still precede public Git history.
+- Quality checks cover generated pages, use bounded server readiness and preserve the mobile thresholds. Deploy waits for production-mode Quality and separately validates the exact noindex preview artifact. Banner expiry applies at build or fresh JS load, not continuously in all contexts.
+
 | # | Decision | Why | Date |
 |---|---|---|---|
 | 1 | Astro 5, static output, content collections in `src/content.config.ts` (content-layer API) | Work order stack choice; typed schemas validate content at build | 2026-12-04 |

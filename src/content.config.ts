@@ -1,84 +1,55 @@
 import { defineCollection, reference, z } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { guessCategory, parseCalendarUrl } from './lib/gcal';
 
-/**
- * Optional Google Calendar source: if GCAL_ICS_URL is set at build time,
- * merge the calendar's public ICS events into the gcalEvents collection
- * (merged with Markdown events at query time in src/lib/events.ts).
- */
-async function gcalEntries(): Promise<Array<{ id: string; data: Record<string, unknown> }>> {
-  // Read the env var without `process` (not guaranteed inside the content config VM).
-  const envUrl =
-    (typeof process !== 'undefined' && process.env && process.env.GCAL_ICS_URL) || undefined;
-  if (!envUrl) return [];
-  try {
-    const events = await parseCalendarUrl(envUrl);
-    return events.map((ev) => {
-      const category = guessCategory(ev.title);
-      return {
-        id: ev.uid,
-        data: {
-          title: ev.title,
-          start: ev.start,
-          end: ev.end || undefined,
-          allDay: ev.allDay,
-          category,
-          summary: ev.description || '',
-          featured: false,
-          public: true,
-          room: undefined,
-          entrance: undefined,
-          outreachNote: undefined,
-          sample: false,
-          dateConfirmed: true,
-          dateLabel: undefined,
-        },
-      };
-    });
-  } catch (err) {
-    console.warn(`[gcal-ics] Failed to load GCAL_ICS_URL (${envUrl}): ${err}. Continuing with Markdown events only.`);
-    return [];
-  }
+function isCivilDate(date: string): boolean {
+  if (!/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return Number.isFinite(+parsed) && parsed.toISOString().slice(0, 10) === date;
 }
 
-const eventBaseSchema = z.object({
+const civilDate = z.string().refine(isCivilDate, 'Use a real date in YYYY-MM-DD form');
+const timedInstant = z.string().refine((value) => {
+  return /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(value)
+    && isCivilDate(value.slice(0, 10)) && Number.isFinite(Date.parse(value));
+}, 'Use a real ISO date and time with an explicit offset or Z');
+
+const eventBase = z.object({
   title: z.string(),
-  start: z.string(),
-  end: z.string().optional(),
-  allDay: z.boolean().default(false),
   category: z.enum(['worship', 'bible-study', 'community', 'market', 'groups']),
   room: reference('rooms').optional(),
+  roomConfirmed: z.boolean().default(false),
   entrance: z.string().optional(),
-  entranceConfirmed: z.boolean().optional(),
+  entranceConfirmed: z.boolean().default(false),
   summary: z.string(),
   featured: z.boolean().default(false),
   outreachNote: z.string().optional(),
+  outreachConfirmed: z.boolean().default(false),
   public: z.boolean().default(true),
-  /** Sample/placeholder event — rendered with a visible "not confirmed" badge. */
-  sample: z.boolean().default(false),
-  /** False when the date/time is invented: no .ics is generated and the date shows as unconfirmed. */
-  dateConfirmed: z.boolean().default(true),
-  /** Optional human date label overriding the rendered date/time (e.g. "Mid-January 2027"). */
-  dateLabel: z.string().optional(),
 });
-
-/** Markdown events: `sample: true` implies `dateConfirmed: false`. */
-const eventSchema = eventBaseSchema.transform((data) => ({
-  ...data,
-  // A sample event is by definition unconfirmed: it can never produce an .ics,
-  // a Google Calendar link, a /events.ics entry, or a This-Week placement.
-  dateConfirmed: data.dateConfirmed && !data.sample,
-}));
+const confirmed = eventBase.extend({
+  dateConfirmed: z.literal(true), sample: z.literal(false).default(false), dateLabel: z.never().optional(),
+});
+const eventSchema = z.union([
+  confirmed.extend({ allDay: z.literal(true), start: civilDate, end: civilDate.optional() }),
+  confirmed.extend({ allDay: z.literal(false).default(false), start: timedInstant, end: timedInstant.optional() }),
+  eventBase.extend({
+    dateConfirmed: z.literal(false), sample: z.boolean().default(false),
+    dateLabel: z.string().trim().min(1).optional(), allDay: z.literal(false).default(false),
+    start: z.never().optional(), end: z.never().optional(),
+  }),
+]).superRefine((data, ctx) => {
+  if (data.dateConfirmed && data.end) {
+    const ordered = data.allDay ? data.end > data.start : Date.parse(data.end) > Date.parse(data.start);
+    if (!ordered) ctx.addIssue({ code: 'custom', path: ['end'], message: 'End must be after start (exclusive for all-day events)' });
+  }
+  if (data.entrance && !data.entranceConfirmed) {
+    ctx.addIssue({ code: 'custom', path: ['entrance'], message: 'An entrance requires explicit confirmation' });
+  }
+});
 
 const events = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/events' }),
   schema: eventSchema,
-});
-
-const gcalEvents = defineCollection({
-  loader: async () => (await gcalEntries()).map((e) => ({ id: e.id, data: e.data })),
-  schema: eventBaseSchema.omit({ room: true }),
 });
 
 const rooms = defineCollection({
@@ -122,4 +93,4 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { events, gcalEvents, rooms, tenants, pages };
+export const collections = { events, rooms, tenants, pages };

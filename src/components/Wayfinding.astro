@@ -1,6 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import { withBase, formatDate, formatTime } from '../lib/site';
+import { withBase } from '../lib/site';
 
 interface Props {
   entrance?: string;
@@ -11,8 +10,8 @@ const { entrance, roomName } = Astro.props;
 
 <div class="notice no-print">
   <h2>Finding us</h2>
-  <p><strong>Where:</strong> {roomName ? roomName + ', ' : ''}Trinity Community Center, W691 County Rd S, Hartford, WI 53027</p>
-  <p><strong>Which door:</strong> {entrance || 'Main road-facing entrance'}</p>
-  <p><strong>Where to park:</strong> Free lot on the parking-lot side of the building; accessible spaces near the accessible entrance.</p>
-  <p><a href={withBase('/community-center/map/')}>Show me on the map</a></p>
+  {roomName && <p><strong>Confirmed room:</strong> {roomName}</p>}
+  <p><strong>Which door:</strong> {entrance || '[[TODO: confirm door]]'}</p>
+  <p><strong>Parking:</strong> [[TODO: confirm parking guidance]]</p>
+  <p><a href={withBase('/contact/')}>Contact the office to confirm how to arrive</a></p>
 </div>

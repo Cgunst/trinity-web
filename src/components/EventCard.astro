@@ -1,63 +1,57 @@
 ---
-import { withBase, formatDate, formatTime, CATEGORY_LABELS } from '../lib/site';
-import type { AnyEvent } from '../lib/events';
+import { getEntry } from 'astro:content';
+import { eventDateLabel, isCalendarEvent, type AnyEvent } from '../lib/events';
+import { withBase, formatDate, formatTime, CATEGORY_LABELS, scheduleStartDay, centralDateKey, shiftCivilDate } from '../lib/site';
 import { googleCalendarLink } from '../lib/ics';
 
-interface Props {
-  event: AnyEvent;
-  detail?: boolean;
-}
+interface Props { event: AnyEvent; detail?: boolean }
 const { event, detail = false } = Astro.props;
 const { data } = event;
 const href = withBase(`/events/${event.id}/`);
-const gcal = googleCalendarLink({
+const download = isCalendarEvent(event);
+const googleLink = download ? googleCalendarLink({
   title: data.title,
-  startIso: data.start,
-  endIso: data.end,
+  startIso: event.data.start,
+  endIso: event.data.end,
   summary: data.summary,
-  location: 'Trinity Community Center, W691 County Rd S, Hartford, WI 53027',
-});
-const roomId = data.room && typeof data.room === 'object' ? data.room.id : data.room;
-const roomName = roomId ? roomId.replace(/-/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : '';
-const startTime = data.allDay ? 'All day' : formatTime(data.start);
-const endTime = data.end && !data.allDay ? `–${formatTime(data.end)}` : '';
-const communityEvent = data.category === 'community' || data.category === 'groups';
-const unconfirmed = !data.dateConfirmed;
+  allDay: event.data.allDay,
+}) : undefined;
+const room = data.room && data.roomConfirmed && !data.sample ? await getEntry(data.room) : undefined;
+const allDayLast = data.dateConfirmed && data.allDay && data.end ? shiftCivilDate(data.end, -1) : undefined;
+const timedEnd = data.dateConfirmed && !data.allDay && data.end;
+const endsAnotherDay = timedEnd && data.dateConfirmed && centralDateKey(timedEnd) !== scheduleStartDay(data);
+const communityEvent = data.category === 'community' || data.category === 'groups' || data.category === 'market';
 ---
 
 <article class="event-card" data-category={data.category}>
   <p>
-    <span class={`badge badge--${communityEvent || data.category === 'market' ? 'community' : 'worship'}`}>{CATEGORY_LABELS[data.category]}</span>
-    {communityEvent && <span class="badge">Community event at TCC</span>}
+    <span class={`badge badge--${communityEvent ? 'community' : 'worship'}`}>{CATEGORY_LABELS[data.category]}</span>
     {data.sample && <span class="badge badge--sample">Sample event — date not confirmed</span>}
   </p>
   {detail ? <h1>{data.title}</h1> : <h3><a href={href}>{data.title}</a></h3>}
   <p class="meta">
-    {data.dateLabel ? (
-      <span>{data.dateLabel}</span>
-    ) : (
+    {data.dateConfirmed ? (
       <>
-        <time datetime={data.start}>{formatDate(data.start)}</time> · {startTime}{endTime}
-        {unconfirmed && <span class="badge"> [[TODO: confirm]]</span>}
+        <time datetime={data.start}>{eventDateLabel(event)}{!data.allDay && `, ${formatTime(data.start)}`}</time>
+        {data.allDay && allDayLast && allDayLast !== data.start && <> – <time datetime={allDayLast}>{formatDate(allDayLast)}</time></>}
+        {data.allDay && ' · All day'}
+        {timedEnd && <> – <time datetime={timedEnd}>{endsAnotherDay && `${formatDate(timedEnd)}, `}{formatTime(timedEnd)}</time></>}
       </>
-    )}
+    ) : <span>{eventDateLabel(event)}</span>}
   </p>
-  {roomId && <p class="meta">Room: <a href={withBase(`/community-center/spaces/${roomId}/`)}>{roomName}</a></p>}
-  {data.entrance && <p class="meta">Door: {data.entrance}</p>}
+  {room?.data.nameConfirmed && <p class="meta">Room: <a href={withBase(`/community-center/spaces/${room.id}/`)}>{room.data.name}</a></p>}
+  {data.entrance && data.entranceConfirmed && !data.sample && <p class="meta">Door: {data.entrance}</p>}
   <p>{data.summary}</p>
   {detail && <div class="prose"><slot /></div>}
-  <p class="btn-row no-print">
-    {!unconfirmed && (
-      <>
-        <a class="btn btn--ghost" href={withBase(`/events/${event.id}.ics`)} download>Add to calendar (.ics)</a>
-        <a class="btn btn--ghost" href={gcal} rel="noopener" target="_blank">Google Calendar<span class="visually-hidden"> (opens in a new tab)</span></a>
-      </>
-    )}
-    {!detail && <a class="btn btn--ghost" href={href}>Details</a>}
-  </p>
-  {data.outreachNote && (
+  {download && (
+    <p class="btn-row no-print">
+      <a class="btn btn--ghost" href={withBase(`/events/${event.id}.ics`)} download>Add to calendar (.ics)</a>
+      {googleLink && <a class="btn btn--ghost" href={googleLink} rel="noopener" target="_blank">Google Calendar<span class="visually-hidden"> (opens in a new tab)</span></a>}
+    </p>
+  )}
+  {data.outreachNote && data.outreachConfirmed && !data.sample && (
     <div class="from-trinity no-print">
-      <h2>From Trinity</h2>
+      {detail ? <h2>From Trinity</h2> : <h4>From Trinity</h4>}
       <p>{data.outreachNote}</p>
       <p><a href={withBase('/visit/')}>Plan a visit</a></p>
     </div>

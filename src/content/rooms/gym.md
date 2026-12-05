@@ -5,7 +5,7 @@ name: Gymnasium
 roomNumber: "[[TODO: confirm room numbers]]"
 capacityConfirmed: false
 building: Trinity Community Center
-mapId: room-gym
+mapId: gym
 accessible: true
 description: The former school gymnasium, available for athletics and large community gatherings.
 ---

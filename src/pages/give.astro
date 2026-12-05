@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/site';
 
 const description =
-  'Ways to give to Trinity Ev. Lutheran Church — online, by mail, or in person. Designated gifts can support Trinity Community Center projects.';
+  'Giving information for Trinity Ev. Lutheran Church.';
 ---
 
 <BaseLayout title="Give" description={description} pathname="/give/">
@@ -14,16 +15,16 @@ const description =
     <p>[[TODO: online giving link — confirm which provider the church uses (treasurer)]]</p>
 
     <h2>Give by mail</h2>
-    <p>Trinity Ev. Lutheran Church<br />W691 County Rd S<br />Hartford, WI 53027</p>
+    <p>[[TODO: confirm mailing instructions with the treasurer]]</p>
 
     <h2>Give in person</h2>
-    <p>[[TODO: approve copy]] Offering plates are passed during worship, or drop a gift at the church office during weekday hours. [[TODO: confirm office hours]]</p>
+    <p>[[TODO: confirm in-person giving instructions with Pastor Gorte and the treasurer]]</p>
 
     <h2>Designated gifts for community center projects</h2>
     <p>
-      Want your gift to fund a specific Trinity Community Center improvement? Note the project on your
-      gift. Current and completed projects are listed on the
+      [[TODO: confirm designated gifts policy]]. Current and completed projects are listed on the
       <a href="https://cgunst.github.io/tcc-projects/" rel="noopener">TCC projects page</a>.
     </p>
+    <p><a href={withBase('/contact/')}>Contact the church office with giving questions</a>.</p>
   </div>
 </BaseLayout>

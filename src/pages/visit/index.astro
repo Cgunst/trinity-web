@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormBlock from '../../components/FormBlock.astro';
-import { withBase } from '../../lib/site';
+import { SITE, withBase } from '../../lib/site';
+import ServiceTimes from '../../components/ServiceTimes.astro';
 
 const description =
-  "Planning your first visit to Trinity? Here's what to expect, where to park, which door to use, and answers to common questions.";
+  'Plan a visit to Trinity and find church contact information.';
 ---
 
 <BaseLayout title="Plan a Visit" description={description} pathname="/visit/">
@@ -16,26 +17,28 @@ const description =
     </p>
 
     <h2>Where to go</h2>
-    <p><strong>Address:</strong> W691 County Rd S, Hartford, WI 53027. <strong>Door:</strong> [[TODO: confirm which door / entrance]] <a href={withBase('/community-center/map/')}>See the building map</a>.</p>
+    <p><strong>Church address:</strong> <a href={SITE.church.addressUrl}>{SITE.church.address}</a>. [[TODO: confirm entrance and parking]]</p>
+    <h2>Service times</h2>
+    <ServiceTimes />
+    <p><a href={withBase('/print/')}>Printable church visit handout</a></p>
 
     <h2>What to expect</h2>
     <p>
-      A worship service at Trinity lasts about an hour. [[TODO: approve copy]] You won't be singled out, asked to stand, or asked to give.
       [[TODO: PASTOR-WRITTEN "what to expect in a Lutheran (WELS) service" explainer]]
     </p>
 
     <h2>Common questions</h2>
     <details>
       <summary>What should I wear?</summary>
-      <div><p>Come as you are. You'll see everything from jeans to dresses. [[TODO: approve copy]]</p></div>
+      <div><p>[[TODO: pastor-approved guidance]]</p></div>
     </details>
     <details>
       <summary>How long is the service?</summary>
-      <div><p>About an hour. [[TODO: approve copy]] [[TODO: pastor to confirm/adjust description]]</p></div>
+      <div><p>[[TODO: confirm with Pastor Gorte]]</p></div>
     </details>
     <details>
       <summary>Are kids welcome?</summary>
-      <div><p>Yes — wiggles and all. [[TODO: approve copy]] [[TODO: pastor to add Sunday school / children's detail]]</p></div>
+      <div><p>[[TODO: pastor-approved welcome and Sunday school details]]</p></div>
     </details>
     <details>
       <summary>Is there a nursery or parents' space?</summary>
@@ -43,7 +46,7 @@ const description =
     </details>
     <details>
       <summary>Where do I park and which door do I use?</summary>
-      <div><p>[[TODO: confirm parking location and which entrance to use]] Accessible parking and the accessible entrance are marked on the <a href={withBase('/community-center/map/')}>building map</a>.</p></div>
+      <div><p>[[TODO: confirm parking location and which entrance to use]]</p></div>
     </details>
     <details>
       <summary>Is the building accessible?</summary>
@@ -51,7 +54,7 @@ const description =
     </details>
     <details>
       <summary>Do I have to be a member to attend Bible class?</summary>
-      <div><p>No — Bible class is open to everyone, at any level of Bible knowledge.</p></div>
+      <div><p>[[TODO: confirm with Pastor Gorte]]</p></div>
     </details>
     <details>
       <summary>What about communion?</summary>
@@ -61,7 +64,7 @@ const description =
     <FormBlock
       id="visit-form"
       heading="Let us know you're coming (optional)"
-      description="Tell us when you're planning to come and we'll watch for you. This goes to the church office."
+      description="Share your planned visit. Do not include sensitive details."
       fields={[
         { name: 'name', label: 'Your name', required: true },
         { name: 'contact', label: 'Email or phone', required: true },
@@ -69,7 +72,7 @@ const description =
         { name: 'guests', label: 'How many people?', type: 'number' },
         { name: 'questions', label: 'Questions for us?', type: 'textarea' },
       ]}
-      note="Your message goes to the church office only."
+
     />
   </div>
 </BaseLayout>

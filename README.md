@@ -22,7 +22,7 @@ npm run links      # verify internal links in dist/ (build first)
 
 Push to `main` → GitHub Actions builds and deploys via `withastro/action` + `actions/deploy-pages` (`.github/workflows/deploy.yml`). A nightly rebuild keeps date-based behavior (event drop-off, seasonal banner) fresh. The quality gate (`.github/workflows/quality.yml`) runs `astro check`, an internal link checker, Lighthouse CI, and pa11y-ci.
 
-The optional Google Calendar merge activates when the `GCAL_ICS_URL` repository variable is set at build time (see MAINTAINING.md). Without it, the site uses Markdown events only.
+The calendar publishes approved Markdown events only. Google Calendar import is deferred; the optional outbound Google Calendar link on a confirmed event is separate.
 
 ## Principles
 

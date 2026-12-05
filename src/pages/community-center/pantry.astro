@@ -3,16 +3,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import FromTrinity from '../../components/FromTrinity.astro';
 import { SITE } from '../../lib/site';
 
-const description = 'The community pantry at Trinity Community Center — hours, how to get help, and how to donate. Everyone is welcome. [[TODO: approve copy — "no questions asked" wording]]';
+const description = 'Community pantry information at Trinity Community Center.';
 ---
 
 <BaseLayout title="Community Pantry" description={description} pathname="/community-center/pantry/" area="tcc">
   <div class="wrap section prose">
     <h1>Community pantry</h1>
-    <p class="lede">
-      Food for neighbors, with dignity. If you need groceries, the pantry is here for you — no proof,
-      no paperwork, no questions.
-    </p>
+    <p>[[TODO: confirm pantry eligibility and visitor information]]</p>
 
     <h2>Hours</h2>
     <p>[[TODO: confirm pantry hours and open/close schedule]]</p>
@@ -22,15 +19,13 @@ const description = 'The community pantry at Trinity Community Center — hours,
 
     <h2>How to get help</h2>
     <p>
-      Come during pantry hours and use the rear entrance (parking lot side).
-      First time? Just come in — a volunteer will show you around.
+      [[TODO: confirm pantry entrance and how to get help]]
       Questions? Call <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>.
     </p>
 
     <h2>How to donate</h2>
     <ul>
-      <li>Drop off shelf-stable donations during pantry hours or office hours.</li>
-      <li>[[TODO: confirm most-needed items list and whether monetary donations are accepted]]</li>
+      <li>[[TODO: confirm accepted donations, drop-off procedure and hours]]</li>
       <li>We <strong>never</strong> photograph or name pantry visitors, ever.</li>
     </ul>
 

@@ -15,7 +15,7 @@ describe('form endpoint resolution', () => {
   });
 
   it('stays offline for non-https or placeholder endpoints', () => {
-    expect(resolveEndpoint('rent-form', { 'rent-form': 'http://insecure.example/f' })).toBeNull();
+    expect(resolveEndpoint('rental-form', { 'rental-form': 'http://insecure.example/f' })).toBeNull();
     expect(resolveEndpoint('prayer-form', { 'prayer-form': '[[TODO: form endpoint]]' })).toBeNull();
     expect(resolveEndpoint('contact-form', { 'contact-form': 'mailto:office@example.com' })).toBeNull();
   });
@@ -26,7 +26,16 @@ describe('form endpoint resolution', () => {
 
   it('covers every form id used on the site', () => {
     expect(FORM_IDS).toContain('prayer-form');
-    expect(FORM_IDS).toContain('newsletter');
-    expect(FORM_IDS).toHaveLength(5);
+    expect(FORM_IDS).toEqual(['visit-form', 'rental-form', 'prayer-form', 'contact-form', 'mailing-list-form', 'vendor-form']);
+  });
+
+  it('rejects malformed, disguised, unapproved and credential-bearing URLs', () => {
+    for (const action of ['https://', 'https://example.org/f/abc', 'https://formspree.io.evil.invalid/f/abc', 'https://x@formspree.io/f/abc', 'https://formspree.io/f/abc?x=private']) {
+      expect(resolveEndpoint('contact-form', { 'contact-form': action })).toBeNull();
+    }
+  });
+
+  it('keeps prayer unavailable even if someone adds a generic form endpoint', () => {
+    expect(resolveEndpoint('prayer-form', { 'prayer-form': 'https://formspree.io/f/abc123' })).toBeNull();
   });
 });

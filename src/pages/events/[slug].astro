@@ -1,33 +1,25 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EventCard from '../../components/EventCard.astro';
-import Wayfinding from '../../components/Wayfinding.astro';
-import PhotoPlaceholder from '../../components/PhotoPlaceholder.astro';
-import type { AnyEvent } from '../../lib/events';
-import type { CollectionEntry } from 'astro:content';
+import { getPublicEvents, type AnyEvent } from '../../lib/events';
 import { render } from 'astro:content';
 import { withBase } from '../../lib/site';
 
 export async function getStaticPaths() {
-  const { getCollection } = await import('astro:content');
-  const events = await getCollection('events');
+  const events = await getPublicEvents();
   return events.map((event) => ({ params: { slug: event.id }, props: { event } }));
 }
 
-const { event } = Astro.props as { event: CollectionEntry<'events'> };
-const e = { ...event, source: 'markdown' as const } as AnyEvent;
+const { event } = Astro.props as { event: AnyEvent };
 const { Content } = await render(event);
-
-const description = `${e.data.title} — ${e.data.summary}`;
+const { title, summary } = event.data;
 ---
 
-<BaseLayout title={e.data.title} description={description} pathname={`/events/${event.id}/`} ogType="article">
+<BaseLayout title={title} description={summary} pathname={`/events/${event.id}/`} ogType="article">
   <div class="wrap section prose">
     <p><a href={withBase('/events/')}>← All events</a></p>
-    <EventCard event={e} detail>
+    <EventCard event={event} detail>
       <Content />
-      <Wayfinding entrance={e.data.entrance} roomName={e.data.room && typeof e.data.room === 'object' ? e.data.room.id : e.data.room || undefined} />
-      <PhotoPlaceholder alt="Placeholder: photo related to this event" caption="Photo from a previous edition of this event, [[TODO: obtain with consent]]" />
     </EventCard>
   </div>
 </BaseLayout>

@@ -5,7 +5,7 @@ name: Great Room
 roomNumber: "[[TODO: confirm room numbers]]"
 capacityConfirmed: false
 building: Trinity Community Center
-mapId: room-great-room
+mapId: great-room
 accessible: true
 description: The main gathering space of the community center, used for large community events and social gatherings.
 ---

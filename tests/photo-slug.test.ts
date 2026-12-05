@@ -1,71 +1,110 @@
-import { afterAll, describe, expect, it } from 'vitest';
-import { execFileSync as run } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
-const REPO = new URL('..', import.meta.url).pathname;
-const INBOX = mkdtempSync(join(tmpdir(), 'photo-inbox-'));
-let dir = '';
+const IMPORT = fileURLToPath(new URL('../scripts/photos-import.mjs', import.meta.url));
+let dir: string;
+let inbox: string;
+let dest: string;
 
-/** Build a tiny clean JPEG/PNG via the repo's sharp. */
-function makeImage(dest: string, format: 'jpeg' | 'png', alpha = false) {
-  run('node', ['-e', `require('sharp')({create:{width:8,height:8,channels:${alpha ? 4 : 3},background:'#345'}}).${format}().toFile(process.argv[1])`, dest], { cwd: REPO, stdio: 'pipe' });
-}
-
-/** Import via the repo script. */
-function importPhoto(file: string, slug: string) {
-  return run('node', ['scripts/photos-import.mjs', file, slug], {
-    cwd: REPO,
-    stdio: 'pipe',
-    env: { ...process.env, PHOTOS_INBOX: INBOX },
-  }).toString();
-}
-
-/** Astro can't run in vitest here, so replicate the component's slug→file
- *  resolution rule and assert it on the real photos directory. */
-function resolveSlug(slug: string): string[] {
-  const exts = ['jpg', 'jpeg', 'png', 'webp', 'avif'];
-  return exts.map((e) => `src/assets/photos/${slug}.${e}`).filter((p) => {
-    try {
-      return require('node:fs').statSync(new URL(`../${p}`, import.meta.url).pathname).isFile();
-    } catch {
-      return false;
-    }
-  });
-}
-
-afterAll(() => {
-  if (dir) rmSync(dir, { recursive: true, force: true });
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'photo-intake-'));
+  inbox = join(dir, 'inbox');
+  dest = join(dir, 'output');
+  mkdirSync(inbox);
+  mkdirSync(dest);
 });
+afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-describe('slug-based photo intake (extension-agnostic)', () => {
-  it('imports a JPEG under its slug and resolves exactly one match', () => {
-    dir = mkdtempSync(join(tmpdir(), 'slug-test-'));
-    const inbox = INBOX;
-    makeImage(`${inbox}/slugtest.jpg`, 'jpeg');
-    const out = importPhoto('slugtest.jpg', 'slugtest');
-    expect(out).toContain('src/assets/photos/slugtest.jpg');
-    expect(resolveSlug('slugtest')).toHaveLength(1);
-    // cleanup the repo tree
-    rmSync(new URL('../src/assets/photos/slugtest.jpg', import.meta.url).pathname);
+function importPhotos(...args: string[]) {
+  // Both directories and cwd are isolated even if a path override regresses.
+  return spawnSync(process.execPath, [IMPORT, ...args], {
+    cwd: dir, encoding: 'utf8', env: { ...process.env, PHOTOS_INBOX: inbox, PHOTOS_DEST: dest },
+  });
+}
+
+function image(background = { r: 51, g: 68, b: 85, alpha: 1 }) {
+  return sharp({ create: { width: 60, height: 40, channels: 4, background } });
+}
+
+describe('photo intake', () => {
+  it('keeps the original byte-identical and produces an upright, metadata-free sRGB JPEG', async () => {
+    const file = join(inbox, 'camera.jpg');
+    await image().jpeg().withMetadata({ orientation: 6 }).toFile(file);
+    const original = readFileSync(file);
+    expect((await sharp(original).metadata()).orientation).toBe(6);
+
+    const run = importPhotos('camera.jpg', 'chapel');
+    expect(run.status, run.stderr).toBe(0);
+    expect(readdirSync(dest)).toEqual(['chapel.jpg']);
+    const output = await sharp(join(dest, 'chapel.jpg')).metadata();
+    expect(output).toMatchObject({ width: 40, height: 60, format: 'jpeg', space: 'srgb' });
+    expect(output.exif ?? output.icc ?? output.orientation).toBeUndefined();
+    expect(readFileSync(file)).toEqual(original);
   });
 
-  it('imports a transparent PNG under .png (bytes match extension)', () => {
-    const inbox = INBOX;
-    makeImage(`${inbox}/slugpng.png`, 'png', true);
-    importPhoto('slugpng.png', 'slugpng');
-    const resolved = resolveSlug('slugpng');
-    expect(resolved).toEqual(['src/assets/photos/slugpng.png']);
-    rmSync(new URL('../src/assets/photos/slugpng.png', import.meta.url).pathname);
+  it.each([{ alpha: 0.5, ext: 'png', format: 'png' }, { alpha: 1, ext: 'jpg', format: 'jpeg' }])(
+    'uses $ext for PNG input with alpha $alpha', async ({ alpha, ext, format }) => {
+      await image({ r: 51, g: 68, b: 85, alpha }).png().toFile(join(inbox, 'camera.png'));
+      const run = importPhotos('camera.png', 'chapel');
+      expect(run.status, run.stderr).toBe(0);
+      expect(readdirSync(dest)).toEqual([`chapel.${ext}`]);
+      const output = sharp(join(dest, `chapel.${ext}`));
+      expect(await output.metadata()).toMatchObject({ format, hasAlpha: alpha < 1 });
+      if (alpha < 1) expect((await output.stats()).channels[3].min).toBe(128);
+    },
+  );
+
+  it('converts a single-page TIFF original to a verified JPEG', async () => {
+    await image().tiff().toFile(join(inbox, 'camera.tiff'));
+    const run = importPhotos('camera.tiff', 'chapel');
+    expect(run.status, run.stderr).toBe(0);
+    expect(readdirSync(dest)).toEqual(['chapel.jpg']);
+    expect((await sharp(join(dest, 'chapel.jpg')).metadata()).format).toBe('jpeg');
   });
 
-  it('reports the conversion when a flat PNG becomes .jpg', () => {
-    const inbox = INBOX;
-    makeImage(`${inbox}/slugflat.png`, 'png');
-    const out = importPhoto('slugflat.png', 'slugflat');
-    expect(out).toContain('slugflat.jpg');
-    expect(resolveSlug('slugflat')).toEqual(['src/assets/photos/slugflat.jpg']);
-    rmSync(new URL('../src/assets/photos/slugflat.jpg', import.meta.url).pathname);
+  it.each(['chapel.jpg', 'chapel.png', 'CHAPEL.WEBP'])('refuses a collision with %s without changing the existing photo', async (existing) => {
+    await image().jpeg().toFile(join(inbox, 'camera.jpg'));
+    const original = Buffer.from('existing image sentinel');
+    writeFileSync(join(dest, existing), original);
+    const run = importPhotos('camera.jpg', 'chapel');
+    expect(run.status).toBe(1);
+    expect(run.stderr).toMatch(/slug.*exists/i);
+    expect(readdirSync(dest)).toEqual([existing]);
+    expect(readFileSync(join(dest, existing))).toEqual(original);
+  });
+
+  it('rejects duplicate slugs within a batch without importing any photos', async () => {
+    await image().jpeg().toFile(join(inbox, 'camera.jpg'));
+    await image().png().toFile(join(inbox, 'camera.png'));
+    const run = importPhotos('camera.jpg', 'chapel', 'camera.png', 'chapel');
+    expect(run.status).toBe(1);
+    expect(run.stderr).toMatch(/duplicate slug/i);
+    expect(readdirSync(dest)).toEqual([]);
+  });
+
+  it.each([
+    { args: ['camera.jpg'], error: /FILE SLUG/i },
+    { args: ['camera.jpg', '../escape'], error: /invalid slug/i },
+    { args: ['../escape.jpg', 'chapel'], error: /inbox filename/i },
+    { args: ['unknown.jpg', 'chapel'], error: /unknown\.jpg.*ENOENT/i },
+    { args: ['broken.jpg', 'chapel'], error: /broken\.jpg/i },
+    { args: ['mislabeled.png', 'chapel'], error: /format/i },
+    { args: ['phone.heif', 'chapel'], error: /HEIC\/HEIF/i },
+    { args: ['linked.jpg', 'chapel'], error: /regular file/i },
+  ])('fails closed on $args', async ({ args, error }) => {
+    await image().jpeg().toFile(join(inbox, 'camera.jpg'));
+    writeFileSync(join(inbox, 'broken.jpg'), 'not a photo');
+    writeFileSync(join(inbox, 'phone.heif'), 'unsupported');
+    writeFileSync(join(inbox, 'mislabeled.png'), readFileSync(join(inbox, 'camera.jpg')));
+    symlinkSync('camera.jpg', join(inbox, 'linked.jpg'));
+    const run = importPhotos(...args);
+    expect(run.status).toBe(1);
+    expect(run.stderr).toMatch(error);
+    expect(readdirSync(dest)).toEqual([]);
   });
 });

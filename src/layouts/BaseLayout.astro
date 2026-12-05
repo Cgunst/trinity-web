@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { SITE, withBase, yearsSince1852 } from '../lib/site';
+import ServiceTimes from '../components/ServiceTimes.astro';
 // Preload the two main weights so first paint uses the real fonts (no swap reflow).
 import atkinson400 from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2?url';
 import literata700 from '@fontsource/literata/files/literata-latin-700-normal.woff2?url';
@@ -24,7 +25,7 @@ const preview =
 
 const fullTitle = `${title} | ${area === 'tcc' ? SITE.tcc.name : SITE.church.name}`;
 const canonical = new URL(withBase(pathname), Astro.site);
-const baseUrl = Astro.site?.toString().replace(/\/$/, '');
+
 
 const jsonLd =
   area === 'tcc'
@@ -35,15 +36,7 @@ const jsonLd =
         description: description,
         url: canonical.toString(),
         telephone: SITE.phone,
-        // [[TODO: confirm TCC address / same campus?]]
-        address: {
-          '@type': 'PostalAddress',
-          streetAddress: 'W691 County Rd S',
-          addressLocality: 'Hartford',
-          addressRegion: 'WI',
-          postalCode: '53027',
-          addressCountry: 'US',
-        },
+
         parentOrganization: { '@type': 'Church', name: SITE.church.name },
       }
     : {
@@ -157,10 +150,7 @@ const bannerHtmlActive = bannerActive === true;
           </div>
           <div>
             <h3>Service times</h3>
-            <p class="times-big">
-              Sunday worship 8:00 &amp; 10:00 AM<br />
-              Sunday Bible class 9:00 &amp; 11:00 AM <span class="badge">[[TODO: confirm]]</span>
-            </p>
+            <ServiceTimes />
             <p>
               <a href={withBase('/community-center/')}>{SITE.tcc.name}</a> — a gathering place for the Town of Herman and the Hartford area.
             </p>

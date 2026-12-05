@@ -5,7 +5,7 @@ name: Community Room
 roomNumber: "[[TODO: confirm room numbers]]"
 capacityConfirmed: false
 building: Trinity Community Center
-mapId: room-community-room
+mapId: community-room
 accessible: true
 description: The newest addition to the community center — a new community room of about 50 ft × 50 ft with a 98-inch display and surround sound. Dedicated mid-January 2027.
 ---

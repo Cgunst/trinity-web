@@ -3,14 +3,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import FromTrinity from '../../components/FromTrinity.astro';
 import PhotoPlaceholder from '../../components/PhotoPlaceholder.astro';
 import { withBase, SITE } from '../../lib/site';
-import { getAllEvents, CATEGORY_LABELS } from '../../lib/events';
+import { getUpcomingConfirmedEvents, eventDateLabel, CATEGORY_LABELS } from '../../lib/events';
 
-const upcoming = (await getAllEvents())
+const upcoming = (await getUpcomingConfirmedEvents())
   .filter((e) => e.data.category === 'community' || e.data.category === 'market')
   .slice(0, 4);
 
 const description =
-  'Trinity Community Center — a gathering place for the Town of Herman and the Hartford area. Gym, great room, kitchen, playground, and a new community room for 2027. Hosted by Trinity Ev. Lutheran Church.';
+  'Trinity Community Center in the Town of Herman and Hartford area, hosted by Trinity Ev. Lutheran Church.';
 ---
 
 <BaseLayout title="Trinity Community Center" description={description} pathname="/community-center/" area="tcc">
@@ -18,22 +18,21 @@ const description =
     <p><span class="badge">Community Center</span></p>
     <h1>A gathering place for the Town of Herman and the Hartford area</h1>
     <p class="lede">
-      {SITE.tcc.name} is open to everyone — member or not. It's hosted by Trinity Ev. Lutheran Church,
-      which means it's run by neighbors who care about this community.
+      {SITE.tcc.hostNote}
     </p>
 
     <div class="grid-2">
       <a class="card" href={withBase('/community-center/spaces/')}>
         <h2>What's here</h2>
-        <p>Great room, new community room, cafeteria and professional kitchen, gym, meeting rooms, chapel, playground.</p>
+        <p>Preview room information.</p>
       </a>
       <a class="card" href={withBase('/community-center/rent/')}>
         <h2>Rent a space</h2>
-        <p>Planning a reunion, shower, or meeting? Tell us what you need and we'll get back to you.</p>
+        <p>See rental inquiries and pending details.</p>
       </a>
       <a class="card" href={withBase('/community-center/map/')}>
         <h2>Find your way</h2>
-        <p>Interactive building map — rooms, entrances, restrooms, parking.</p>
+        <p>Preview room directory; visitor directions are not yet confirmed.</p>
       </a>
       <a class="card" href={withBase('/events/')}>
         <h2>What's happening</h2>
@@ -51,7 +50,7 @@ const description =
         {upcoming.map((e) => (
           <li>
             <a href={withBase(`/events/${e.id}/`)}>{e.data.title}</a>
-            — {new Date(e.data.start).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' })}
+            — {eventDateLabel(e)}
             ({CATEGORY_LABELS[e.data.category]})
           </li>
         ))}
@@ -60,7 +59,7 @@ const description =
   </section>
 
   <section class="section wrap">
-    <PhotoPlaceholder alt="Placeholder: photo of the community center exterior" caption="Exterior photo of Trinity Community Center showing the main entrance" />
+    <PhotoPlaceholder placeholder="Community Center exterior photo pending" caption="Exterior photo of Trinity Community Center showing the main entrance" />
   </section>
 
   <div class="wrap section">

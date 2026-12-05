@@ -1,153 +1,41 @@
-# Maintaining trinity-web
+# Maintaining Trinity’s public preview
 
-Everything below is Markdown-file editing — no framework knowledge required. After editing, run `npm run build` and commit; GitHub Actions deploys on push to `main`.
+This repository, Git history, and Pages preview are public. The preview is marked noindex; it is **not private**. Volunteers can give approved facts and photos to Cody without editing the site. Cody or a designated maintainer makes and verifies changes. Don’t put unpublished schedules, names/photos of members or children, any pantry/counseling client identifiers, or private facility/reference materials in this repo, even in a branch or a disabled item.
 
-## Add an event
+## Public events (Markdown only)
 
-Create `src/content/events/<slug>.md` (the slug becomes the URL):
+Send the maintainer the approved title, category, date, time and time zone, **actual** end if known, and public description. Include entrance or room details only if verified. The maintainer creates `src/content/events/<slug>.md` using the example below as a format reference, not as real event content:
 
 ```yaml
 ---
-title: "Potluck Supper"
-category: community        # worship | bible-study | community | market | groups
+title: "Synthetic public event — documentation example only"
+category: community
+public: true
+dateConfirmed: true
 start: "2027-03-14T17:00:00-05:00"
 end: "2027-03-14T19:00:00-05:00"
-allDay: false
-room: great-room           # optional: slug of a room in src/content/rooms/
-entrance: Main road-facing entrance
-summary: "One-sentence description shown on cards."
-featured: true             # optional: may appear on the homepage
-public: true               # private rentals are NEVER published
----
-Body text shown on the event page.
-```
-
-The `.ics` download, Google Calendar link, homepage "This week" strip, and `/events.ics` feed all update automatically. Past events drop off automatically at build; the nightly rebuild handles that without a content change.
-
-## Add a photo
-
-Photos live in `src/assets/photos/`. Pages reference them by SLUG (no
-extension — jpg/png/webp/avif are all found automatically; the build fails if
-two files share one slug):
-`<PhotoPlaceholder photo="chapel" alt="..." caption="..." />`
-
-1. Take the photo (phone is fine). Put the original in the intake inbox:
-   `/home/hermes/wo/trinity-photos-inbox/` (outside the repo). **Never upload
-   photos through the GitHub website** — the web editor skips the pre-commit
-   hook, so a dirty file lands in public git history before CI can stop it.
-   Always use the inbox and `npm run photos:import` (or git on your machine).
-2. Import it: `npm run photos:import -- chapel.jpg chapel`
-   (inbox file → slug). The script strips EXIF/GPS, auto-orients
-   (Orientation=6 phone photos come out physically portrait), converts to
-   sRGB, re-encodes JPEG at quality 90 (mozjpeg), names it `chapel.jpg`,
-   and writes it into `src/assets/photos/`. Originals stay in the inbox,
-   untouched and never committed. No-arg `npm run photos:import` imports
-   everything in the inbox using file names as slugs.
-3. Write real alt text (what a person who can't see it needs to know) and
-   pass it in the `alt` prop of that page's PhotoPlaceholder — **the build
-   fails if a photo file exists without alt text**.
-4. Commit. The site renders a responsive AVIF/WebP `<Picture>` automatically;
-   if the file doesn't exist yet, the neutral placeholder shows instead.
-5. EXIF safety: **CI fails the build** (`strip-exif.mjs --check`, in both the
-   quality gate and the deploy workflow) if any committed image still carries
-   EXIF (GPS location, device info) — CI never strips, because the original
-   would remain in git history. A **pre-commit hook** (simple-git-hooks,
-   installed via `npm install`) strips staged images and re-stages them on
-   your machine before they're ever committed. Manual fallback:
-   `npm run exif:strip` (strip) or `npm run exif` (check only).
-   HEIC/HEIF files are rejected outright — convert iPhone photos to JPEG.
-   `tests/exif.test.ts` proves the fixture-with-GPS → check-fails →
-   strip-passes cycle.
-
-## Switch the forms on (Formspree / Basin)
-
-The site has five forms: `visit-form`, `rent-form`, `prayer-form`,
-`contact-form`, `newsletter`. While unconfigured, each renders an accessible
-"Online form coming soon — call/email" notice (no dead submit button).
-
-1. Create a free account at [formspree.io](https://formspree.io) (or
-   [basin.io](https://usebasin.com)) and make one form per id above, named
-   e.g. "trinity-web visit-form".
-2. For **prayer-form**: in the form service, set the delivery/destination
-   email to **mgorte@trinityhartfordwi.org ONLY** — the prayer form must go
-   only to the pastor, never to a general inbox. State that on the form too.
-3. For each form, copy the endpoint URL (looks like
-   `https://formspree.io/f/xxxxxxx`) and paste it into `src/data/site.json`:
-
-   ```json
-   "forms": {
-     "visit-form": "https://formspree.io/f/xxxxxxx",
-     "rent-form": "https://formspree.io/f/yyyyyyy",
-     "prayer-form": "https://formspree.io/f/zzzzzzz",
-     "contact-form": "https://formspree.io/f/wwwwwww",
-     "newsletter": "https://formspree.io/f/vvvvvvv"
-   }
-   ```
-
-4. Endpoints must be `https://` — the build's unit tests prove a form renders
-   live only with an https endpoint (tests/forms.test.ts).
-5. Commit. Each form flips from the notice to the real form automatically.
-6. Anti-spam: the honeypot field (`company`) is already in every live form;
-   also enable Formspree/Basin's spam filter. No CAPTCHA (accessibility).
-
-## Add a room
-
-Create `src/content/rooms/<id>.md`:
-
-```yaml
----
-id: fellowship-hall        # must match the filename
-name: Fellowship Hall
-capacity: 80
-features: [Projector, Tables]
-mapId: room-fellowship-hall  # must match the SVG element id if it appears on the map
-accessible: true
-description: A bright hall next to the kitchen.
+summary: "Approved public description goes here."
 ---
 ```
 
-## Add a tenant / building user
+- Replace all example values with approved values before creating a real entry. Categories: `worship`, `bible-study`, `community`, `market`, `groups`.
+- Timed events require ISO date/time with an explicit offset or `Z` (Chicago generally `-06:00` in standard time and `-05:00` in daylight time). For an all-day event set `allDay: true` and quote civil dates (`"YYYY-MM-DD"`); the optional end is the first date **not** included. Omit unknown ends rather than inventing one.
+- Sample events use `sample: true`, `dateConfirmed: false`, no `start`/`end`, and may have a clearly qualified `dateLabel`. Never use a sample as a real announcement. `public: false` suppresses site output; it is **not** permission to commit a real private item. Keep private event details outside the repo.
+- Public Markdown is the only source in this release. Don’t set `GCAL_ICS_URL`. Static category links work without JavaScript. Calendar links and exports require a confirmed date; the subscription link is omitted until there is a confirmed public item to export.
 
-Create `src/content/tenants/<name>.md`. **Only render if `listed: true`** — never set it true without that group's explicit permission. Tenant pages never include client-identifying information (counseling, pantry).
+## Photo handoff
 
-## Add a page
+1. Give Cody approved, consented building or event photos privately. Do not include photos of members, children, pantry/counseling clients, identifying material, or any evacuation maps/reference notes. Do not upload photos in GitHub’s web UI, including pull requests.
+2. The maintainer sets `PHOTOS_INBOX` to a private directory outside the repository, then uses `npm run photos:import -- chapel.jpg chapel` (filename then slug). Use a new slug unless a replacement was specifically approved. Convert HEIC/HEIF to JPEG first and still pass the conversion through intake. Check the crop, orientation, color, alpha, and people/signage before staging. Leave originals outside the repo.
+3. Supply meaningful alt text describing what the photo contributes to that page; never use template/placeholder text as actual alt. The maintainer connects the slug and alt to the slot and verifies the responsive rendered image. The pre-commit hook checks staged bytes, never changes them. Never bypass it or push a raw original for CI to clean. Metadata verification is not consent or approval, and an image can identify someone without EXIF.
+4. Before real photo intake, the maintainer must resolve or explicitly assess the Sharp/libvips/libheif and Astro image-optimization advisories against the approved input formats and build environment. The static live preview does not run an image endpoint, but intake and builds decode images locally. Until then use only isolated synthetic regression fixtures.
 
-Either create a simple `src/pages/<name>.astro` copying the pattern of an existing page, or add `src/content/pages/<file>.md` and render it like `src/pages/privacy.astro` does.
+## Forms, tenants, rooms and content
 
-## Change the seasonal banner
+- Five general slots (`visit-form`, `rental-form`, `contact-form`, `mailing-list-form`, `vendor-form`) support approved `https://formspree.io/f/<id>` endpoints. All remain off until the office approves the service, verifies destinations and approves the privacy/retention wording. No secrets or test messages in this repo. For general inquiries only; do not solicit sensitive material. The separate prayer slot is intentionally disabled even with a generic endpoint. A future pastor-only process requires explicit routing verification and approval by Pastor Gorte and Cody, never the general inbox.
+- Only list groups that have explicitly agreed to the exact public details. Never publish their private data or any client info even if a listing is off. Before publishing room name, number, features, accessibility or posted limits, get specific on-site confirmation. See [floor-plan intake](docs/FLOORPLAN-HOWTO.md).
+- Pending visitor information goes in `CONTENT-TODO.md` with an owner. Confirmed service times are wired through `src/components/ServiceTimes.astro`, not repeated as unaudited copy. Doctrine and liturgy must be pasted verbatim from Pastor Gorte’s writing/approval or shown as TODOs. Use `src/data/site.json` for shared contacts, preview and seasonal display settings; dates control banner display, not confirmation of an event. When JavaScript is available, a fresh page load also hides an out-of-window banner; an already-open or JS-disabled page may require a reload/new build.
 
-Edit `seasonalBanner` in `src/data/site.json` (`text`, `link`, `startDate`, `endDate`). The banner auto-hides both at build time and in the browser once the end date passes — stale builds are safe.
+## Maintainer verification and publication
 
-## Swap in the traced floor-plan SVG (see also docs/FLOORPLAN-HOWTO.md)
-
-`src/components/FloorPlan.astro` contains a placeholder plan. To replace it with a real traced drawing:
-
-1. Keep the wrapper `<div id="floorplan">` and the `<script>` block at the bottom untouched.
-2. Give each room `<g id="room-<mapId>" role="button" tabindex="0" aria-label="Room name" data-room="<mapId>">…</g>`.
-3. Keep layer groups as `<g class="layer" data-layer="entrances|accessible|accessible-route|restrooms|parking|water">…</g>`.
-4. Update `rooms.mapId` values if room ids change.
-
-The info panel, layer toggles, `?room=` deep links, and the no-JS room table all key off those ids.
-
-## Switch the base path for the custom domain
-
-One line in `astro.config.mjs`: `base: '/'` (keep `site` as the new domain). All internal links go through the `withBase()` helper (`src/lib/site.ts`), so nothing else changes. Exception: Markdown bodies may contain full `https://cgunst.github.io/trinity-web/...` URLs — search `src/content/` for those and update them at cutover.
-
-## Google Calendar events (optional)
-
-Set the repository **variable** `GCAL_ICS_URL` to the calendar's public ICS URL. At build, those events merge into `/events/` (keyword-mapped categories, tagged "[from Google Calendar]"). Markdown events always take priority for featured pages. Set it in *Settings → Secrets and variables → Actions → Variables*, or uncomment the step in `deploy.yml`.
-
-## Browser-based CMS (future)
-
-The plan is [Pages CMS](https://pagescms.org/) or [Decap CMS](https://decapcms.org/) pointed at this repo: both edit the same Markdown collections (`events`, `rooms`, `tenants`, `pages`). Setup sketch: add an `admin/index.html` (Decap) or connect the repo in Pages CMS, define collections matching the schemas in `src/content.config.ts`, and gate access to repo collaborators. Keep Markdown as the source of truth — the CMS only edits files.
-
-## Where things live
-
-| Thing | Location |
-|---|---|
-| Site-wide settings | `src/data/site.json` |
-| Design tokens | `src/styles/tokens.css` |
-| Events / rooms / tenants / pages | `src/content/<collection>/` |
-| Pages | `src/pages/` |
-| ICS generation | `src/lib/ics.ts`, endpoints `src/pages/events/[slug].ics.ts`, `src/pages/events.ics.ts` |
-| Outstanding content | `CONTENT-TODO.md` |
+Run `npm run check`, `npm test`, `npm run facts`, `npm run exif`, and both production-mode (`SITE_PREVIEW=false`) and normal preview builds with link checking. `node scripts/check-links.mjs --dist dist --preview` additionally validates preview markup for the exact normal artifact. Follow Quality for pa11y, print and Lighthouse. Use [review checklist](docs/REVIEW-CHECKLIST.md) for human QA; high automated scores do not prove accessibility. Inspect outgoing changes and privacy before publishing. The Pages deploy runs only after quality checks and its own artifact verification. See [cutover](docs/CUTOVER.md) for future, separately approved steps; do not act on that checklist now.

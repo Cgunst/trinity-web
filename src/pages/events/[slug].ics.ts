@@ -1,37 +1,15 @@
-import type { APIRoute } from 'astro';
-import { getCollection, type CollectionEntry } from 'astro:content';
+import type { APIRoute, GetStaticPaths } from 'astro';
+import { getPublicEvents, isCalendarEvent, toIcsEvent, type ConfirmedEvent } from '../../lib/events';
 import { buildIcs } from '../../lib/ics';
 
-export async function getStaticPaths() {
-  const events = await getCollection('events');
-  // Unconfirmed dates get no .ics file at all.
-  return events
-    .filter((event) => event.data.dateConfirmed !== false)
+export const getStaticPaths: GetStaticPaths = async () => {
+  return (await getPublicEvents()).filter(isCalendarEvent)
     .map((event) => ({ params: { slug: event.id }, props: { event } }));
-}
+};
 
-export const GET: APIRoute = async ({ props, site }) => {
-  const event = props.event as CollectionEntry<'events'>;
-  // Never generate calendar entries for invented dates/times.
-  if (event.data.dateConfirmed === false) {
-    return new Response('Date/time not yet confirmed — no calendar file available.', {
-      status: 404,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-    });
-  }
-  const url = new URL(`/events/${event.id}/`, site);
-  const description = event.data.sample
-    ? `[Sample event — date not confirmed] ${event.data.summary}`
-    : event.data.summary;
-  const ics = buildIcs({
-    uid: `${event.id}@trinityhartfordwi.org`,
-    title: event.data.title,
-    startIso: event.data.start,
-    endIso: event.data.end,
-    summary: description,
-    location: 'Trinity Community Center, W691 County Rd S, Hartford, WI 53027',
-    url: url.toString(),
-    allDay: event.data.allDay,
+export const GET: APIRoute = ({ props, site }) => {
+  if (!site) throw new Error('Set Astro site to export calendar URLs');
+  return new Response(buildIcs(toIcsEvent(props.event as ConfirmedEvent, site)), {
+    headers: { 'Content-Type': 'text/calendar; charset=utf-8' },
   });
-  return new Response(ics, { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } });
 };

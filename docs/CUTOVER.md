@@ -16,18 +16,17 @@
       official Trinity website" banner on every page. Do this only at cutover, never before.
       Note: `public/robots.txt` is not honored at `cgunst.github.io/trinity-web` (only
       `cgunst.github.io/robots.txt` would count) — the meta tag is the real mechanism.
-- [ ] In `.github/workflows/deploy.yml`: REMOVE the "Preview guard (noindex meta + preview
-      notice on every page)" step — it fails the build once `preview` is false (that's its
-      job while we're a preview; at cutover it would block every deploy).
+- [ ] In `.github/workflows/deploy.yml`, change the preview build and replace the `--preview`
+      artifact assertion with a production assertion for the approved cutover. Keep link and artifact checks.
 - [ ] In `astro.config.mjs`: set `site: 'https://www.trinityhartfordwi.org'` and `base: '/'`
 - [ ] Search `src/content/` for hardcoded `https://cgunst.github.io/trinity-web/...` URLs and replace with root-relative paths
 - [ ] Update `robots.txt` sitemap URL
-- [ ] Add a `CNAME` file in `public/` containing `www.trinityhartfordwi.org`; enable "Enforce HTTPS" in repo Pages settings
+- [ ] After explicit cutover approval, configure the custom domain in repository Pages settings and enable HTTPS when available. A `CNAME` file is ignored for a custom GitHub Actions Pages workflow.
 - [ ] Verify every page in a local build at base `/`
 
 ## Redirects from old Wix URLs
 
-Serve 301s (GitHub Pages can't redirect paths natively — use a Cloudflare/worker-free approach: Jekyll-style redirect pages in `public/` work for Pages):
+GitHub Pages static compatibility pages can link or redirect in the browser, but do not emit HTTP 301 responses. If true 301 responses are required, separately approve an appropriate HTTP redirect service and verify the status codes. Until then, plan static compatibility pages with descriptive links:
 
 - [ ] `/calender` (sic) → `/events/`
 - [ ] `/services` → `/worship/`

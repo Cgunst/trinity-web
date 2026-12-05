@@ -1,30 +1,29 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
-import { SITE, withBase, formatDate, formatTime, CATEGORY_LABELS } from '../lib/site';
-import { getAllEvents } from '../lib/events';
+import ServiceTimes from '../components/ServiceTimes.astro';
+import { withBase, formatDate, formatTime, CATEGORY_LABELS } from '../lib/site';
+import { getUpcomingConfirmedEvents, isThisWeekEvent } from '../lib/events';
 
-const now = Date.now();
-const in7Days = now + 7 * 24 * 3600 * 1000;
-const allEvents = (await getAllEvents()).filter((e) => e.data.dateConfirmed !== false);
-const thisWeek = allEvents.filter((e) => new Date(e.data.start).getTime() <= in7Days).slice(0, 5);
+const now = new Date();
+const allEvents = await getUpcomingConfirmedEvents(now);
+const thisWeek = allEvents.filter((event) => isThisWeekEvent(event, now)).slice(0, 5);
 const upcoming = thisWeek.length > 0 ? thisWeek : allEvents.slice(0, 3);
 const stripHeading = thisWeek.length > 0 ? 'This week at Trinity' : 'Coming up';
 // Civic/community meetings shouldn't read as church services in the strip.
 const stripTag = (cat: string) =>
-  cat === 'community' || cat === 'groups' ? 'Community event at TCC' : CATEGORY_LABELS[cat];
+  CATEGORY_LABELS[cat];
 
 const description =
-  'Trinity Ev. Lutheran Church (WELS) and Trinity Community Center in Hartford, WI — service times, events, community center rentals, and everything you need to plan a visit.';
+  'Explore Trinity Ev. Lutheran Church (WELS) and Trinity Community Center in Hartford, WI.';
 ---
 
 <BaseLayout title="Home" description={description} pathname="/">
   <section class="section wrap">
     <h1>Welcome to Trinity</h1>
     <p class="lede">
-      [[TODO: approve copy — "Two doors, one place."]] A church that has gathered on this corner since
-      {SITE.foundedDate} — now {new Date().getFullYear() - SITE.foundedYear} years — and a community center
-      that's open to everyone in the Town of Herman and the Hartford area.
+      Explore Trinity Ev. Lutheran Church and Trinity Community Center.
+      [[TODO: approve homepage welcome and history wording]]
     </p>
 
     <div class="grid-2">
@@ -32,16 +31,16 @@ const description =
         <h2>Worship with us</h2>
         <p class="btn-row"><a class="btn" href={withBase('/visit/')}>Plan a visit</a></p>
         <p>
-          Trinity Ev. Lutheran Church (WELS). Sundays at 8:00 &amp; 10:00 AM. [[TODO: approve copy — "Warm
+          Trinity Ev. Lutheran Church (WELS). [[TODO: approve copy — "Warm
           welcome, plain answers, kids welcome."]]
         </p>
+        <ServiceTimes />
       </div>
       <div class="card">
         <h2>Gather with us</h2>
         <p class="btn-row"><a class="btn btn--tcc" href={withBase('/community-center/')}>See what's here</a></p>
         <p>
-          Trinity Community Center: gym, great room, professional kitchen, playground — and a new community
-          room for 2027. [[TODO: approve copy]]
+          Trinity Community Center. [[TODO: confirm room and amenity details]]
         </p>
       </div>
     </div>
@@ -62,8 +61,7 @@ const description =
               <strong>{formatDate(e.data.start)}</strong> — {e.data.title}
               {e.data.allDay ? ' (all day)' : `, ${formatTime(e.data.start)}`}
               · <span class="badge">{stripTag(e.data.category)}</span>
-              {e.data.sample && <span class="badge badge--sample">Sample event — date not confirmed</span>}
-              · <a href={withBase(`/events/${e.id}/`)}>details</a>
+              · <a href={withBase(`/events/${e.id}/`)} aria-label={`Details for ${e.data.title}`}>Details</a>
             </li>
           ))}
         </ul>
@@ -72,12 +70,12 @@ const description =
   </section>
 
   <section class="section wrap">
-    <PhotoPlaceholder alt="Placeholder: photo of the church exterior with the main entrance" caption="Exterior photo of Trinity church showing the main entrance and parking" />
+    <PhotoPlaceholder placeholder="Church exterior photo pending" caption="Exterior photo of Trinity church showing the main entrance and parking" />
   </section>
 
   <section class="section wrap">
     <h2>A word of welcome from Pastor Gorte</h2>
-    <PhotoPlaceholder alt="Placeholder: photo of Pastor Michael Gorte" caption="Photo of Pastor Michael Gorte" ratio="16 / 9" photo="pastor-gorte" />
+    <PhotoPlaceholder caption="Approved photo of Pastor Michael Gorte" ratio="16 / 9" photo="pastor-gorte" />
     <p>
       [[TODO: pastor-written short welcome (2 sentences) or a short video message]]
     </p>

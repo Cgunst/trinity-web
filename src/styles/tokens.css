@@ -8,9 +8,11 @@
   --color-primary: #1f4a38;        /* deep pine green */
   --color-primary-dark: #143024;
   --color-accent: #9c4a1a;         /* warm brick/harvest accent (AA on paper) */
+  --color-on-accent: #fff;
 
   /* TCC sub-brand — related but distinct (shared green family, different accent) */
   --color-tcc: #2c5d77;            /* slate blue-green */
+  --color-on-tcc: #fff;
   --color-tcc-accent: #7a4c12;     /* barn-wood brown accent */
 
   /* Warm neutrals */
@@ -60,7 +62,9 @@
     --color-primary: #8fc3ab;
     --color-primary-dark: #f2ece4;
     --color-accent: #e59a6b;
+    --color-on-accent: var(--color-bg);
     --color-tcc: #8fc0d6;
+    --color-on-tcc: var(--color-bg);
     --color-tcc-accent: #d9b06a;
     --color-link: #8fc3ab;
     --color-focus: #e59a6b;

@@ -1,187 +1,78 @@
 ---
-/**
- * Inline SVG floor plan PLACEHOLDER — simple labeled blocks.
- * Room <g> ids match `rooms.mapId` (room-<id>). To swap in a traced real plan,
- * keep: element ids room-<mapId>, the layer groups (.layer with data-layer),
- * and role/tabindex/aria-label on room groups. See MAINTAINING.md.
- */
-import { getCollection } from 'astro:content';
-const rooms = (await getCollection('rooms')).sort((a, b) => a.data.name.localeCompare(b.data.name));
-const mapIds = rooms.map((r) => r.data.mapId).filter(Boolean);
+import type { CollectionEntry } from 'astro:content';
 
-// Intake: a traced real floor plan can be dropped in at src/assets/floorplan.svg.
-// Convention (see docs/FLOORPLAN-HOWTO.md and MAINTAINING.md): room blocks carry
-// id="room-<mapId>". If the file exists we use it; otherwise the placeholder below.
-const tracedModules = import.meta.glob<string>('/src/assets/floorplan.svg', {
-  query: '?raw',
+interface Props {
+  rooms: CollectionEntry<'rooms'>[];
+}
+const { rooms } = Astro.props;
+// A public-only, reviewed trace may be displayed as an inert image. Never inline
+// an input SVG or use its text, links, or geometry to create live controls.
+// For intake validation each room with mapId has one SVG group id="room-<mapId>".
+const traces = import.meta.glob<string>('/src/assets/floorplan.svg', {
+  query: '?url&no-inline',
   import: 'default',
   eager: true,
 });
-const tracedRaw = tracedModules['/src/assets/floorplan.svg'];
-
-// Make a traced SVG interactive the same way the placeholder is: every room block
-// gets data-room, role="button", tabindex and an aria-label derived from content.
-function augmentTraced(svg: string): string {
-  let out = svg;
-  for (const room of rooms) {
-    const mid = room.data.mapId;
-    if (!mid || !out.includes(`id="room-${mid}"`)) continue;
-    out = out.replace(new RegExp(`id="room-${mid}"`), `id="room-${mid}" data-room="${mid}" role="button" tabindex="0" aria-label="${room.data.name.replace(/"/g, '&quot;')}"`);
-  }
-  return out;
-}
-const tracedSvg = tracedRaw ? augmentTraced(tracedRaw) : undefined;
+const trace = traces['/src/assets/floorplan.svg'];
 ---
 
-<div id="floorplan" data-room-ids={JSON.stringify(mapIds)}>
-  {tracedSvg ? <Fragment set:html={tracedSvg} /> : (
-  <svg
-    viewBox="0 0 900 560"
-    xmlns="http://www.w3.org/2000/svg"
-    role="group"
-    aria-label="Floor plan placeholder of the Trinity Community Center. Rooms are selectable; a full room list is in the table below."
-  >
-    <!-- Building outline -->
-    <rect x="40" y="40" width="820" height="480" fill="var(--color-surface-alt)" stroke="var(--color-text)" stroke-width="3"></rect>
+{trace && (
+  <figure class="map-illustration no-print">
+    <img src={trace} alt="Building reference illustration; do not use for directions." />
+    <figcaption>The room list below is separate from this illustration.</figcaption>
+  </figure>
+)}
 
-    <!-- ROOM LAYER (always visible) -->
-    <g class="layer" data-layer="rooms">
-      <g id="room-great-room" role="button" tabindex="0" aria-label="Great Room" data-room="great-room">
-        <rect x="60" y="60" width="240" height="200" fill="var(--color-surface)" stroke="var(--color-text)" stroke-width="2"></rect>
-        <text x="180" y="165" text-anchor="middle" font-size="20">Great Room</text>
-      </g>
-      <g id="room-community-room" role="button" tabindex="0" aria-label="Community Room (new)" data-room="community-room">
-        <rect x="320" y="60" width="260" height="200" fill="var(--color-tcc)" opacity="0.15" stroke="var(--color-text)" stroke-width="2"></rect>
-        <text x="450" y="150" text-anchor="middle" font-size="20">Community Room</text>
-        <text x="450" y="175" text-anchor="middle" font-size="14">(new — 2027)</text>
-      </g>
-      <g id="room-gym" role="button" tabindex="0" aria-label="Gymnasium" data-room="gym">
-        <rect x="600" y="60" width="240" height="280" fill="var(--color-surface)" stroke="var(--color-text)" stroke-width="2"></rect>
-        <text x="720" y="205" text-anchor="middle" font-size="20">Gym</text>
-      </g>
-      <g id="room-cafeteria" role="button" tabindex="0" aria-label="Cafeteria" data-room="cafeteria">
-        <rect x="60" y="280" width="180" height="160" fill="var(--color-surface)" stroke="var(--color-text)" stroke-width="2"></rect>
-        <text x="150" y="365" text-anchor="middle" font-size="18">Cafeteria</text>
-      </g>
-      <g id="room-kitchen" role="button" tabindex="0" aria-label="Professional Kitchen" data-room="kitchen">
-        <rect x="260" y="280" width="130" height="160" fill="var(--color-surface)" stroke="var(--color-text)" stroke-width="2"></rect>
-        <text x="325" y="350" text-anchor="middle" font-size="16">Kitchen</text>
-      </g>
-      <g id="room-chapel" role="button" tabindex="0" aria-label="Chapel" data-room="chapel">
-        <rect x="410" y="340" width="160" height="100" fill="var(--color-surface)" stroke="var(--color-text)" stroke-width="2"></rect>
-        <text x="490" y="395" text-anchor="middle" font-size="16">Chapel</text>
-      </g>
-      <g id="room-meeting-a" role="button" tabindex="0" aria-label="Meeting Room A" data-room="meeting-room-a">
-        <rect x="410" y="280" width="75" height="50" fill="var(--color-surface)" stroke="var(--color-text)" stroke-width="2"></rect>
-        <text x="447" y="310" text-anchor="middle" font-size="12">Mtg A</text>
-      </g>
-      <g id="room-meeting-b" role="button" tabindex="0" aria-label="Meeting Room B" data-room="meeting-room-b">
-        <rect x="410" y="455" width="160" height="45" fill="var(--color-surface)" stroke="var(--color-text)" stroke-width="2"></rect>
-        <text x="490" y="482" text-anchor="middle" font-size="12">Mtg B</text>
-      </g>
-    </g>
-
-    <!-- RESTROOMS layer -->
-    <g class="layer" data-layer="restrooms">
-      <rect x="260" y="60" width="50" height="40" fill="var(--color-accent)" opacity="0.3" stroke="var(--color-text)"></rect>
-      <text x="285" y="85" text-anchor="middle" font-size="11">WC</text>
-      <rect x="610" y="350" width="60" height="40" fill="var(--color-accent)" opacity="0.3" stroke="var(--color-text)"></rect>
-      <text x="640" y="375" text-anchor="middle" font-size="11">WC</text>
-    </g>
-
-    <!-- ENTRANCES layer: 2 road-facing main, 2 rear, 1 accessible -->
-    <g class="layer" data-layer="entrances">
-      <rect x="170" y="30" width="70" height="18" fill="var(--color-primary)"></rect>
-      <text x="205" y="24" text-anchor="middle" font-size="12">Main entrance</text>
-      <rect x="640" y="30" width="70" height="18" fill="var(--color-primary)"></rect>
-      <text x="675" y="24" text-anchor="middle" font-size="12">Main entrance 2</text>
-      <rect x="90" y="510" width="70" height="18" fill="var(--color-tcc-accent)"></rect>
-      <text x="125" y="545" text-anchor="middle" font-size="12">Rear door</text>
-      <rect x="510" y="510" width="70" height="18" fill="var(--color-tcc-accent)"></rect>
-      <text x="545" y="545" text-anchor="middle" font-size="12">Rear door 2</text>
-    </g>
-    <g class="layer" data-layer="accessible">
-      <circle cx="300" cy="39" r="14" fill="var(--color-ok)" stroke="#fff" stroke-width="2"></circle>
-      <text x="300" y="70" text-anchor="middle" font-size="12">Accessible entrance</text>
-    </g>
-
-    <!-- PARKING layer -->
-    <g class="layer" data-layer="parking">
-      <rect x="40" y="100" width="30" height="360" fill="var(--color-border)" opacity="0.6"></rect>
-      <text x="20" y="290" font-size="12" transform="rotate(-90 25 290)">Parking</text>
-    </g>
-
-    <!-- WATER FOUNTAINS layer -->
-    <g class="layer" data-layer="water">
-      <circle cx="310" cy="270" r="7" fill="var(--color-tcc)"></circle>
-      <circle cx="610" cy="330" r="7" fill="var(--color-tcc)"></circle>
-    </g>
-
-    <!-- ACCESSIBLE ROUTE layer -->
-    <g class="layer" data-layer="accessible-route" stroke="var(--color-ok)" stroke-width="3" stroke-dasharray="8 6" fill="none">
-      <path d="M 300 50 L 300 460 L 830 460"></path>
-    </g>
-  </svg>
-  )}
-</div>
-
-<map-panel-template hidden></map-panel-template>
+<section id="floorplan" class="no-print" hidden aria-labelledby="floorplan-heading">
+  <h2 id="floorplan-heading">Explore the preview schematic</h2>
+  <p>These tiles are not placed in building order and do not show routes.</p>
+  <ul class="map-tiles" role="list">
+    {rooms.filter(({ data }) => data.mapId).map(({ data }) => (
+      <li>
+        <button id={`room-${data.mapId}`} type="button" data-room={data.mapId}
+          aria-pressed="false" aria-controls="room-info-panel">
+          {data.name}{!data.nameConfirmed && <small>Draft name</small>}
+        </button>
+      </li>
+    ))}
+  </ul>
+  <section id="room-info-panel" class="map-panel" aria-labelledby="room-info-heading">
+    <h3 id="room-info-heading">Selected room</h3>
+    <p id="room-info-status" role="status">Select a room to show its details.</p>
+    <p id="room-info-link" hidden><a href="#room-list">Room directory</a></p>
+  </section>
+</section>
 
 <script>
-  // Floor plan interactivity: click/keyboard room selection, layer toggles,
-  // ?room= deep links. Progressively enhances the always-present room table.
-  const floorplan = document.getElementById('floorplan')!;
-  const svg = floorplan.querySelector('svg')!;
-  const panel = document.getElementById('room-info-panel')!;
+  const schematic = document.getElementById('floorplan');
+  const status = document.getElementById('room-info-status');
+  const linkRow = document.getElementById('room-info-link');
+  const link = linkRow?.querySelector('a');
+  const cards = new Map(Array.from(document.querySelectorAll<HTMLElement>('#room-list [data-room]'),
+    card => [card.dataset.room, card]));
+  const buttons = Array.from(schematic?.querySelectorAll<HTMLButtonElement>('button[data-room]') ?? []);
 
-  function roomData(id: string): Record<string, string> {
-    const rows = document.querySelectorAll<HTMLTableRowElement>('#room-table tbody tr');
-    for (const row of rows) {
-      if (row.dataset.room === id) {
-        return {
-          name: row.dataset.name || '',
-          capacity: row.dataset.capacity || '',
-          features: row.dataset.features || '',
-          description: row.dataset.description || '',
-          href: row.dataset.href || '',
-        };
-      }
-    }
-    return {};
+  if (schematic && status && linkRow && link && buttons.length) {
+    const select = (button: HTMLButtonElement) => {
+      const card = cards.get(button.dataset.room);
+      const roomLink = card?.querySelector('a');
+      const roomStatus = card?.querySelector('[data-room-status]');
+      if (!roomLink || !roomStatus) return;
+      for (const candidate of buttons) candidate.setAttribute('aria-pressed', String(candidate === button));
+      const name = roomLink.textContent?.trim();
+      status.textContent = `${name}. ${roomStatus.textContent?.trim()}`;
+      link.href = roomLink.href;
+      link.textContent = `View space details: ${name}`;
+      linkRow.hidden = false;
+    };
+
+    for (const button of buttons) button.addEventListener('click', () => select(button));
+    schematic.hidden = false;
+
+    // Match the bare ID without interpolating untrusted query text into selectors.
+    // Do not move focus; the optional list fragment also works with scripts off.
+    const room = new URLSearchParams(location.search).get('room');
+    const target = buttons.find(button => button.dataset.room === room);
+    if (target) select(target);
   }
-
-  function select(id: string) {
-    const data = roomData(id);
-    if (!data.name) return;
-    svg.querySelectorAll('[aria-pressed]').forEach((el) => el.removeAttribute('aria-pressed'));
-    const g = svg.querySelector(`[data-room="${id}"]`);
-    g?.setAttribute('aria-pressed', 'true');
-    document.querySelectorAll('.room-row-selected').forEach((r) => r.classList.remove('room-row-selected'));
-    document.querySelector(`#room-table tr[data-room="${id}"]`)?.classList.add('room-row-selected');
-    const link = data.href ? `<p><a href="${data.href}">Open room page</a></p>` : '';
-    panel.innerHTML = `<h3>${data.name}</h3><p>${data.description}</p><p><strong>Capacity:</strong> ${data.capacity || '—'}</p><p><strong>Features:</strong> ${data.features || '—'}</p>${link}`;
-  }
-
-  svg.querySelectorAll('[data-room]').forEach((g) => {
-    g.addEventListener('click', () => select((g as HTMLElement).dataset.room!));
-    g.addEventListener('keydown', (e) => {
-      if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') {
-        e.preventDefault();
-        select((g as HTMLElement).dataset.room!);
-      }
-    });
-  });
-
-  // Layer toggles
-  document.querySelectorAll<HTMLInputElement>('input[data-layer-toggle]').forEach((cb) => {
-    cb.addEventListener('change', () => {
-      const layer = svg.querySelector(`[data-layer="${cb.dataset.layerToggle}"]`);
-      if (layer) (layer as SVGElement).style.display = cb.checked ? '' : 'none';
-    });
-  });
-
-  // Deep link ?room=<id>
-  const params = new URLSearchParams(location.search);
-  const room = params.get('room');
-  if (room) select(room);
 </script>

@@ -22,14 +22,8 @@
     "embedBase": "https://www.youtube-nocookie.com/embed",
     "liveVideoId": "[[TODO: confirm live-stream video ID or channel embed]]"
   },
-  "serviceTimes": [
-    { "day": "Sunday", "time": "8:00 AM", "what": "Worship", "confirm": true },
-    { "day": "Sunday", "time": "9:00 AM", "what": "Bible class", "confirm": true },
-    { "day": "Sunday", "time": "10:00 AM", "what": "Worship", "confirm": true },
-    { "day": "Sunday", "time": "11:00 AM", "what": "Bible class", "confirm": true }
-  ],
   "seasonalBanner": {
-    "text": "Community Room Dedication — you're invited, mid-January 2027",
+    "text": "Community Room Dedication — [[TODO: confirm dates and invitation wording]]",
     "link": "/community-center/",
     "startDate": "2026-12-04",
     "endDate": "2027-01-31"

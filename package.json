@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "links": "node scripts/check-links.mjs",
-    "test": "vitest run",
+    "test": "vitest run --maxWorkers=1",
     "facts": "node scripts/check-facts.mjs",
     "exif": "node scripts/strip-exif.mjs --check",
     "exif:strip": "node scripts/strip-exif.mjs",
@@ -22,13 +22,14 @@
     "@fontsource/atkinson-hyperlegible": "^5.2.5",
     "@fontsource/literata": "^5.2.5",
     "astro": "^5.16.0",
-    "node-ical": "^0.27.7",
     "typescript": "^5.9.0"
   },
   "devDependencies": {
+    "parse5": "8.1.1",
     "playwright": "^1.65.2",
     "simple-git-hooks": "^2.14.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "2.9.1"
   },
   "simple-git-hooks": {
     "pre-commit": "node scripts/pre-commit-exif.mjs"

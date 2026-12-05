@@ -2,7 +2,8 @@
   "ci": {
     "collect": {
       "numberOfRuns": 3,
-      "startServerCommand": "npx http-server ghroot --silent --port 4321",
+      "startServerCommand": "node scripts/serve-dist.mjs dist",
+      "startServerReadyPattern": "Serving build on port 4321",
       "url": [
         "http://127.0.0.1:4321/trinity-web/",
         "http://127.0.0.1:4321/trinity-web/events/",

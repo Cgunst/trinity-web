@@ -2,55 +2,83 @@
 import { Picture } from 'astro:assets';
 
 interface Props {
-  alt: string;
+  /** Describe the actual image; required once the referenced file exists. */
+  alt?: string;
+  /** Visible copy while a photo is pending, never used as image alt text. */
+  placeholder?: string;
   caption: string;
+  /** Aspect ratio of the placeholder only. */
   ratio?: string;
-  /** File name (e.g. "chapel.jpg") inside src/assets/photos/. Optional. */
+  /** Lowercase slug (e.g. "chapel") inside src/assets/photos/. Optional. */
   photo?: string;
+  /** Expected display width as an HTML sizes attribute, if narrower than the page. */
+  sizes?: string;
   /** Photo is above the fold — eager-load it. Default: lazy. */
   eager?: boolean;
 }
 
-const { alt, caption, ratio = '3 / 2', photo, eager = false } = Astro.props;
-
-// Photos live in src/assets/photos/ and are referenced by SLUG only — the
-// extension is resolved automatically (jpg/png/webp/avif). When exactly one
-// file matches we render a real responsive <Picture>; zero matches → the
-// neutral placeholder; more than one → build error (ambiguous). Alt text is
-// mandatory either way.
-const PHOTO_EXT = ['jpg', 'jpeg', 'png', 'webp', 'avif'];
-const modules = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/*', {
-  eager: true,
-});
-const matches = photo
-  ? PHOTO_EXT.map((e) => modules[`/src/assets/photos/${photo}.${e}`]?.default).filter(Boolean)
-  : [];
+const {
+  alt, placeholder, caption, ratio = '3 / 2', photo, eager = false,
+  sizes = '(max-width: 68rem) calc(100vw - 3rem), 65rem',
+} = Astro.props;
+const modules = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/*', { eager: true });
+const photoPattern = /^(.+)\.(jpe?g|png|webp|avif)$/i;
+if (photo !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(photo)) {
+  throw new Error(`[photo] invalid slug ${JSON.stringify(photo)}; use lowercase letters, digits and single hyphens, without an extension.`);
+}
+const matches = photo ? Object.entries(modules).filter(([path]) =>
+  path.split('/').at(-1)?.match(photoPattern)?.[1].toLowerCase() === photo,
+) : [];
 if (matches.length > 1) {
-  throw new Error(
-    `[photo] ambiguous: multiple files match "${photo}" (${matches.length}). Keep one of ${PHOTO_EXT.map((e) => photo + '.' + e).join(', ')}.`,
-  );
+  throw new Error(`[photo] ambiguous slug ${JSON.stringify(photo)}: keep only one of ${matches.map(([path]) => path).join(', ')}.`);
 }
-const found = matches[0];
-if (found && !alt?.trim()) {
-  throw new Error(`[photo] ${photo} exists but has no alt text — alt text is required.`);
+const found = matches[0]?.[1].default;
+const altText = alt?.trim() ?? '';
+// Reject common draft markers and filenames; a human still checks that the
+// description is accurate and useful in context before publishing the photo.
+const unusableAlt = !/\p{L}/u.test(altText) || /\[\[|\b(?:placeholder|todo|tbd|fixme)\b/i.test(altText) ||
+  /^(?:a |the )?(?:photo(?:graph)?|image|picture|file|alt(?: text)?|pending|n\/a|none|unknown)[.!]?$/i.test(altText) ||
+  /^\S+\.(?:jpe?g|png|webp|avif)$/i.test(altText);
+if (found && unusableAlt) {
+  throw new Error(`[photo] ${photo} exists but needs meaningful alt text describing the actual image.`);
 }
+const width = found ? Math.min(found.width, 1600) : 0;
+const height = found ? Math.max(1, Math.round(width * found.height / found.width)) : 0;
+const widths = [...[320, 480, 640, 960, 1280].filter((candidate) => candidate < width), width];
 ---
 
-<figure class="photo-ph" style={`aspect-ratio:${ratio}`}>
-  {found ? (
+{found ? (
+  <figure class="photo-ph photo-ph--image">
     <Picture
       src={found}
-      alt={alt}
+      alt={altText}
       formats={['avif', 'webp']}
-      width={found.width}
-      height={found.height}
+      width={width}
+      height={height}
+      widths={widths}
+      sizes={sizes}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
     />
-  ) : (
-    <div>
-      <p>{alt}</p>
-      <figcaption>[[PHOTO: {caption}{photo ? ` — file: src/assets/photos/${photo}` : ''}]]</figcaption>
-    </div>
-  )}
-</figure>
+  </figure>
+) : (
+  <figure class="photo-ph" style={`aspect-ratio:${ratio}`}>
+    {placeholder && <p>{placeholder}</p>}
+    <figcaption>[[PHOTO: {caption}{photo ? ` — file: src/assets/photos/${photo}` : ''}]]</figcaption>
+  </figure>
+)}
+
+<style>
+  .photo-ph--image {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .photo-ph--image :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+</style>

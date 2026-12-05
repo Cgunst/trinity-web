@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { centralDateKey } from '../src/lib/site';
 import { buildIcs, googleCalendarLink } from '../src/lib/ics';
-import { parseCalendarText, guessCategory } from '../src/lib/gcal';
+import { centralDateKey, formatDate, formatTime, isDuringChicagoWeek } from '../src/lib/site';
 
 describe('centralDateKey (America/Chicago grouping)', () => {
   it('files a 7 PM Central event on the same local day, not the next UTC day', () => {
@@ -38,13 +37,14 @@ describe('buildIcs', () => {
       uid: 'x@y',
       title: 'X',
       startIso: '2027-01-17T14:00:00-06:00',
-      summary: 'w'.repeat(200),
+      summary: 'é📅'.repeat(100),
       url: 'https://example.com/e/',
     });
     for (const line of ics.split('\r\n')) {
-      expect(line.length).toBeLessThanOrEqual(75);
+      expect(Buffer.byteLength(line, 'utf8')).toBeLessThanOrEqual(75);
     }
     expect(ics).toMatch(/\r\n /);
+    expect(ics.replaceAll('\r\n ', '')).toContain(`DESCRIPTION:${'é📅'.repeat(100)}`);
   });
 
   it('writes all-day DTEND as the exclusive next day', () => {
@@ -64,12 +64,12 @@ describe('buildIcs', () => {
     const ics = buildIcs({
       uid: 'x@y',
       title: 'T',
-      startIso: '2026-12-14T19:00:00-06:00',
+      startIso: '2026-12-14T19:00:17-06:00',
       endIso: '2026-12-14T20:00:00-06:00',
       summary: 's',
       url: 'https://example.com/e/',
     });
-    expect(ics).toContain('DTSTART:20261215T010000Z');
+    expect(ics).toContain('DTSTART:20261215T010017Z');
     expect(ics).toContain('DTEND:20261215T020000Z');
   });
 
@@ -84,98 +84,35 @@ describe('buildIcs', () => {
   });
 });
 
-const FIXTURE = [
-  'BEGIN:VCALENDAR',
-  'VERSION:2.0',
-  'PRODID:-//Test//EN',
-  'BEGIN:VTIMEZONE',
-  'TZID:America/Chicago',
-  'BEGIN:DAYLIGHT',
-  'TZOFFSETFROM:-0600',
-  'TZOFFSETTO:-0500',
-  'TZNAME:CDT',
-  'DTSTART:19700308T020000',
-  'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU',
-  'END:DAYLIGHT',
-  'BEGIN:STANDARD',
-  'TZOFFSETFROM:-0500',
-  'TZOFFSETTO:-0600',
-  'TZNAME:CST',
-  'DTSTART:19701101T020000',
-  'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU',
-  'END:STANDARD',
-  'END:VTIMEZONE',
-  'BEGIN:VEVENT',
-  'UID:sunday-service@test',
-  'SUMMARY:Sunday Worship',
-  'DTSTART;TZID=America/Chicago:20261115T080000',
-  'DTEND;TZID=America/Chicago:20261115T091500',
-  'RRULE:FREQ=WEEKLY;BYDAY=SU',
-  'DESCRIPTION:Weekly service',
-  'END:VEVENT',
-  'BEGIN:VEVENT',
-  'UID:bible-study@test',
-  'SUMMARY:Midweek Bible Study',
-  'DTSTART;TZID=America/Chicago:20261202T190000',
-  'DTEND;TZID=America/Chicago:20261202T200000',
-  'RRULE:FREQ=WEEKLY;BYDAY=WE',
-  'EXDATE;TZID=America/Chicago:20261223T190000',
-  'DESCRIPTION:Study',
-  'END:VEVENT',
-  'BEGIN:VEVENT',
-  'UID:potluck@test',
-  'SUMMARY:Congregational Potluck',
-  'DTSTART;VALUE=DATE:20270110',
-  'END:VEVENT',
-  'END:VCALENDAR',
-].join('\r\n');
-
-// "now" inside the window so the fixture's winter occurrences are covered.
-const NOW = new Date('2026-12-05T18:00:00Z');
-
-describe('gcal loader (node-ical + rrule + EXDATE)', () => {
-  it('expands the weekly Sunday service with correct Chicago wall-clock time', async () => {
-    const evs = await parseCalendarText(FIXTURE, { now: NOW });
-    const sundays = evs.filter((e) => e.title === 'Sunday Worship');
-    expect(sundays.length).toBeGreaterThanOrEqual(6);
-    for (const e of sundays) {
-      const d = new Date(e.start);
-      expect(d.getUTCDay()).toBe(0); // Sunday
-      // 08:00 America/Chicago: 14:00Z in winter (CST), 13:00Z after DST starts
-      const iso = d.toISOString();
-      if (iso < '2027-03-14') expect(iso).toMatch(/T14:00:00(\.\d{3})?Z/);
-      else expect(iso).toMatch(/T13:00:00(\.\d{3})?Z/);
-      expect(e.title).not.toContain('[from Google Calendar]');
-    }
-  });
-
-  it('honors EXDATE (skips the canceled Bible study occurrence)', async () => {
-    const evs = await parseCalendarText(FIXTURE, { now: NOW });
-    const studies = evs.filter((e) => e.title === 'Midweek Bible Study');
-    const canceled = studies.filter((e) => e.start.startsWith('2026-12-23'));
-    expect(canceled).toHaveLength(0);
-    expect(studies.length).toBeGreaterThanOrEqual(5);
-  });
-
-  it('keeps the single all-day potluck with a date-only start', async () => {
-    const evs = await parseCalendarText(FIXTURE, { now: NOW });
-    const potlucks = evs.filter((e) => e.title === 'Congregational Potluck');
-    expect(potlucks).toHaveLength(1);
-    expect(potlucks[0].allDay).toBe(true);
-    expect(potlucks[0].start).toBe('2027-01-10');
-  });
-
-  it('bounds recurrence expansion to the 120-day window', async () => {
-    const evs = await parseCalendarText(FIXTURE, { now: NOW });
-    const max = evs.reduce((m, e) => Math.max(m, Date.parse(e.start)), 0);
-    expect(max).toBeLessThanOrEqual(NOW.getTime() + 121 * 24 * 3600 * 1000);
-  });
+it('uses DATE values and an exclusive end for all-day Google Calendar links', () => {
+  const link = googleCalendarLink({ title: 'All day', startIso: '2027-03-13', endIso: '2027-03-16', summary: 's', allDay: true });
+  expect(new URL(link!).searchParams.get('dates')).toBe('20270313/20270316');
 });
 
-describe('sample/confirmed rules (schema-level guarantees are checked in build)', () => {
-  it('guessCategory maps service titles to worship', () => {
-    expect(guessCategory('Sunday Worship Service')).toBe('worship');
-    expect(guessCategory('Town Board Meeting')).toBe('groups');
-    expect(guessCategory('Farmers Market')).toBe('market');
-  });
+it('does not offer a prefilled Google Calendar link for a timed event without a known end', () => {
+  expect(googleCalendarLink({ title: 'T', startIso: '2027-03-14T09:00:00-05:00', summary: 's' })).toBeUndefined();
+});
+
+it('formats civil dates independently of the host timezone and of Chicago midnight', () => {
+  expect(formatDate('2027-03-13')).toBe('Saturday, March 13, 2027');
+  expect(formatDate('2027-03-14T01:05:00Z')).toBe('Saturday, March 13, 2027');
+});
+
+it('makes the two occurrences of a repeated fall-back wall time distinguishable', () => {
+  expect(formatTime('2027-11-07T06:30:00Z')).toBe('1:30 AM CDT');
+  expect(formatTime('2027-11-07T07:30:00Z')).toBe('1:30 AM CST');
+});
+
+it('uses seven Chicago calendar dates across the spring DST boundary', () => {
+  const now = new Date('2027-03-13T06:15:00Z'); // March 13, 00:15 CST
+  expect(isDuringChicagoWeek({ allDay: false, start: '2027-03-20T04:59:00Z' }, now)).toBe(true);
+  expect(isDuringChicagoWeek({ allDay: false, start: '2027-03-20T05:00:00Z' }, now)).toBe(false);
+});
+
+it('excludes ended events but keeps ongoing ranges across local midnight', () => {
+  const now = new Date('2027-03-14T06:30:00Z'); // March 14, 00:30 CST
+  expect(isDuringChicagoWeek({ allDay: false, start: '2027-03-14T03:00:00Z', end: '2027-03-14T06:00:00Z' }, now)).toBe(false);
+  expect(isDuringChicagoWeek({ allDay: false, start: '2027-03-14T03:00:00Z', end: '2027-03-14T07:00:00Z' }, now)).toBe(true);
+  expect(isDuringChicagoWeek({ allDay: true, start: '2027-03-13', end: '2027-03-14' }, now)).toBe(false);
+  expect(isDuringChicagoWeek({ allDay: true, start: '2027-03-13', end: '2027-03-15' }, now)).toBe(true);
 });

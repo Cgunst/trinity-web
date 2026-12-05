@@ -4,55 +4,38 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '0 8 * * *' # nightly rebuild: 08:00 UTC = 2:00 AM Central
+    - cron: '0 8 * * *' # nightly; Central 2 AM CST / 3 AM CDT
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
+  quality-before-deploy:
+    uses: ./.github/workflows/quality.yml
+
   build:
+    needs: quality-before-deploy
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies (needed by the EXIF guard)
-        run: npm ci
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true   # first run enables Pages with source = GitHub Actions
-      - name: EXIF guard (no dirty image may deploy)
-        run: node scripts/strip-exif.mjs --check
-      - uses: withastro/action@v3
-
-      # Optional: merge a public Google Calendar ICS into the events collection.
-      # Set GCAL_ICS_URL as a repository variable (not a secret — it's a public URL).
-      - name: Build with Google Calendar events
-        if: ${{ vars.GCAL_ICS_URL }}
-        run: GCAL_ICS_URL="${{ vars.GCAL_ICS_URL }}" npm run build
-
-      # Preview guard: the deployed site must stay unindexable. Fails if any
-      # built page is missing the noindex meta or the preview notice.
-      # REMOVE THIS STEP at cutover, together with flipping `preview` to false
-      # in site.json (docs/CUTOVER.md).
-      - name: Preview guard (noindex meta + notice on every page)
-        run: |
-          missing=0
-          for f in $(find dist -name '*.html'); do
-            grep -q '<meta name="robots" content="noindex, nofollow"' "$f" || { echo "missing noindex meta: $f"; missing=1; }
-            grep -q 'Preview — not yet the official Trinity website' "$f" || { echo "missing preview notice: $f"; missing=1; }
-          done
-          exit $missing
-
-      - name: Upload Pages artifact
+          cache: npm
+      - run: npm ci
+      - name: Photo metadata gate (check only)
+        run: npm run exif
+      - name: Build public preview
+        run: SITE_PREVIEW=true npm run build
+      - name: Verify exact Pages artifact
+        run: node scripts/check-links.mjs --dist dist --preview
+      - name: Upload checked Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -62,6 +45,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

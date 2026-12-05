@@ -1,26 +1,18 @@
-/**
- * Form endpoint resolution. A form renders "live" (a real POST form) only when
- * an https endpoint is configured — either passed directly or found in
- * site.json `forms: { "<form-id>": "https://formspree.io/f/xxxx" }`.
- * Anything else ([[TODO]] placeholders, missing entries, non-https values)
- * resolves to null and the UI shows the "coming soon" notice instead.
- */
+export const FORM_IDS = ['visit-form', 'rental-form', 'prayer-form', 'contact-form', 'mailing-list-form', 'vendor-form'] as const;
+export type FormId = (typeof FORM_IDS)[number];
+export type FormEndpoints = Partial<Record<FormId, string>>;
 
-/** The form ids used across the site. */
-export const FORM_IDS = ['visit-form', 'rent-form', 'prayer-form', 'contact-form', 'newsletter'] as const;
-
-export interface FormEndpoints {
-  [id: string]: string | undefined;
-}
-
-export function resolveEndpoint(
-  formId: string,
-  configured: FormEndpoints | undefined,
-  directAction?: string,
-): string | null {
-  const candidate =
-    directAction && !directAction.includes('TODO')
-      ? directAction
-      : configured?.[formId];
-  return typeof candidate === 'string' && candidate.startsWith('https://') ? candidate : null;
+/** The general form host is tightly scoped. Prayer routing requires separate approval. */
+export function resolveEndpoint(formId: FormId, configured?: FormEndpoints, directAction?: string): string | null {
+  if (formId === 'prayer-form') return null;
+  const candidate = directAction ?? configured?.[formId];
+  if (!candidate) return null;
+  try {
+    const url = new URL(candidate);
+    return url.origin === 'https://formspree.io' && !url.username && !url.password &&
+      !url.search && !url.hash && /^\/f\/[a-zA-Z0-9]+$/.test(url.pathname) && candidate === url.href
+      ? url.href : null;
+  } catch {
+    return null;
+  }
 }

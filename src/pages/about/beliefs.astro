@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getEntry, render } from 'astro:content';
-import { withBase } from '../../lib/site';
+
 
 const page = (await getEntry('pages', 'beliefs'))!;
 const { Content } = await render(page);

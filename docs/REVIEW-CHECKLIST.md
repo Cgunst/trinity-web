@@ -1,64 +1,13 @@
-# Trinity Website — Review Walkthrough
+# Trinity website — review walkthrough
 
-**For:** Council / elders / Property Use Committee, and our usability test
-(3–5 longtime members, 2–3 community members) — per the website plan.
-**How to run it:** give each person this sheet and let them use the site
-themselves. Sit quietly — don't guide unless they're stuck for a long time.
-**Test on the person's own phone, with whatever text size they normally use.**
-One page of notes per person; a few notes per task is plenty.
+Use the [public noindex preview](https://cgunst.github.io/trinity-web/). Do not submit personal details, send prayer requests, or follow preview wayfinding as real directions.
 
-Site address: **cgunst.github.io/trinity-web** (preview — it will look like a
-work in progress; that's expected).
+## Structure walkthrough (before approved content)
 
----
+On the participant’s own phone, ask them to find the church and Community Center paths, church office contact, public event list, Community Center room directory, rental information, YouTube link, and printable contact/visit sheet. Ask where they would expect directions, event times and policies once approved. Do not score availability or accuracy of facts explicitly marked TODO. Record confusion, steps, unexpected outcomes and text-size issues; use anonymous participant IDs.
 
-## Your name (or initials): ______ Date: ______
+## Scored usability round (after approved content)
 
-Circle one per task.
+Ask 3–5 longtime members and 2–3 community members to complete these tasks unassisted: find a confirmed worship time; find the market schedule; find the correct verified entrance and parking information; find rental information and the public phone number; find the approved service-video link; find pastor contact without sharing anything sensitive; and print the one-page visit sheet. Mark each task Easy / With trouble / Could not complete. Record elapsed time, wrong turns, and the actual answer they found. Use only approved public content and verify expected answers before each session.
 
-**1. Find what time Sunday worship starts.**
-· Watch for: how long it takes, wrong clicks, squinting at small type.
-Easy — Some trouble — Couldn't do it
-
-**2. Find where the farmers market is held, and when it happens.**
-· Watch for: do they find the Community Center side without help?
-Easy — Some trouble — Couldn't do it
-
-**3. Find which door to use when coming to an event at the Community Center.**
-· Watch for: do they open the building map? Do they understand it?
-Easy — Some trouble — Couldn't do it
-
-**4. Find out how to rent a room at the Community Center.**
-· Watch for: can they tell who to contact, and what to say?
-Easy — Some trouble — Couldn't do it
-
-**5. Find the church's phone number.**
-· Watch for: did they scroll to the bottom, or was it visible right away?
-Easy — Some trouble — Couldn't do it
-
-**6. Watch last Sunday's service online (find it, don't need to actually play it).**
-· Watch for: how they get to the worship section; is "watch" where they expect?
-Easy — Some trouble — Couldn't do it
-
-**7. Find who the pastor is and how to contact him.**
-· Watch for: is the "ask the pastor" path obvious?
-Easy — Some trouble — Couldn't do it
-
-**8. Print the service times (or use print preview).**
-· Watch for: does it fit on one page and stay readable, with no menus or buttons?
-Easy — Some trouble — Couldn't do it
-
----
-
-## Two general questions
-
-**What did you like most about the site?** _______________________________
-
-**Was anything confusing, too small to read, or missing that you expected?**
-________________________________________________________________________
-
----
-
-*Note for the person running the session: note hesitations, wrong clicks,
-squinting, and "can you help me?" moments — those are the findings, more than
-the circled answers. Bring the notes back to Cody.*
+Also repeat core tasks at large text size and with keyboard and NVDA or VoiceOver. Browser automated scores do not replace these checks. Report patterns without participant names, images, private contact data or personal messages.

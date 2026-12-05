@@ -1,29 +1,27 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PhotoPlaceholder from '../../components/PhotoPlaceholder.astro';
-import { withBase, SITE } from '../../lib/site';
+import { withBase, SITE, yearsSince1852 } from '../../lib/site';
 
 const description =
-  'The story of Trinity Ev. Lutheran Church — founded May 23, 1852, serving Hartford and the Town of Herman for 174 years, and home of the Trinity Community Center since 2016.';
+  'The history and affiliation of Trinity Ev. Lutheran Church.';
 
-const years = new Date().getFullYear() - 1852;
+const years = yearsSince1852();
 ---
 
 <BaseLayout title="About" description={description} pathname="/about/">
   <div class="wrap section prose">
     <h1>About Trinity</h1>
-    <p class="lede">Founded May 23, 1852 — {years} years of ministry in the Town of Herman and the Hartford area.</p>
+    <p class="lede">Founded {SITE.foundedDate} — {years} years of ministry in the Town of Herman and the Hartford area.</p>
 
     <h2>Our history</h2>
     <p>
-      Trinity Ev. Lutheran Church was founded on May 23, 1852, by families who settled this corner of
-      Washington County. [[TODO: PASTOR/OFFICE-APPROVED history paragraph — early founding details, charter members' story may not name living persons]]
+      [[TODO: pastor/office-approved history paragraph; do not identify members]]
     </p>
     <p>
-      In mid-2016 the congregation purchased the former school building next to the church and opened it
-      as the <a href={withBase('/community-center/')}>Trinity Community Center</a> — a gathering place for
-      the whole community. In mid-January 2027 we will dedicate a new community room there, the largest
-      addition since the building opened.
+      In mid-2016 the congregation purchased the former school building and opened it
+      as the <a href={withBase('/community-center/')}>Trinity Community Center</a>.
+      [[TODO: confirm dedication schedule and approved description]]
     </p>
 
     <h2>Our affiliation</h2>
@@ -38,6 +36,6 @@ const years = new Date().getFullYear() - 1852;
     <h2>Our pastor</h2>
     <p>Meet <a href={withBase('/about/pastor/')}>Pastor Michael Gorte</a>.</p>
 
-    <PhotoPlaceholder alt="Placeholder: historical photo of the church" caption="Historic photo of Trinity church, date [[TODO: confirm]]" />
+    <PhotoPlaceholder placeholder="Historical church photo pending" caption="Historic photo of Trinity church, date [[TODO: confirm]]" />
   </div>
 </BaseLayout>

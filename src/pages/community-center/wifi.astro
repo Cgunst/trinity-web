@@ -6,7 +6,7 @@ import { getEntry, render } from 'astro:content';
 
 const page = (await getEntry('pages', 'wifi-terms'))!;
 const { Content } = await render(page);
-const description = 'Free guest Wi-Fi at Trinity Community Center — terms of use and mailing-list signup.';
+const description = 'Pending guest Wi-Fi information for Trinity Community Center.';
 ---
 
 <BaseLayout title="Guest Wi-Fi" description={description} pathname="/community-center/wifi/" area="tcc">
@@ -16,7 +16,7 @@ const description = 'Free guest Wi-Fi at Trinity Community Center — terms of u
     <FormBlock
       id="mailing-list-form"
       heading="Stay in the loop"
-      description="Occasional emails about community events, the farmers market, and building news. Unsubscribe anytime."
+      description="[[TODO: approve mailing-list policy and sign-up text]]"
       fields={[{ name: 'email', label: 'Email address', type: 'email', required: true }]}
       submitLabel="Sign up"
     />

@@ -1,87 +1,79 @@
-/** Build an RFC 5545 ICS file body. Times are treated as America/Chicago local. */
-function esc(s: string): string {
-  return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+import { shiftCivilDate } from './site';
+
+function escapeText(text: string): string {
+  return text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|[\r\n]/g, '\\n');
 }
+
+const utf8 = new TextEncoder();
 
 function fold(line: string): string {
-  const out: string[] = [];
-  let rest = line;
-  while (rest.length > 73) {
-    out.push(rest.slice(0, 73));
-    rest = ' ' + rest.slice(73);
+  const lines: string[] = [];
+  let chunk = '';
+  let bytes = 0;
+  // Iteration is by Unicode code point rather than UTF-16 code unit.
+  for (const char of line) {
+    const size = utf8.encode(char).length;
+    if (bytes + size > 75) {
+      lines.push(chunk);
+      chunk = ' ';
+      bytes = 1;
+    }
+    chunk += char;
+    bytes += size;
   }
-  out.push(rest);
-  return out.join('\r\n');
+  return [...lines, chunk].join('\r\n');
 }
 
-function stamp(date: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${date.getUTCFullYear()}${p(date.getUTCMonth() + 1)}${p(date.getUTCDate())}T${p(date.getUTCHours())}${p(date.getUTCMinutes())}00Z`;
-}
+const stamp = (date: Date) => date.toISOString().replace(/[-:]|\.\d{3}/g, '');
+const dateStamp = (day: string) => day.replaceAll('-', '');
 
-export function buildIcs(opts: {
-  uid: string;
-  title: string;
+interface CalendarDates {
   startIso: string;
   endIso?: string;
-  summary: string;
-  location?: string;
-  url: string;
   allDay?: boolean;
-}): string {
-  const now = stamp(new Date());
-  const start = new Date(opts.startIso);
-  // All-day events: DTEND is exclusive, so default to start + 1 day.
-  const end = opts.endIso
-    ? new Date(opts.endIso)
-    : new Date(start.getTime() + (opts.allDay ? 24 : 1) * 3600 * 1000);
-  let dtstart: string;
-  let dtend: string;
-  if (opts.allDay) {
-    const d = (x: Date) => `${x.getUTCFullYear()}${String(x.getUTCMonth() + 1).padStart(2, '0')}${String(x.getUTCDate()).padStart(2, '0')}`;
-    dtstart = `DTSTART;VALUE=DATE:${d(start)}`;
-    dtend = `DTEND;VALUE=DATE:${d(end)}`;
-  } else {
-    dtstart = `DTSTART:${stamp(start)}`;
-    dtend = `DTEND:${stamp(end)}`;
+}
+interface CalendarDetails extends CalendarDates {
+  title: string;
+  summary: string;
+}
+export interface IcsEvent extends CalendarDetails {
+  uid: string;
+  url: string;
+}
+
+function values(event: CalendarDates): [start: string, end?: string] {
+  if (event.allDay) {
+    return [dateStamp(event.startIso), dateStamp(event.endIso ?? shiftCivilDate(event.startIso, 1))];
   }
+  return [stamp(new Date(event.startIso)), event.endIso ? stamp(new Date(event.endIso)) : undefined];
+}
+
+export function buildCalendar(events: readonly IcsEvent[], now = new Date()): string {
+  if (events.length === 0) throw new Error('A calendar must have at least one event');
   const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Trinity Hartford WI//trinity-web//EN',
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
-    'BEGIN:VEVENT',
-    `UID:${esc(opts.uid)}`,
-    `DTSTAMP:${now}`,
-    dtstart,
-    dtend,
-    `SUMMARY:${esc(opts.title)}`,
-    `DESCRIPTION:${esc(opts.summary)}`,
-    opts.location ? `LOCATION:${esc(opts.location)}` : null,
-    `URL:${esc(opts.url)}`,
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].filter(Boolean) as string[];
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Trinity Hartford WI//trinity-web//EN', 'CALSCALE:GREGORIAN',
+  ];
+  for (const event of events) {
+    const [start, end] = values(event);
+    const dateType = event.allDay ? ';VALUE=DATE' : '';
+    lines.push('BEGIN:VEVENT', `UID:${escapeText(event.uid)}`, `DTSTAMP:${stamp(now)}`, `DTSTART${dateType}:${start}`);
+    if (end) lines.push(`DTEND${dateType}:${end}`);
+    lines.push(`SUMMARY:${escapeText(event.title)}`, `DESCRIPTION:${escapeText(event.summary)}`, `URL:${event.url}`, 'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
-export function googleCalendarLink(opts: {
-  title: string;
-  startIso: string;
-  endIso?: string;
-  summary: string;
-  location?: string;
-}): string {
-  const fmt = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
-  const start = new Date(opts.startIso);
-  const end = opts.endIso ? new Date(opts.endIso) : new Date(start.getTime() + 3600 * 1000);
+export function buildIcs(event: IcsEvent): string {
+  return buildCalendar([event]);
+}
+
+export function googleCalendarLink(event: CalendarDetails): string | undefined {
+  const [start, end] = values(event);
+  // Google needs both bounds; don't invent a timed duration.
+  if (!end) return undefined;
   const params = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: opts.title,
-    dates: `${fmt(start)}/${fmt(end)}`,
-    details: opts.summary,
+    action: 'TEMPLATE', text: event.title, dates: `${start}/${end}`, details: event.summary,
   });
-  if (opts.location) params.set('location', opts.location);
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }

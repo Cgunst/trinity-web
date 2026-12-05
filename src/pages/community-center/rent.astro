@@ -5,13 +5,13 @@ import FromTrinity from '../../components/FromTrinity.astro';
 import { SITE } from '../../lib/site';
 
 const description =
-  'Rent a room at Trinity Community Center — gym, great room, new community room, kitchen, and meeting rooms. Inquiry form and what happens next.';
+  'Room rental inquiries at Trinity Community Center.';
 ---
 
 <BaseLayout title="Rent a Space" description={description} pathname="/community-center/rent/" area="tcc">
   <div class="wrap section prose">
     <h1>Rent a space</h1>
-    <p class="lede">The community center is a popular spot for family reunions, showers, graduations, and meetings. Tell us what you're planning and the building contact will get back to you.</p>
+    <p>[[TODO: confirm which spaces and event types are eligible for rentals]]</p>
 
     <h2>What happens next</h2>
     <ol>
@@ -24,7 +24,7 @@ const description =
     <FormBlock
       id="rental-form"
       heading="Rental inquiry"
-      description="Tell us about your event. No obligation — this is just an inquiry."
+      description="Use the inquiry for general rental questions. Do not include sensitive details."
       fields={[
         { name: 'name', label: 'Your name', required: true },
         { name: 'contact', label: 'Email or phone', required: true },

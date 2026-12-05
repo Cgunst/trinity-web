@@ -12,15 +12,14 @@ const description = "Who uses the Trinity Community Center — with each group's
   <div class="wrap section prose">
     <h1>Building directory</h1>
     <p class="lede">
-      The community center is home to community groups, a counseling practice, local businesses, and the
-      community pantry. Each group decides whether to appear here, so this list grows as permissions come in.
+      This directory lists only groups that have agreed to be listed.
     </p>
 
     {tenants.length === 0 ? (
       <div class="notice">
         <h2>Directory coming soon</h2>
         <p>
-          We're asking each group in the building for permission before listing them here.
+          No listings are approved for this preview yet.
           Groups: if you'd like to be listed (name, description, website, and contact — your choice),
           contact the <a href={withBase('/contact/')}>church office</a>.
         </p>
@@ -33,7 +32,7 @@ const description = "Who uses the Trinity Community Center — with each group's
             <tr>
               <td>{t.data.website ? <a href={t.data.website} rel="noopener">{t.data.name}</a> : t.data.name}</td>
               <td>{t.data.description}</td>
-              <td>{t.data.room}</td>
+              <td>{t.data.room?.id ? <a href={withBase(`/community-center/spaces/${t.data.room.id}/`)}>View the listed space</a> : '—'}</td>
               <td>{t.data.contact}</td>
             </tr>
           ))}

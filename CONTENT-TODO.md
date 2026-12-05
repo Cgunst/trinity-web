@@ -21,7 +21,7 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 - [ ] "What to expect" first-visit description (`/visit/`)
 - [ ] Kids/Sunday school details in FAQ (`/visit/`)
 - [ ] Whether Saturday chapel service at TCC is still held, and times (`site.json`-adjacent copy, `/worship/`, chapel room)
-- [ ] Confirm 9:00 & 11:00 AM Bible class times
+- [ ] Confirm Sunday worship and Bible class schedules, who should attend, and any first-visit guidance; publish through the shared service-times block.
 - [ ] Current Bible study topics and groups (`/connect/`)
 - [ ] Pastor bio rewrite (keep facts, add start year) (`/about/pastor/`)
 - [ ] Pastor welcome text/video for homepage
@@ -58,8 +58,8 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 - [ ] Confirm TCC street address (same campus as church?) (site.json, `/community-center/`, JSON-LD)
 - [ ] Logo vector files + brand colors → re-derive design token palette (noted in tokens.css)
 - [ ] Live-stream video ID or preferred YouTube embed method (site.json, `/worship/watch/`)
-- [ ] Form service choice (Formspree/Basin/etc.) → replace `[[TODO: form endpoint]]` in all 6 forms
-- [ ] Add event endpoint wiring when chosen
+- [ ] Approve Formspree and verify recipients and privacy policy for the five general form slots before enabling any. Keep the separate prayer slot disabled until Pastor Gorte and Cody verify an approved pastor-only flow; no general inbox fallback.
+- [ ] Keep Markdown as the published calendar source; separately approve any future provider and integration test plan.
 - [ ] Season banner final wording/link (site.json)
 
 ## Each tenant (permission)
@@ -71,7 +71,7 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 - [ ] Gradient Securities — what they do on site + permission
 - [ ] Community pantry — permission + hours/process
 
-## Photos (all need consent; no children without guardian consent; never pantry/counseling clients)
+## Photos (publish only approved, consented assets; no member or child names/photos, no pantry or counseling client identifiers)
 
 - [ ] [[PHOTO: Exterior photo of Trinity church showing the main entrance and parking]] (homepage)
 - [ ] [[PHOTO: Photo of Pastor Michael Gorte]] (homepage, /about/pastor/)
@@ -111,7 +111,9 @@ it's friendly-voice marketing copy that should get a human sign-off.
 | Rooms | Real room names (former Meeting Room A/B and others) | Committee |
 | Rooms | Capacities — only from posted occupancy limits (all invented numbers removed) | Committee |
 | Rooms | Room features lists (all invented lists removed) | Committee |
-| Events | Which entrance/door each event uses (all invented values removed) | Office |
+| Events | Verify building, door, parking, time and description for each approved public event | Office |
+| Worship/visit | Confirm normal service order, service details and approval of liturgical wording | Pastor |
+| Pantry, market, rental, Wi-Fi | Confirm eligibility, location, hours, process, and approved policy text on each page | Office / committee / Cody |
 
 Note: "A gathering place for the Town of Herman and the Hartford area" (TCC pages) comes from
 docs/PLAN.md §6.6 and is not treated as invented.

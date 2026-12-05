@@ -1,70 +1,70 @@
 #!/usr/bin/env node
-/**
- * Link checker for the built site (dist/).
- * Verifies every internal href/src resolves to a real file under dist/,
- * and that every internal path starts with the configured base path.
- * Usage: node scripts/check-links.mjs [--dist dist]
- */
-import { readFileSync, existsSync, statSync } from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
-import { execSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { parse } from 'parse5';
+import config from '../astro.config.mjs';
 
-const dist = resolve(process.argv[2] || 'dist');
-const base = (() => {
-  const m = readFileSync(new URL('../astro.config.mjs', import.meta.url), 'utf8').match(/base:\s*'([^']+)'/);
-  return m ? m[1] : '';
-})();
+const args = process.argv.slice(2);
+const distFlag = args.indexOf('--dist');
+const dist = resolve(distFlag >= 0 ? args[distFlag + 1] ?? '' : 'dist');
+const preview = args.includes('--preview');
+const origin = new URL(config.site).origin;
+const base = (config.base ?? '').replace(/\/$/, '');
+const files = new Set(readdirSync(dist, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name).slice(dist.length + 1)));
+const pages = [...files].filter((file) => file.endsWith('.html')).sort();
+if (!pages.length || !files.has('index.html')) throw new Error('No built HTML homepage found');
 
-function walk(dir, out = []) {
-  for (const e of execSync(`find ${dir} -type f`).toString().split('\n').filter(Boolean)) out.push(e);
-  return out;
+function* walk(node) {
+  yield node;
+  for (const child of node.childNodes ?? []) yield* walk(child);
 }
-
-const files = walk(dist);
-const htmlFiles = files.filter((f) => f.endsWith('.html'));
-const assetSet = new Set(files.map((f) => f.replace(dist, '')));
-
-let errors = 0;
-const attrRe = /(?:href|src)="([^"]+)"/g;
-
-for (const file of htmlFiles) {
-  const html = readFileSync(file, 'utf8').replace(/<script[\s\S]*?<\/script>/g, '');
-  let m;
-  while ((m = attrRe.exec(html))) {
-    const url = m[1];
-    if (!url || url.startsWith('#')) continue;
-    if (/^(https?:)?\/\//.test(url) || url.startsWith('mailto:') || url.startsWith('tel:')) continue;
-
-    let path = url.split('#')[0].split('?')[0];
-    if (!path) continue;
-    if (!path.startsWith(base + '/') && path !== base) {
-      console.error(`BASE-VIOLATION in ${file}: ${url}`);
-      errors++;
-      continue;
+function text(node) {
+  return [...walk(node)].filter((n) => n.nodeName === '#text').map((n) => n.value).join('');
+}
+const errors = [];
+function checkUrl(raw, page, context) {
+  if (!raw || raw.startsWith('#')) return;
+  try {
+    const url = new URL(raw, `${origin}${base}/${page.replace(/(^|\/)index\.html$/, '$1')}`);
+    if (!['http:', 'https:'].includes(url.protocol) || url.origin !== origin) return;
+    // Separate public GitHub Pages project linked by the Giving page.
+    if (url.pathname === '/tcc-projects/') return;
+    if (base && url.pathname !== base && !url.pathname.startsWith(`${base}/`)) throw new Error('wrong base path');
+    const entry = decodeURIComponent(url.pathname.slice(base.length)).replace(/^\/+/, '').replace(/\/+$/, '');
+    if (!files.has(entry) && !files.has(entry ? `${entry}/index.html` : 'index.html')) throw new Error('no matching file');
+  } catch (error) {
+    errors.push(`${page}: ${context} ${raw} (${error.message})`);
+  }
+}
+for (const page of pages) {
+  const html = readFileSync(join(dist, page), 'utf8');
+  let tag = false;
+  let note = false;
+  for (const node of walk(parse(html))) {
+    const attrs = Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
+    if (node.tagName === 'meta' && attrs.name === 'robots') {
+      const directives = attrs.content?.toLowerCase().split(',').map((value) => value.trim()) ?? [];
+      tag ||= directives.includes('noindex') && directives.includes('nofollow');
     }
-    const rel = path.slice(base.length) || '/';
-    let target = join(dist, rel);
-    if (rel.endsWith('/')) target = join(target, 'index.html');
-    if (!existsSync(target)) {
-      // try .html or trailing-slash directory index
-      if (existsSync(target + '.html')) target = target + '.html';
-      else if (statSyncSafe(dirname(target))) target = join(dirname(target), 'index.html');
-      else {
-        console.error(`BROKEN in ${file}: ${url}`);
-        errors++;
-        continue;
+    if (attrs.role === 'note' && attrs.class?.split(/\s+/).includes('preview-note') &&
+        !Object.hasOwn(attrs, 'hidden') && attrs['aria-hidden'] !== 'true' &&
+        text(node).includes('Preview — not yet the official Trinity website')) note = true;
+    for (const attr of ['href', 'src', 'poster', 'action']) checkUrl(attrs[attr], page, attr);
+    if (node.tagName === 'meta' && ['og:url', 'og:image'].includes(attrs.property)) checkUrl(attrs.content, page, attrs.property);
+    for (const attr of ['srcset', 'imagesrcset']) {
+      for (const match of (attrs[attr] ?? '').matchAll(/(?:^|,\s*)(data:\S+|[^\s,]+)(?:\s+[^,]*)?(?=,|$)/g)) {
+        checkUrl(match[1], page, attr);
       }
     }
   }
+  if (preview && (!tag || !note)) errors.push(`${page}: expected preview robots directives and preview notice`);
 }
-
-console.log(errors === 0 ? `OK — ${htmlFiles.length} pages checked, no broken internal links, base path respected.` : `${errors} problem(s) found.`);
-process.exit(errors === 0 ? 0 : 1);
-
-function statSyncSafe(p) {
-  try {
-    return statSync(p).isDirectory();
-  } catch {
-    return false;
-  }
+for (const file of [...files].filter((name) => /sitemap[^/]*\.xml$/.test(name))) {
+  const xml = readFileSync(join(dist, file), 'utf8');
+  for (const match of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) checkUrl(match[1].replaceAll('&amp;', '&'), file, 'sitemap loc');
 }
+if (errors.length) {
+  console.error(errors.join('\n'));
+  process.exitCode = 1;
+} else console.log(`Checked ${pages.length} pages${preview ? ' including preview directives and notice' : ''}.`);

@@ -6,28 +6,5 @@
     "chromeLaunchConfig": {
       "args": ["--no-sandbox", "--disable-dev-shm-usage"]
     }
-  },
-  "urls": [
-    "http://127.0.0.1:4321/trinity-web/",
-    "http://127.0.0.1:4321/trinity-web/404.html",
-    "http://127.0.0.1:4321/trinity-web/visit/",
-    "http://127.0.0.1:4321/trinity-web/worship/",
-    "http://127.0.0.1:4321/trinity-web/worship/watch/",
-    "http://127.0.0.1:4321/trinity-web/about/",
-    "http://127.0.0.1:4321/trinity-web/about/pastor/",
-    "http://127.0.0.1:4321/trinity-web/about/beliefs/",
-    "http://127.0.0.1:4321/trinity-web/connect/",
-    "http://127.0.0.1:4321/trinity-web/give/",
-    "http://127.0.0.1:4321/trinity-web/events/",
-    "http://127.0.0.1:4321/trinity-web/community-center/",
-    "http://127.0.0.1:4321/trinity-web/community-center/spaces/",
-    "http://127.0.0.1:4321/trinity-web/community-center/rent/",
-    "http://127.0.0.1:4321/trinity-web/community-center/map/",
-    "http://127.0.0.1:4321/trinity-web/community-center/directory/",
-    "http://127.0.0.1:4321/trinity-web/community-center/market/",
-    "http://127.0.0.1:4321/trinity-web/community-center/pantry/",
-    "http://127.0.0.1:4321/trinity-web/community-center/wifi/",
-    "http://127.0.0.1:4321/trinity-web/contact/",
-    "http://127.0.0.1:4321/trinity-web/privacy/"
-  ]
+  }
 }

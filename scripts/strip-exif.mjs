@@ -1,96 +1,188 @@
 #!/usr/bin/env node
-/**
- * EXIF guard: phone photos carry GPS and device metadata. Any image under
- * src/assets/ or public/ must arrive with NO EXIF metadata.
- *
- * Behavior: images WITH EXIF are stripped in place (sharp re-encode, EXIF and
- * all other metadata dropped) and the script reports them. The script exits 1
- * (failing the build) if any image still carries EXIF after stripping.
- * Run automatically in the quality gate; safe to run locally before committing.
- *
- * Usage: node scripts/strip-exif.mjs [--check]
- *   --check  don't modify files; just fail if EXIF is present
+/** Raster privacy guard. Default scope: src/assets/ and public/.
+ * --check validates without writing. Without it, dirty images are sanitized
+ * in their existing format; clean images are never re-encoded.
  */
-import { readdirSync, statSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { closeSync, constants, fstatSync, lstatSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 
-const IMG_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.tif', '.tiff', '.heic', '.heif']);
-// HEIC/HEIF are rejected outright: iPhone default format, unsupported for publishing.
-const REJECT_EXT = new Set(['.heic', '.heif']);
-const DIRS = ['src/assets', 'public'];
-const checkOnly = process.argv.includes('--check');
-// Explicit file arguments (used by the pre-commit hook) narrow the scan.
-const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const scope = args.length ? args : DIRS;
+const formats = new Map([
+  ['.jpg', 'jpeg'], ['.jpeg', 'jpeg'], ['.png', 'png'], ['.webp', 'webp'],
+  ['.avif', 'heif'], ['.tif', 'tiff'], ['.tiff', 'tiff'],
+]);
+const rejected = new Set([
+  '.heic', '.heif', '.hif', '.heics', '.heifs', '.avifs', '.gif', '.apng', '.bmp', '.dib', '.ico', '.cur',
+  '.jxl', '.jp2', '.j2k', '.jpf', '.jpm', '.jpx', '.jxr', '.psd', '.xcf', '.dng', '.raw', '.cr2', '.cr3',
+  '.nef', '.arw', '.raf', '.orf', '.rw2', '.ppm', '.pgm', '.pbm', '.pnm', '.pcx', '.tga', '.dds', '.exr',
+]);
+const extension = (name) => extname(name).toLowerCase();
+export const isRaster = (name) => formats.has(extension(name)) || rejected.has(extension(name));
+export const isPublishedPath = (name) => /^(?:src\/assets|public)(?:\/|$)/.test(name);
 
-function* walk(dir) {
-  let entries;
+export function readRegularFile(name) {
+  const fd = openSync(name, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
-    entries = readdirSync(dir);
-  } catch {
-    return;
-  }
-  for (const e of entries) {
-    const p = join(dir, e);
-    const s = statSync(p);
-    if (s.isDirectory()) yield* walk(p);
-    else if (IMG_EXT.has(extname(e).toLowerCase())) yield p;
+    const stat = fstatSync(fd);
+    if (!stat.isFile()) throw new Error('expected a regular file');
+    return { bytes: readFileSync(fd), mode: stat.mode };
+  } finally {
+    closeSync(fd);
   }
 }
 
-const withExif = [];
-const rejected = [];
-const residual = [];
-for (const file of [...scope.flatMap((d) => (statSync(d).isDirectory() ? [...walk(d)] : [d]))]) {
-  const ext = extname(file).toLowerCase();
-  if (REJECT_EXT.has(ext)) {
-    rejected.push(file);
-    console.error(`FAIL: ${file} — HEIC/HEIF images are not accepted in this repo (iPhone default format). Convert to JPEG first.`);
-    continue;
-  }
-  try {
-    const meta = await sharp(file).metadata();
-    // Any EXIF block (incl. GPS) or other metadata segments counts.
-    if (meta.exif || meta.iptc || meta.xmp || meta.tifftagPhotoshop) {
-      withExif.push(file);
-      if (checkOnly) continue;
-      // Strip + orient: .rotate() physically applies the EXIF Orientation tag
-      // to the pixels (so portrait photos stay portrait after the tag is gone),
-      // then we re-encode with NO metadata (withMetadata() is never called, so
-      // EXIF/IPTC/XMP/GPS are all dropped). Re-encoded to sRGB so Display P3
-      // phone photos keep their color; JPEG at quality 90 + mozjpeg; PNG/WebP
-      // inputs re-encode lossless.
-      const img = sharp(file).rotate();
-      if (meta.space && meta.space !== 'srgb') img.toColorspace('srgb');
-      const ext = extname(file).toLowerCase();
-      let buf;
-      if (ext === '.jpg' || ext === '.jpeg') buf = await img.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
-      else if (ext === '.png') buf = await img.png().toBuffer();
-      else if (ext === '.webp') buf = await img.webp({ lossless: true }).toBuffer();
-      else if (ext === '.avif') buf = await img.avif({ lossless: true }).toBuffer();
-      else buf = await img.toBuffer();
-      const before = statSync(file).size;
-      const { writeFileSync } = await import('node:fs');
-      writeFileSync(file, buf);
-      console.log(`stripped EXIF (+oriented): ${file} (${before} → ${buf.length} bytes)`);
-      // Verify
-      const recheck = await sharp(file).metadata();
-      if (recheck.exif || recheck.iptc || recheck.xmp) {
-        residual.push(file);
-      }
+// Sharp exposes EXIF, ICC, IPTC, XMP and TIFF Photoshop tags, but not JPEG
+// comments or arbitrary application segments. Scan JPEG markers (including
+// between progressive scans); allow the structural JFIF and Adobe markers.
+function jpegHasMetadata(bytes) {
+  let dirty = false;
+  let scan = false;
+  let offset = 2; // Sharp has already identified the SOI as JPEG.
+  while (offset < bytes.length) {
+    if (scan) offset = bytes.indexOf(0xff, offset);
+    if (offset < 0 || bytes[offset++] !== 0xff) break;
+    while (bytes[offset] === 0xff) offset++;
+    const marker = bytes[offset++];
+    if (scan && (marker === 0 || (marker >= 0xd0 && marker <= 0xd7))) continue;
+    if (marker === 0xd9) return dirty || offset !== bytes.length;
+    if (offset + 2 > bytes.length) break;
+    const size = bytes.readUInt16BE(offset);
+    if (size < 2 || offset + size > bytes.length) break;
+    if (marker === 0xfe || (marker >= 0xe0 && marker <= 0xef)) {
+      const payload = bytes.subarray(offset + 2, offset + size);
+      const jfif = marker === 0xe0 && size === 16 && payload.subarray(0, 5).equals(Buffer.from('JFIF\0')) && payload[12] === 0 && payload[13] === 0;
+      const adobe = marker === 0xee && size === 14 && payload.subarray(0, 5).equals(Buffer.from('Adobe'));
+      if (!jfif && !adobe) dirty = true;
     }
-    // No metadata → leave the file untouched, so repeated runs never
-    // re-encode (and never degrade) an already-clean photo.
-  } catch (err) {
-    console.error(`WARN: could not read ${file}: ${err.message}`);
+    offset += size;
+    scan = marker === 0xda;
+  }
+  throw new Error('incomplete or invalid JPEG marker stream');
+}
+
+function pngHasMetadata(bytes) {
+  let dirty = false;
+  let offset = 8;
+  while (offset + 12 <= bytes.length) {
+    const size = bytes.readUInt32BE(offset);
+    const type = bytes.toString('ascii', offset + 4, offset + 8);
+    offset += size + 12;
+    if (offset > bytes.length) break;
+    if (type === 'acTL') throw new Error('animated PNG is not accepted');
+    if (['tEXt', 'zTXt', 'iTXt', 'tIME', 'eXIf', 'iCCP'].includes(type)) dirty = true;
+    if (type === 'IEND') return dirty || offset !== bytes.length;
+  }
+  throw new Error('incomplete or invalid PNG chunk stream');
+}
+
+export function requireRasterFormat(name, { intake = false } = {}) {
+  const ext = extension(name);
+  if (['.heic', '.heif', '.hif', '.heics', '.heifs'].includes(ext)) {
+    throw new Error('HEIC/HEIF is not accepted. Convert to JPEG first.');
+  }
+  if (!formats.has(ext)) throw new Error(`unsupported raster format ${ext || '(no extension)'}. Convert to JPEG or PNG first.`);
+  const format = formats.get(ext);
+  if (format === 'tiff' && !intake) throw new Error('TIFF originals must be converted through the inbox before publication');
+  return format;
+}
+
+// Reject mislabeled files before invoking libvips' format auto-detection.
+function hasSignature(bytes, format) {
+  const text = (start, end) => bytes.toString('latin1', start, end);
+  switch (format) {
+    case 'jpeg': return text(0, 3) === '\xff\xd8\xff';
+    case 'png': return text(0, 8) === '\x89PNG\r\n\x1a\n';
+    case 'webp': return text(0, 4) === 'RIFF' && text(8, 12) === 'WEBP';
+    case 'heif': return text(4, 12) === 'ftypavif';
+    case 'tiff': return ['II*\0', 'MM\0*'].includes(text(0, 4));
+    default: return false;
   }
 }
 
-if (checkOnly ? (withExif.length || rejected.length) > 0 : residual.length || rejected.length) {
-  console.error(`FAIL: ${checkOnly ? withExif.length : residual.length} image(s) contain EXIF metadata (GPS/device data), ${rejected.length} rejected HEIC/HEIF:`);
-  for (const f of [...(checkOnly ? withExif : residual), ...rejected]) console.error(`  - ${f}`);
-  console.error('Run `npm run exif:strip` to strip them (or convert HEIC to JPEG), then re-commit.');
-  process.exit(1);
+/** Inspect the same bytes for every caller. Metadata alone doesn't decode pixels. */
+export async function inspectRaster(name, bytes, options) {
+  const format = requireRasterFormat(name, options);
+  if (!hasSignature(bytes, format)) throw new Error(`file signature does not match image format ${extension(name)}`);
+  const image = sharp(bytes, { failOn: 'warning' });
+  const meta = await image.metadata();
+  if (meta.format !== format || (format === 'heif' && meta.compression !== 'av1')) {
+    throw new Error(`image format does not match ${extension(name)} (detected ${meta.format})`);
+  }
+  if ((meta.pages ?? 1) !== 1) throw new Error('animated or multi-page images are not accepted');
+  const containerMetadata = format === 'jpeg' ? jpegHasMetadata(bytes) : format === 'png' ? pngHasMetadata(bytes) : false;
+  const { isOpaque } = await image.stats();
+  const dirty = Boolean(containerMetadata || meta.exif || meta.orientation || meta.iptc || meta.xmp || meta.icc ||
+    meta.tifftagPhotoshop || meta.comments?.length);
+  return { meta, dirty, isOpaque };
 }
-if (!process.exitCode) console.log(`strip-exif OK — ${checkOnly ? 'no' : 'no remaining'} EXIF metadata in scope.`);
+
+export async function sanitizeRaster(bytes, name) {
+  const image = sharp(bytes, { failOn: 'warning' }).autoOrient().toColourspace('srgb');
+  switch (requireRasterFormat(name)) {
+    case 'jpeg': return image.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+    case 'png': return image.png().toBuffer();
+    case 'webp': return image.webp({ lossless: true }).toBuffer();
+    case 'heif': return image.avif({ lossless: true }).toBuffer();
+  }
+}
+
+export async function assertClean(name, bytes) {
+  const result = await inspectRaster(name, bytes);
+  if (result.dirty) throw new Error('contains photo metadata; strip or re-import before staging');
+  return result.meta;
+}
+
+function* walk(path, explicit = false) {
+  const stat = lstatSync(path);
+  if (stat.isSymbolicLink()) throw new Error(`${path} — symbolic links are not accepted`);
+  if (stat.isDirectory()) {
+    for (const entry of readdirSync(path, { withFileTypes: true })) {
+      if (entry.isDirectory() || entry.isSymbolicLink() || isRaster(entry.name)) yield* walk(join(path, entry.name));
+    }
+  } else if (explicit || isRaster(path)) {
+    yield path;
+  }
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  const checkOnly = argv[0] === '--check';
+  if (checkOnly) argv.shift();
+  if (argv[0] === '--') argv.shift();
+  const scope = argv.length ? argv : ['src/assets', 'public'];
+  for (const root of scope) {
+    try {
+      for (const name of walk(root, true)) {
+        try {
+          requireRasterFormat(name);
+          const { bytes, mode } = readRegularFile(name);
+          if (checkOnly) {
+            await assertClean(name, bytes);
+          } else if ((await inspectRaster(name, bytes)).dirty) {
+            const clean = await sanitizeRaster(bytes, name);
+            await assertClean(name, clean);
+            const tmp = mkdtempSync(join(dirname(name), '.photo-strip-'));
+            try {
+              const output = join(tmp, 'clean');
+              writeFileSync(output, clean, { mode: mode & 0o777 });
+              renameSync(output, name);
+            } finally {
+              rmSync(tmp, { recursive: true, force: true });
+            }
+            console.log(`stripped and auto-oriented: ${name} (${bytes.length} → ${clean.length} bytes)`);
+          }
+        } catch (err) {
+          process.exitCode = 1;
+          console.error(`FAIL: ${name} — ${err.message}`);
+        }
+      }
+    } catch (err) {
+      process.exitCode = 1;
+      console.error(`FAIL: ${err.message}`);
+    }
+  }
+  if (!process.exitCode) console.log('strip-exif OK — no photo metadata in scope.');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();

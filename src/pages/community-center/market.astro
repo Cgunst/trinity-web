@@ -11,11 +11,11 @@ const description = 'The Trinity Farmers Market — summer season dates, hours, 
 <BaseLayout title="Farmers Market" description={description} pathname="/community-center/market/" area="tcc">
   <div class="wrap section prose">
     <h1>Trinity Farmers Market</h1>
-    <p class="lede">Local produce, baked goods, and crafts from area vendors — Sundays, rain or shine, at the community center.</p>
+    <p>[[TODO: confirm operating location, schedule and weather policy]]</p>
 
     <h2>Season &amp; hours</h2>
     <p>
-      Summer season — weekly Sunday mornings. See <a href={withBase('/events/?category=market')}>market dates on the calendar</a>.
+      See <a href={withBase('/events/')}>the public events calendar</a> for confirmed events.
       <span class="badge">[[TODO: confirm season dates and hours]]</span>
     </p>
 
@@ -26,7 +26,7 @@ const description = 'The Trinity Farmers Market — summer season dates, hours, 
     <FormBlock
       id="vendor-form"
       heading="Vendor application"
-      description="Tell us about your products. The market coordinator will follow up with booth details and fees."
+      description="[[TODO: confirm application process and follow-up]]"
       fields={[
         { name: 'name', label: 'Your name / business name', required: true },
         { name: 'contact', label: 'Email or phone', required: true },
@@ -36,7 +36,7 @@ const description = 'The Trinity Farmers Market — summer season dates, hours, 
       submitLabel="Apply to be a vendor"
     />
 
-    <PhotoPlaceholder alt="Placeholder: photo of the farmers market" caption="Photo of the farmers market (with vendor consent)" />
+    <PhotoPlaceholder placeholder="Farmers market photo pending" caption="Photo of the farmers market (with vendor consent)" />
     <FromTrinity />
   </div>
 </BaseLayout>

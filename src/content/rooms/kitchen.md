@@ -5,7 +5,7 @@ name: Professional Kitchen
 roomNumber: "[[TODO: confirm room numbers]]"
 capacityConfirmed: false
 building: Trinity Community Center
-mapId: room-kitchen
+mapId: kitchen
 accessible: true
 description: "A professional kitchen available with rentals and community events. Kitchen use policies [[TODO: confirm kitchen policy with the Property Use Committee]]."
 ---

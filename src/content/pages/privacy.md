@@ -1,24 +1,11 @@
 ---
 title: "Privacy & Photo Policy"
-description: "How Trinity Ev. Lutheran Church and Trinity Community Center handle privacy, photos, and consent."
-updated: "2026-12-04"
+description: "Privacy and photo publication information for the Trinity preview."
 ---
-[[TODO: office/council to approve final policy text before launch. This draft states intent only.]]
+This is a public preview. Do not send prayer requests, personal records, or other sensitive details to the general office form or inbox. Private online prayer requests are not available.
 
-## Photos and consent
+## Photos and names
 
-We only publish photos taken with consent. We do not publish photos or names of children without a parent or guardian's explicit permission, and we do not publish photos or identifying information of pantry or counseling clients, ever.
+The preview does not publish names or images of members, children, pantry clients or counseling clients. Publish only approved, consented building or event images that follow those restrictions. Never publish the original evacuation maps or walkthrough notes.
 
-If a photo of you appears here and you would like it removed, contact us and we will take it down promptly.
-
-## Forms and email
-
-When you contact us through a form on this site, your message goes only to the church office (or, for prayer requests, only to the pastor). We do not share your information with third parties and we do not run advertising or tracking on this site.
-
-## Website analytics
-
-This site does not use cookies or third-party trackers.
-
-## Questions
-
-Contact the church office at info@trinityhartfordwi.org or 262-525-1853.
+[[TODO: office and council to approve the final privacy policy, including form service and retention, before enabling forms.]]

@@ -9,7 +9,7 @@ const description = 'Contact Trinity Ev. Lutheran Church and Trinity Community C
 <BaseLayout title="Contact" description={description} pathname="/contact/">
   <div class="wrap section prose">
     <h1>Contact us</h1>
-    <p class="lede">A real person answers the phone — and if we miss you, we'll call back.</p>
+
 
     <h2>Church office</h2>
     <p>
@@ -25,7 +25,7 @@ const description = 'Contact Trinity Ev. Lutheran Church and Trinity Community C
     <h2>Community center &amp; rentals</h2>
     <p>
       For renting a room at Trinity Community Center, use the
-      <a href={withBase('/community-center/rent/')}>rental inquiry form</a> or call {SITE.phone}.
+      <a href={withBase('/community-center/rent/')}>rental information</a> or call <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>.
     </p>
 
     <h2>Find us</h2>
@@ -38,11 +38,11 @@ const description = 'Contact Trinity Ev. Lutheran Church and Trinity Community C
     <FormBlock
       id="contact-form"
       heading="Contact form"
-      description="Messages go to the church office."
+      description="For general inquiries only. Do not include prayer requests or other sensitive details."
       fields={[
         { name: 'name', label: 'Your name', required: true },
         { name: 'contact', label: 'Email or phone', required: true },
-        { name: 'topic', label: 'Topic', hint: 'General, ask the pastor, community center, other' },
+        { name: 'topic', label: 'Topic', hint: 'General, community center, other' },
         { name: 'message', label: 'Message', type: 'textarea', required: true },
       ]}
     />
