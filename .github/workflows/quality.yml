@@ -15,6 +15,10 @@ jobs:
           package-manager: npm
       - name: astro check
         run: npx astro check
+      - name: Fact checker (no invented facts presented as confirmed)
+        run: node scripts/check-facts.mjs
+      - name: Unit tests (vitest)
+        run: npx vitest run
       - name: Build
         run: npm run build
       - name: Internal link check (base path respected)

@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '0 8 * * *' # nightly rebuild: 08:00 UTC = 2:00 AM Central
   workflow_dispatch:
 
 permissions:
@@ -26,9 +28,9 @@ jobs:
 
       # Optional: merge a public Google Calendar ICS into the events collection.
       # Set GCAL_ICS_URL as a repository variable (not a secret — it's a public URL).
-      # - name: Build with Google Calendar events
-      #   if: ${{ vars.GCAL_ICS_URL }}
-      #   run: GCAL_ICS_URL="${{ vars.GCAL_ICS_URL }}" npm run build
+      - name: Build with Google Calendar events
+        if: ${{ vars.GCAL_ICS_URL }}
+        run: GCAL_ICS_URL="${{ vars.GCAL_ICS_URL }}" npm run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
