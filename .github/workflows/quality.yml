@@ -32,7 +32,7 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-max-time 20 http://127.0.0.1:4321/trinity-web/ -o /dev/null
           node scripts/print-check.mjs
-          node --test --test-concurrency=1 tests/map-browser.mjs tests/print-browser.mjs
+          node --test --test-concurrency=1 tests/map-browser.mjs tests/print-browser.mjs tests/landing-browser.mjs
           node scripts/pa11y-config.mjs dist "$RUNNER_TEMP/pa11y.json"
           if ! npx -y pa11y-ci@3 --config "$RUNNER_TEMP/pa11y.json" --json > pa11y.json; then
             python3 scripts/pa11y_report.py || true

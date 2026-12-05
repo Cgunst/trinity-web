@@ -1,0 +1,36 @@
+---
+import { brandInfo, otherBrand, siteUrl, type Brand } from '../lib/brand';
+import { SITE } from '../lib/site';
+import Icon from './Icon.astro';
+interface Props { brand: Brand; preview: boolean }
+const { brand, preview } = Astro.props;
+const info = brandInfo[brand];
+const other = otherBrand(brand);
+---
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="grid-2">
+      <div>
+        <h2>{info.name}</h2>
+        <address>
+          {info.address}<br />
+          <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a><br />
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </address>
+        <p class="footer-links">
+          <a href={SITE.facebook} aria-label="Trinity on Facebook"><Icon name="facebook" /></a>
+          <a href={SITE.youtube.channel} aria-label="Trinity on YouTube"><Icon name="play" /></a>
+          <a href={siteUrl(brand, '/contact/')}>Contact</a>
+          <a href={siteUrl(brand, '/print/')}>Print a visit handout</a>
+          <a href={siteUrl(brand, '/privacy/')}>Privacy &amp; photo policy</a>
+        </p>
+      </div>
+      <div>
+        <h2>Our other home</h2>
+        <p><a href={siteUrl(other)}>{brandInfo[other].name}</a> — {brandInfo[other].blurb}</p>
+        {brand === 'church' ? <p><a href="https://www.wels.net/">{SITE.church.affiliation}</a></p> : <p>{SITE.tcc.hostNote}</p>}
+      </div>
+    </div>
+    {preview && <p class="footer-preview">Preview — information may be incomplete.</p>}
+  </div>
+</footer>

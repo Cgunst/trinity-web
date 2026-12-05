@@ -15,7 +15,7 @@ const mapLink = withBase('/community-center/map/');
 const mapSelection = data.mapId ? `${mapLink}?room=${encodeURIComponent(data.mapId)}#listed-${encodeURIComponent(data.mapId)}` : mapLink;
 ---
 
-<BaseLayout title={data.nameConfirmed ? data.name : `${data.name} (draft name)`} description="Preview room listing for Trinity Community Center." pathname={`/community-center/spaces/${room.id}/`} area="tcc">
+<BaseLayout brand="tcc" title={data.nameConfirmed ? data.name : `${data.name} (draft name)`} description="Preview room listing for Trinity Community Center." pathname={`/community-center/spaces/${room.id}/`}>
   <div class="wrap section prose">
     <p><a href={withBase('/community-center/spaces/')}>← All spaces</a></p>
     <h1>{data.name}</h1>
@@ -23,7 +23,7 @@ const mapSelection = data.mapId ? `${mapLink}?room=${encodeURIComponent(data.map
 
     <h2>Room details</h2>
     <p>{data.capacityConfirmed === true && data.capacity != null ? `Posted limit: ${data.capacity}.` : 'Capacity not confirmed.'}</p>
-    <p>Features, accessibility and directions are not confirmed in this preview. <a href={withBase('/contact/')}>Contact the office</a> before planning a visit or rental.</p>
+    <p>Features, accessibility and directions are not confirmed in this preview. <a href={withBase('/community-center/contact/')}>Contact the office</a> before planning a visit or rental.</p>
     <p><a href={mapSelection}>Find {data.name} in the room directory</a></p>
 
     <PhotoPlaceholder photo={room.id} placeholder="Room photo pending" caption={`Photo of the ${data.name}`} />

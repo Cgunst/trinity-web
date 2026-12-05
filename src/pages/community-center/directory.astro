@@ -8,7 +8,7 @@ const tenants = (await getCollection('tenants')).filter((t) => t.data.listed ===
 const description = "Who uses the Trinity Community Center — with each group's permission.";
 ---
 
-<BaseLayout title="Building Directory" description={description} pathname="/community-center/directory/" area="tcc">
+<BaseLayout brand="tcc" title="Building Directory" description={description} pathname="/community-center/directory/">
   <div class="wrap section prose">
     <h1>Building directory</h1>
     <p class="lede">
@@ -21,7 +21,7 @@ const description = "Who uses the Trinity Community Center — with each group's
         <p>
           No listings are approved for this preview yet.
           Groups: if you'd like to be listed (name, description, website, and contact — your choice),
-          contact the <a href={withBase('/contact/')}>church office</a>.
+          contact the <a href={withBase('/community-center/contact/')}>church office</a>.
         </p>
       </div>
     ) : (

@@ -8,14 +8,14 @@ import { withBase } from '../../lib/site';
 const description = 'The Trinity Farmers Market — summer season dates, hours, vendors, and how to become a vendor.';
 ---
 
-<BaseLayout title="Farmers Market" description={description} pathname="/community-center/market/" area="tcc">
+<BaseLayout brand="tcc" title="Farmers Market" description={description} pathname="/community-center/market/">
   <div class="wrap section prose">
     <h1>Trinity Farmers Market</h1>
     <p>[[TODO: confirm operating location, schedule and weather policy]]</p>
 
     <h2>Season &amp; hours</h2>
     <p>
-      See <a href={withBase('/events/')}>the public events calendar</a> for confirmed events.
+      See <a href={withBase('/community-center/events/')}>the public events calendar</a> for confirmed events.
       <span class="badge">[[TODO: confirm season dates and hours]]</span>
     </p>
 

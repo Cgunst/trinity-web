@@ -10,7 +10,8 @@
         "http://127.0.0.1:4321/trinity-web/community-center/map/",
         "http://127.0.0.1:4321/trinity-web/visit/",
         "http://127.0.0.1:4321/trinity-web/worship/",
-        "http://127.0.0.1:4321/trinity-web/community-center/"
+        "http://127.0.0.1:4321/trinity-web/community-center/",
+        "http://127.0.0.1:4321/trinity-web/community-center/events/"
       ]
     },
     "assert": {

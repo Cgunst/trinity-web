@@ -1,0 +1,48 @@
+---
+import { brandInfo, otherBrand, siteUrl, type Brand } from '../lib/brand';
+import { SITE } from '../lib/site';
+import Icon from './Icon.astro';
+interface Props { brand: Brand }
+const { brand } = Astro.props;
+const info = brandInfo[brand];
+const other = otherBrand(brand);
+const home = siteUrl(brand);
+const [cta, ctaPath] = info.cta;
+const current = (path: string) => Astro.url.pathname === siteUrl(brand, path) ? 'page' : undefined;
+---
+<header class="site-header" data-site-header>
+  <div class="site-header__inner">
+    <a class="brand" href={home} aria-label={`${info.name} home`}>{brand === 'church' ? 'Trinity Lutheran' : info.name}{brand === 'church' && <small>WELS · Hartford, WI</small>}</a>
+    <a class="btn header-cta" href={siteUrl(brand, ctaPath)}>{cta}</a>
+    <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="true" hidden><Icon name="menu" /> Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <ul>
+        {info.nav.map(([label, path]) => <li><a href={siteUrl(brand, path)} aria-current={current(path)}>{label}</a></li>)}
+        <li><a class="cross-pill" href={siteUrl(other)}>{brandInfo[other].crossLabel} <span aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+    <a class="header-phone" href={`tel:${SITE.phoneHref}`}><Icon name="phone" /> {SITE.phone}</a>
+  </div>
+<script is:inline>
+(() => {
+  const header = document.currentScript.parentElement;
+  const toggle = header.querySelector('.menu-toggle');
+  const mobile = matchMedia('(max-width: 62rem), (max-height: 32rem)');
+  const root = document.documentElement;
+  const setExpanded = (expanded) => toggle.setAttribute('aria-expanded', String(expanded));
+  const sync = () => { toggle.hidden = !mobile.matches; setExpanded(!mobile.matches); };
+  sync();
+  mobile.addEventListener('change', sync);
+  toggle.addEventListener('click', () => setExpanded(toggle.getAttribute('aria-expanded') === 'false'));
+  header.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !toggle.hidden && toggle.getAttribute('aria-expanded') === 'true') {
+      toggle.focus(); setExpanded(false);
+    }
+  });
+  new ResizeObserver(() => root.style.setProperty('--header-offset', `${header.offsetHeight}px`)).observe(header);
+  const shrink = () => header.classList.toggle('is-compact', scrollY > 48);
+  addEventListener('scroll', shrink, { passive: true });
+  shrink();
+})();
+</script>
+</header>

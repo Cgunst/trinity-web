@@ -8,10 +8,10 @@ const rooms = (await getCollection('rooms')).sort((a, b) => a.data.name.localeCo
 const description = 'Preview of the room directory for Trinity Community Center.';
 ---
 
-<BaseLayout title="Spaces & Amenities" description={description} pathname="/community-center/spaces/" area="tcc">
+<BaseLayout brand="tcc" title="Spaces & Amenities" description={description} pathname="/community-center/spaces/">
   <div class="wrap section">
     <h1>Spaces &amp; amenities</h1>
-    <p class="lede">This directory is a preview. <a href={withBase('/contact/')}>Contact the office</a> to ask about a space, rental availability or accessibility.</p>
+    <p class="lede">This directory is a preview. <a href={withBase('/community-center/contact/')}>Contact the office</a> to ask about a space, rental availability or accessibility.</p>
 
     <div class="grid-2">
       {rooms.map(({ id, data }) => (

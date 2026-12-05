@@ -35,6 +35,7 @@ interface CalendarDates {
 interface CalendarDetails extends CalendarDates {
   title: string;
   summary: string;
+  location?: string;
 }
 export interface IcsEvent extends CalendarDetails {
   uid: string;
@@ -58,7 +59,10 @@ export function buildCalendar(events: readonly IcsEvent[], now = new Date()): st
     const dateType = event.allDay ? ';VALUE=DATE' : '';
     lines.push('BEGIN:VEVENT', `UID:${escapeText(event.uid)}`, `DTSTAMP:${stamp(now)}`, `DTSTART${dateType}:${start}`);
     if (end) lines.push(`DTEND${dateType}:${end}`);
-    lines.push(`SUMMARY:${escapeText(event.title)}`, `DESCRIPTION:${escapeText(event.summary)}`, `URL:${event.url}`, 'END:VEVENT');
+    lines.push(`SUMMARY:${escapeText(event.title)}`);
+    if (event.summary) lines.push(`DESCRIPTION:${escapeText(event.summary)}`);
+    if (event.location) lines.push(`LOCATION:${escapeText(event.location)}`);
+    lines.push(`URL:${event.url}`, 'END:VEVENT');
   }
   lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n') + '\r\n';
@@ -75,5 +79,6 @@ export function googleCalendarLink(event: CalendarDetails): string | undefined {
   const params = new URLSearchParams({
     action: 'TEMPLATE', text: event.title, dates: `${start}/${end}`, details: event.summary,
   });
+  if (event.location) params.set('location', event.location);
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }

@@ -88,7 +88,7 @@ test('home, map and room pages reflow at 320 CSS px and 200% text', () => withPa
 }, { viewport: { width: 320, height: 800 } }));
 
 test('TCC primary actions and seasonal banner text meet AA in dark mode', () => withPage(async (page) => {
-  await open(page, `${base}/`);
+  await open(page, `${base}/community-center/`);
   const ratios = await page.evaluate(() => {
     if (!document.querySelector('.seasonal-banner')) {
       // The built banner is seasonal. Exercise the stylesheet even off-season.
@@ -105,7 +105,7 @@ test('TCC primary actions and seasonal banner text meet AA in dark mode', () => 
         .map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
       return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
     }
-    return [...document.querySelectorAll('.btn--tcc:not(.btn--ghost), .seasonal-banner a')].map(el => {
+    return [...document.querySelectorAll('.header-cta, .hero-copy .btn:not(.btn--ghost), .seasonal-banner a')].map(el => {
       const bg = el.closest('.seasonal-banner') ?? el;
       const vals = [luminance(getComputedStyle(el).color), luminance(getComputedStyle(bg).backgroundColor)];
       return [el.textContent.trim(), (Math.max(...vals) + .05) / (Math.min(...vals) + .05)];

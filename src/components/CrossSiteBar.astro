@@ -1,0 +1,28 @@
+---
+import { brandInfo, otherBrand, siteUrl, type Brand } from '../lib/brand';
+interface Props { brand: Brand }
+const { brand } = Astro.props;
+const other = otherBrand(brand);
+const destination = brandInfo[other];
+---
+<div class="cross-bar" data-cross-site-bar={brand}>
+  <div class="wrap cross-bar__inner" data-cross-content>
+    <a href={siteUrl(other)}>Looking for {destination.name}? Go to {other === 'tcc' ? 'the Community Center' : 'Trinity Church'} <span aria-hidden="true">→</span></a>
+    <button type="button" aria-label="Dismiss the other site banner" hidden>×</button>
+  </div>
+  <script is:inline>
+    (() => {
+      const bar = document.currentScript.parentElement;
+      const content = bar.querySelector('[data-cross-content]');
+      const button = bar.querySelector('button');
+      const key = 'trinity-cross-bar-' + bar.dataset.crossSiteBar;
+      try { if (localStorage.getItem(key) === 'dismissed') content.style.visibility = 'hidden'; } catch {}
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        content.style.visibility = 'hidden';
+        try { localStorage.setItem(key, 'dismissed'); } catch {}
+        document.querySelector('.brand')?.focus({ preventScroll: true });
+      });
+    })();
+  </script>
+</div>

@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { Picture } from 'astro:assets';
 
 interface Props {
@@ -15,10 +16,11 @@ interface Props {
   sizes?: string;
   /** Photo is above the fold — eager-load it. Default: lazy. */
   eager?: boolean;
+  compact?: boolean;
 }
 
 const {
-  alt, placeholder, caption, ratio = '3 / 2', photo, eager = false,
+  alt, placeholder, caption, ratio = '3 / 2', photo, eager = false, compact = false,
   sizes = '(max-width: 68rem) calc(100vw - 3rem), 65rem',
 } = Astro.props;
 const modules = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/*', { eager: true });
@@ -33,7 +35,8 @@ if (matches.length > 1) {
   throw new Error(`[photo] ambiguous slug ${JSON.stringify(photo)}: keep only one of ${matches.map(([path]) => path).join(', ')}.`);
 }
 const found = matches[0]?.[1].default;
-const altText = alt?.trim() ?? '';
+const approvedAlt = import.meta.glob<string>('/src/assets/photos/*.alt.txt', { eager: true, query: '?raw', import: 'default' });
+const altText = (alt ?? approvedAlt[`/src/assets/photos/${photo}.alt.txt`])?.trim() ?? '';
 // Reject common draft markers and filenames; a human still checks that the
 // description is accurate and useful in context before publishing the photo.
 const unusableAlt = !/\p{L}/u.test(altText) || /\[\[|\b(?:placeholder|todo|tbd|fixme)\b/i.test(altText) ||
@@ -48,7 +51,7 @@ const widths = [...[320, 480, 640, 960, 1280].filter((candidate) => candidate < 
 ---
 
 {found ? (
-  <figure class="photo-ph photo-ph--image">
+  <figure class:list={["photo-ph", "photo-ph--image", { "photo-ph--compact": compact }]} style={`--photo-ratio:${ratio}`}>
     <Picture
       src={found}
       alt={altText}
@@ -62,9 +65,10 @@ const widths = [...[320, 480, 640, 960, 1280].filter((candidate) => candidate < 
     />
   </figure>
 ) : (
-  <figure class="photo-ph" style={`aspect-ratio:${ratio}`}>
-    {placeholder && <p>{placeholder}</p>}
-    <figcaption>[[PHOTO: {caption}{photo ? ` — file: src/assets/photos/${photo}` : ''}]]</figcaption>
+  <figure class:list={["photo-ph", { "photo-ph--compact": compact }]} style={`--photo-ratio:${ratio};aspect-ratio:${ratio}`}>
+    <Icon name="camera" />
+    {!compact && placeholder && <p>{placeholder}</p>}
+    <figcaption>{compact ? (placeholder ?? caption) : `[[PHOTO: ${caption}${photo ? ` — file: src/assets/photos/${photo}` : ''}]]`}</figcaption>
   </figure>
 )}
 

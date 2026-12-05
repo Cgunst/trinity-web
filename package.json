@@ -22,6 +22,7 @@
     "@fontsource/atkinson-hyperlegible": "^5.2.5",
     "@fontsource/literata": "^5.2.5",
     "astro": "^5.16.0",
+    "ical.js": "2.2.1",
     "sharp": "0.35.5",
     "typescript": "^5.9.0"
   },

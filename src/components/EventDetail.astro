@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EventCard from './EventCard.astro';
+import { type AnyEvent } from '../lib/events';
+import { render } from 'astro:content';
+import { siteUrl, type Brand } from '../lib/brand';
+interface Props { brand: Brand; event: AnyEvent }
+const { brand, event } = Astro.props;
+const entry = event.imported ? event.enrichment : event;
+const Content = entry ? (await render(entry)).Content : undefined;
+const { title, summary } = event.data;
+const pathname = siteUrl(brand, `/events/${event.id}/`).slice(import.meta.env.BASE_URL.replace(/\/$/, '').length);
+---
+<BaseLayout {brand} {title} description={summary || title} {pathname} ogType="article">
+  <div class="wrap section prose">
+    <p><a href={siteUrl(brand, '/events/')}>← Back to events</a></p>
+    <EventCard {brand} {event} detail>{Content && <Content />}</EventCard>
+  </div>
+</BaseLayout>

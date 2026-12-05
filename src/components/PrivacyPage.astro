@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteUrl, type Brand } from '../lib/brand';
+import { getEntry, render } from 'astro:content';
+interface Props { brand: Brand }
+const { brand } = Astro.props;
+const pathname = siteUrl(brand, '/privacy/').slice(import.meta.env.BASE_URL.replace(/\/$/, '').length);
+
+const page = (await getEntry('pages', 'privacy'))!;
+const { Content } = await render(page);
+const description = 'Privacy and photo policy for Trinity Ev. Lutheran Church and Trinity Community Center.';
+---
+
+<BaseLayout brand={brand} title="Privacy & Photo Policy" description={description} pathname={pathname}>
+  <div class="wrap section prose">
+    <h1>Privacy &amp; photo policy</h1>
+    <Content />
+  </div>
+</BaseLayout>

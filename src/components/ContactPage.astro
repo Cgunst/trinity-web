@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteUrl, type Brand } from '../lib/brand';
+import FormBlock from '../components/FormBlock.astro';
+import { SITE, withBase } from '../lib/site';
+interface Props { brand: Brand }
+const { brand } = Astro.props;
+const pathname = siteUrl(brand, '/contact/').slice(import.meta.env.BASE_URL.replace(/\/$/, '').length);
+
+const tcc = brand === 'tcc';
+const description = tcc ? 'Contact Trinity Community Center for rooms, rentals and visitor information.' : 'Contact Trinity Ev. Lutheran Church and Trinity Community Center — phone, email, address, office hours, and contact form.';
+---
+
+<BaseLayout brand={brand} title="Contact" description={description} pathname={pathname}>
+  <div class="wrap section prose">
+    <h1>{tcc ? 'Contact the Community Center' : 'Contact the church'}</h1>
+
+
+    <h2>{tcc ? 'Office contact' : 'Church office'}</h2>
+    <p>
+      Phone: <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a><br />
+      Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a><br />
+      Address: {tcc ? SITE.tcc.address : SITE.church.address}
+    </p>
+    <p><strong>Office hours:</strong> [[TODO: confirm office hours]]</p>
+
+    {!tcc && <section><h2>Pastor</h2>
+    <p>Pastor Michael Gorte — <a href={`mailto:${SITE.pastorEmail}`}>{SITE.pastorEmail}</a></p></section>}
+
+    <h2>Community center &amp; rentals</h2>
+    <p>
+      For renting a room at Trinity Community Center, use the
+      <a href={withBase('/community-center/rent/')}>rental information</a> or call <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>.
+    </p>
+
+    <h2>Find us</h2>
+    <p>
+      {!tcc && <a href={SITE.church.addressUrl} rel="noopener">Directions to Trinity (Google Maps)</a>}
+      <a href={withBase('/community-center/map/')}>Building map</a>
+    </p>
+
+    <h2>Send us a message</h2>
+    <FormBlock
+      id="contact-form"
+      heading="Contact form"
+      description="For general inquiries only. Do not include prayer requests or other sensitive details."
+      fields={[
+        { name: 'name', label: 'Your name', required: true },
+        { name: 'contact', label: 'Email or phone', required: true },
+        { name: 'topic', label: 'Topic', hint: 'General, community center, other' },
+        { name: 'message', label: 'Message', type: 'textarea', required: true },
+      ]}
+    />
+
+    <p>Find us on <a href={SITE.facebook} rel="noopener">Facebook</a>.</p>
+  </div>
+</BaseLayout>

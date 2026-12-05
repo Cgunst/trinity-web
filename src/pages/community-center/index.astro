@@ -1,68 +1,36 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import FromTrinity from '../../components/FromTrinity.astro';
-import PhotoPlaceholder from '../../components/PhotoPlaceholder.astro';
-import { withBase, SITE } from '../../lib/site';
-import { getUpcomingConfirmedEvents, eventDateLabel, CATEGORY_LABELS } from '../../lib/events';
-
-const upcoming = (await getUpcomingConfirmedEvents())
-  .filter((e) => e.data.category === 'community' || e.data.category === 'market')
-  .slice(0, 4);
-
-const description =
-  'Trinity Community Center in the Town of Herman and Hartford area, hosted by Trinity Ev. Lutheran Church.';
+import LandingHero from '../../components/LandingHero.astro';
+import LandingQuickLinks from '../../components/LandingQuickLinks.astro';
+import PillarBand from '../../components/PillarBand.astro';
+import OtherHome from '../../components/OtherHome.astro';
+import { siteUrl } from '../../lib/brand';
+import { SITE } from '../../lib/site';
+import { getUpcomingConfirmedEvents, eventDateLabel, eventInBrand } from '../../lib/events';
+import '../../styles/landing.css';
+const url = (path: string) => siteUrl('tcc', path);
+const upcoming = (await getUpcomingConfirmedEvents()).filter((event) => eventInBrand(event, 'tcc')).slice(0, 4);
 ---
-
-<BaseLayout title="Trinity Community Center" description={description} pathname="/community-center/" area="tcc">
-  <section class="section wrap">
-    <p><span class="badge">Community Center</span></p>
-    <h1>A gathering place for the Town of Herman and the Hartford area</h1>
-    <p class="lede">
-      {SITE.tcc.hostNote}
-    </p>
-
-    <div class="grid-2">
-      <a class="card" href={withBase('/community-center/spaces/')}>
-        <h2>What's here</h2>
-        <p>Preview room information.</p>
-      </a>
-      <a class="card" href={withBase('/community-center/rent/')}>
-        <h2>Rent a space</h2>
-        <p>See rental inquiries and pending details.</p>
-      </a>
-      <a class="card" href={withBase('/community-center/map/')}>
-        <h2>Find your way</h2>
-        <p>Preview room directory; visitor directions are not yet confirmed.</p>
-      </a>
-      <a class="card" href={withBase('/events/')}>
-        <h2>What's happening</h2>
-        <p>Community events, farmers market, and public meetings on one calendar.</p>
-      </a>
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <h2>Upcoming community events</h2>
-    {upcoming.length === 0 ? (
-      <p>No community events on the calendar right now — check <a href={withBase('/events/')}>the full calendar</a>.</p>
-    ) : (
-      <ul>
-        {upcoming.map((e) => (
-          <li>
-            <a href={withBase(`/events/${e.id}/`)}>{e.data.title}</a>
-            — {eventDateLabel(e)}
-            ({CATEGORY_LABELS[e.data.category]})
-          </li>
-        ))}
-      </ul>
-    )}
-  </section>
-
-  <section class="section wrap">
-    <PhotoPlaceholder placeholder="Community Center exterior photo pending" caption="Exterior photo of Trinity Community Center showing the main entrance" />
-  </section>
-
-  <div class="wrap section">
-    <FromTrinity heading="From your neighbors at Trinity" />
-  </div>
+<BaseLayout brand="tcc" title="Home" description="Find rooms, rentals, the farmers market, and visitor information for Trinity Community Center." pathname="/community-center/">
+  <LandingHero title="Trinity Community Center" eyebrow="Town of Herman · Hartford area" line="A gathering place for the Town of Herman and the Hartford area." photos={[
+    ['tcc-exterior','Center exterior'],['community-room','Community room'],['gym','Gym'],['farmers-market','Farmers market'],['kitchen','Kitchen'],
+  ]} actions={[["Rent a Space",url('/rent/')],["What’s Happening",url('/events/')]]} />
+  <LandingQuickLinks links={[
+    ['Spaces', url('/spaces/'), 'Explore the room directory.', 'community-room', 'Community room'],
+    ['Rent a Space', url('/rent/'), 'Find rental information and how to inquire.', 'kitchen', 'Kitchen'],
+    ['Farmers Market', url('/market/'), 'Find market and vendor information.', 'farmers-market', 'Farmers market'],
+    ['Find Your Way', url('/map/'), 'Find rooms and see what arrival details are known.', 'tcc-exterior', 'Center exterior'],
+  ]} />
+  <PillarBand labels={['Gather','Celebrate','Learn','Serve the community']} />
+  <section class="landing-band"><div class="wrap">
+    <h2 class="landing-heading">Upcoming community events</h2>
+    {upcoming.length ? <ul>{upcoming.map((event) => <li><a href={url(`/events/${event.id}/`)}>{event.data.title}</a> — {eventDateLabel(event)}</li>)}</ul> : <p>No confirmed community events are listed right now.</p>}
+    <a href={url('/events/')}>Browse Community Center events</a>
+  </div></section>
+  <OtherHome brand="tcc" />
+  <section class="landing-band landing-band--tinted"><div class="wrap">
+    <h2 class="landing-heading">Plan your event here</h2><small class="copy-note">[[TODO: approve copy]]</small>
+    <p>{SITE.tcc.hostNote}</p>
+    <div class="btn-row"><a class="btn" href={url('/rent/')}>Rent a Space</a><a class="btn btn--ghost" href={url('/contact/')}>Contact</a></div>
+  </div></section>
 </BaseLayout>

@@ -8,10 +8,10 @@ const rooms = (await getCollection('rooms')).sort((a, b) => a.data.name.localeCo
 const description = 'Preview room directory for Trinity Community Center. Building directions are not available here.';
 ---
 
-<BaseLayout title="Building Map Preview" description={description} pathname="/community-center/map/" area="tcc">
+<BaseLayout brand="tcc" title="Building Map Preview" description={description} pathname="/community-center/map/">
   <div class="wrap section">
     <h1>Building map preview</h1>
-    <p class="lede"><strong>Do not use this preview for directions.</strong> Entrances, parking and accessible routes are not confirmed here. <a href={withBase('/contact/')}>Contact the office</a> before visiting.</p>
+    <p class="lede"><strong>Do not use this preview for directions.</strong> Entrances, parking and accessible routes are not confirmed here. <a href={withBase('/community-center/contact/')}>Contact the office</a> before visiting.</p>
     <section aria-labelledby="room-list-heading">
       <h2 id="room-list-heading">Room directory</h2>
       <ul class="map-room-list" id="room-list" role="list">
@@ -27,6 +27,6 @@ const description = 'Preview room directory for Trinity Community Center. Buildi
       </ul>
     </section>
     <FloorPlan rooms={rooms} />
-    <p class="no-print"><a href={withBase('/print/')}>Printable visit handout</a></p>
+    <p class="no-print"><a href={withBase('/community-center/print/')}>Printable visit handout</a></p>
   </div>
 </BaseLayout>

@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -10,13 +10,20 @@ let emptyOutput: string;
 const fixture = (slug: string, frontmatter: string) => writeFileSync(join(root, `src/content/events/${slug}.md`), `---\n${frontmatter}\n---\n`);
 const entry = (title: string, fields: string) => `title: ${title}\ncategory: community\nsummary: Synthetic fixture.\n${fields}`;
 const built = (path: string) => readFileSync(join(output, path), 'utf8');
-const build = (outDir: string, gcal?: string) => {
+const build = (outDir: string, gcal?: string, fixturePath?: string) => {
   const env: NodeJS.ProcessEnv = { ...process.env, TZ: 'Pacific/Kiritimati', SITE_PREVIEW: 'false' };
   // Vitest exports its own Vite base, which would mask Astro's real project base.
   delete env.BASE_URL;
   delete env.GCAL_ICS_URL;
+  delete env.GCAL_FIXTURE_PATH;
+  if (fixturePath) {
+    env.GCAL_FIXTURE_PATH = fixturePath;
+    env.GCAL_FIXTURE_NOW = '2027-03-01T12:00:00Z';
+  }
   if (gcal) env.GCAL_ICS_URL = gcal;
-  return execFileSync(process.execPath, [resolve('node_modules/astro/astro.js'), 'build', '--outDir', outDir], { cwd: root, env, stdio: 'pipe', timeout: 60_000 });
+  const result = spawnSync(process.execPath, [resolve('node_modules/astro/astro.js'), 'build', '--outDir', outDir], { cwd: root, env, encoding: 'utf8', timeout: 60_000 });
+  if (result.error || result.status !== 0) throw new Error(result.error?.message ?? result.stderr ?? 'Build failed');
+  return result.stdout + result.stderr;
 };
 
 beforeAll(() => {
@@ -61,6 +68,47 @@ beforeAll(() => {
 }, 120_000);
 afterAll(() => { if (root) rmSync(root, { recursive: true, force: true }); });
 
+it('builds the exact synthetic Google occurrences and falls back atomically on malformed input', () => {
+  fixture('enrich-google-fixture', entry('Markdown enrichment only', 'googleUid: weekly-test@example.test\nentrance: Synthetic confirmed entrance\nentranceConfirmed: true\ndateConfirmed: false'));
+  const fixtureDist = join(root, 'fixture-dist');
+  build(fixtureDist, undefined, resolve('tests/fixtures/google-calendar.ics'));
+  const file = (p: string) => readFileSync(join(fixtureDist, p), 'utf8');
+  const all = file('events.ics').replace(/\r\n[ \t]/g, '');
+  const imported = [...all.matchAll(/BEGIN:VEVENT\r?\n([\s\S]*?)END:VEVENT/g)].map(([, item]) => item).filter((item) => /SUMMARY:Fixture /.test(item));
+  expect(imported.map((item) => [item.match(/SUMMARY:(.*)/)?.[1], item.match(/DTSTART(?:;VALUE=DATE)?:(.*)/)?.[1]])).toEqual([
+    ['Fixture Sunday Worship','20270307T150000Z'], ['Fixture Council','20270310T170000Z'], ['Fixture Workshop','20270311T220000Z'],
+    ['Fixture Market Weekend','20270313'], ['Fixture DST Span','20270314T073000Z'], ['Fixture Sunday Worship','20270314T140000Z'], ['Fixture Moved Worship','20270329T160000Z'],
+  ]);
+  expect(all).toContain('DTEND;VALUE=DATE:20270316');
+  expect(imported.find((item) => item.includes('Fixture DST Span'))).toContain('DTEND:20270314T083000Z');
+  expect(all).toContain('LOCATION:Fixture Hall');
+  expect(all).toContain('DESCRIPTION:Fixture explicitly approved details');
+  expect(all).not.toMatch(/Fixture unpublished|Fixture Private Rental/);
+  const documents = readdirSync(fixtureDist, { recursive: true, encoding: 'utf8' });
+  for (const doc of documents.filter((path) => /\.(html|ics|xml)$/.test(path))) {
+    expect(file(doc), doc).not.toMatch(/Fixture Private Rental|Fixture unpublished/);
+  }
+  const uids = imported.map((item) => item.match(/UID:(.*)/)?.[1]);
+  expect(new Set(uids).size).toBe(imported.length);
+  for (const uid of uids) {
+    const id = uid?.split('@')[0];
+    expect(file(`events/${id}.ics`).replace(/\r\n[ \t]/g, '')).toContain(`UID:${uid}`);
+    expect(file('sitemap-0.xml')).toContain(`/events/${id}/`);
+  }
+  expect(file(`events/${uids[0]?.split('@')[0]}/index.html`)).toContain('Synthetic confirmed entrance');
+  expect(documents.some((path) => path.startsWith('events/enrich-google-fixture'))).toBe(false);
+  expect(file('events/index.html')).toContain('Fixture Sunday Worship');
+  expect(file('events/index.html')).not.toContain('Fixture Workshop');
+  expect(file('community-center/events/index.html')).toContain('Fixture Workshop');
+  expect(file('community-center/events/index.html')).not.toContain('Fixture Sunday Worship');
+  const bad = join(root, 'fixture-bad.ics');
+  writeFileSync(bad, 'BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:must never publish\n');
+  const badDist = join(root, 'bad-dist');
+  expect(build(badDist, undefined, bad).toString()).toMatch(/Markdown events only/);
+  expect(readFileSync(join(badDist, 'events/all/index.html'), 'utf8')).toContain('Public timed fixture');
+  expect(readFileSync(join(badDist, 'events.ics'), 'utf8')).not.toMatch(/Fixture Sunday|must never publish/);
+}, 120_000);
+
 it('excludes an explicitly unpublished event from every built path and document', () => {
   const files = readdirSync(output, { recursive: true, encoding: 'utf8' });
   expect(files.some((path) => path.includes('hidden-fixture'))).toBe(false);
@@ -85,26 +133,26 @@ it('uses the same base-aware event URL and UID on both ICS exports', () => {
     expect(ics).not.toContain('LOCATION:');
   }
   expect(individual).not.toContain('DTEND:');
-  expect(built('events/index.html')).toContain('href="/trinity-web/events.ics"');
+  expect(built('events/all/index.html')).toContain('href="/trinity-web/events.ics"');
 });
 
 it('displays date-only ranges on their actual civil dates, with an inclusive last day to readers', () => {
   const detail = built('events/all-day-fixture/index.html');
   expect(detail).toContain('March 12, 2090');
   expect(detail).toContain('March 14, 2090');
-  expect(built('events/index.html')).toMatch(/<h2[^>]*>[^<]*March 12, 2090/);
+  expect(built('events/all/index.html')).toMatch(/<h2[^>]*>[^<]*March 12, 2090/);
 });
 
 it('keeps ongoing entries but drops recently ended ones from the lists and feed', () => {
-  for (const path of ['index.html', 'community-center/index.html', 'events/index.html', 'events.ics']) {
+  for (const path of ['community-center/index.html', 'events/all/index.html', 'events.ics']) {
     expect(built(path), path).toContain('Ongoing fixture');
     expect(built(path), path).not.toContain('Ended fixture');
   }
-  expect(built('index.html')).toContain('This week at Trinity');
+  expect(built('index.html')).not.toContain('Ongoing fixture');
 });
 
 it('keeps the approximate dedication outside exact date headings and calendar files', () => {
-  const index = built('events/index.html');
+  const index = built('events/all/index.html');
   expect(index).toContain('Mid-January 2027');
   expect(index).not.toMatch(/January 17, 2027|2027-01-17/);
   expect(existsSync(join(output, 'events/dedication-fixture.ics'))).toBe(false);
@@ -112,7 +160,7 @@ it('keeps the approximate dedication outside exact date headings and calendar fi
 });
 
 it('breaks date and time ties by title then ID and sorts undated cards the same way', () => {
-  const index = built('events/index.html');
+  const index = built('events/all/index.html');
   for (const kind of ['all-day', 'timed', 'undated']) {
     const slugs = [...index.matchAll(new RegExp(`/trinity-web/events/(ties-${kind}-[abc])/`, 'g'))].map((match) => match[1]);
     expect(slugs).toEqual(['b', 'c', 'a'].map((id) => `ties-${kind}-${id}`));
@@ -120,7 +168,7 @@ it('breaks date and time ties by title then ID and sorts undated cards the same 
 });
 
 it('filters with real static category links and keeps category selection on the destination', () => {
-  const index = built('events/index.html');
+  const index = built('events/all/index.html');
   expect(index).toContain('href="/trinity-web/events/category/market/"');
   const market = built('events/category/market/index.html');
   expect(market).toMatch(/href="\/trinity-web\/events\/category\/market\/" aria-current="page"/);

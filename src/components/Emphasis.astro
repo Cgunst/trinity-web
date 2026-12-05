@@ -1,0 +1,5 @@
+---
+interface Props { lead: string; emphasis: string }
+const { lead, emphasis } = Astro.props;
+---
+<h2 class="landing-heading">{lead} <em>{emphasis}</em></h2>

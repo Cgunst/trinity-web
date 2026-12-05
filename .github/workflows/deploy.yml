@@ -32,7 +32,11 @@ jobs:
       - name: Photo metadata gate (check only)
         run: npm run exif
       - name: Build public preview
-        run: SITE_PREVIEW=true npm run build
+        env:
+          SITE_PREVIEW: "true"
+          GCAL_ICS_URL: ${{ vars.GCAL_ICS_URL }}
+          GCAL_LIVE_APPROVED: "false" # Change only after Cody replies "calendar approved".
+        run: npm run build
       - name: Verify exact Pages artifact
         run: node scripts/check-links.mjs --dist dist --preview
       - name: Upload checked Pages artifact

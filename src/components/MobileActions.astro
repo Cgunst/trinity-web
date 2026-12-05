@@ -1,0 +1,20 @@
+---
+import { brandInfo, siteUrl, type Brand } from '../lib/brand';
+import { SITE } from '../lib/site';
+import Icon from './Icon.astro';
+interface Props { brand: Brand }
+const { brand } = Astro.props;
+const church = brand === 'church';
+---
+<nav class="mobile-actions no-print" aria-label="Quick actions">
+  <a href={`tel:${SITE.phoneHref}`}><Icon name="phone" /> Call</a>
+  <a href={brandInfo[brand].directions}><Icon name="pin" /> Directions</a>
+  <a href={siteUrl(brand, church ? '/worship/' : '/rent/')}><Icon name={church ? 'clock' : 'door'} /> {church ? 'Times' : 'Rent'}</a>
+</nav>
+<script>
+  const actions = document.querySelector<HTMLElement>('.mobile-actions')!;
+  new ResizeObserver(() => {
+    const height = Math.ceil(actions.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--actions-offset', `${height ? height + 1 : 0}px`);
+  }).observe(actions);
+</script>

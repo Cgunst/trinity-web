@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+interface Props { labels: readonly string[] }
+const { labels } = Astro.props;
+const icons = ['door','calendar','people','heart'] as const;
+---
+<section class="landing-band pillar-band" aria-labelledby="pillar-title">
+  <div class="wrap">
+    <h2 id="pillar-title" class="landing-heading">Life at Trinity</h2>
+    <ul>{labels.map((label, i) => <li><Icon name={icons[i]} /><span>{label}</span></li>)}</ul>
+    <small class="copy-note">[[TODO: approve copy]]</small>
+  </div>
+</section>

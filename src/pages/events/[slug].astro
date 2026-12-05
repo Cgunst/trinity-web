@@ -1,25 +1,9 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import EventCard from '../../components/EventCard.astro';
+import EventDetail from '../../components/EventDetail.astro';
 import { getPublicEvents, type AnyEvent } from '../../lib/events';
-import { render } from 'astro:content';
-import { withBase } from '../../lib/site';
-
 export async function getStaticPaths() {
-  const events = await getPublicEvents();
-  return events.map((event) => ({ params: { slug: event.id }, props: { event } }));
+  return (await getPublicEvents()).map((event) => ({ params: { slug: event.id }, props: { event } }));
 }
-
 const { event } = Astro.props as { event: AnyEvent };
-const { Content } = await render(event);
-const { title, summary } = event.data;
 ---
-
-<BaseLayout title={title} description={summary} pathname={`/events/${event.id}/`} ogType="article">
-  <div class="wrap section prose">
-    <p><a href={withBase('/events/')}>← All events</a></p>
-    <EventCard event={event} detail>
-      <Content />
-    </EventCard>
-  </div>
-</BaseLayout>
+<EventDetail brand="church" {event} />

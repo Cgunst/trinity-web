@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteUrl, type Brand } from '../lib/brand';
+import ServiceTimes from '../components/ServiceTimes.astro';
+import { SITE } from '../lib/site';
+interface Props { brand: Brand }
+const { brand } = Astro.props;
+const pathname = siteUrl(brand, '/print/').slice(import.meta.env.BASE_URL.replace(/\/$/, '').length);
+---
+
+<BaseLayout brand={brand} title="Printable visit handout" description={brand === 'tcc' ? 'A one-page Community Center arrival handout.' : 'A one-page visit handout with the church address and office contact details.'} pathname={pathname}>
+  <article class="wrap section prose visit-handout">
+    <h1>{brand === 'tcc' ? 'Community Center visit handout' : 'Trinity visit handout'}</h1>
+    <p>{brand === 'tcc' ? 'Confirm arrival details with the office before leaving.' : 'Confirm service times and arrival details with the office before leaving.'}</p>
+    <p class="print-instructions no-print">Use your browser’s Print command to print this handout on US Letter paper.</p>
+
+    {brand === 'church' && <><h2>Church address</h2>
+    <address>{SITE.church.name}<br />{SITE.church.address}</address>
+
+    <h2>Service times</h2>
+    <ServiceTimes /></>}
+
+    <h2>Community Center directions</h2>
+    <p>The Community Center address, entrances, parking and accessible routes are not confirmed in this preview.</p>
+
+    <h2>Office contact</h2>
+    <p>Phone: {SITE.phone}<br />Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+  </article>
+</BaseLayout>
+
+<style>
+  .visit-handout address { font-style: normal; }
+  @page visit-handout { size: letter; margin: 0.55in; }
+  @media print {
+    :global(body:has(.visit-handout)) { page: visit-handout; }
+    .visit-handout { max-width: none; padding: 0; }
+    .visit-handout h1 { font-size: 22pt; }
+    .visit-handout h2 { font-size: 15pt; margin: 12pt 0 4pt; break-after: avoid; }
+    .visit-handout p { margin-block: 4pt; }
+  }
+</style>

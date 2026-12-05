@@ -18,6 +18,7 @@ beforeEach(() => {
   mkdirSync(join(root, 'src/pages'));
   symlinkSync(join(REPO, 'node_modules'), join(root, 'node_modules'), 'dir');
   copyFileSync(join(REPO, 'src/components/PhotoPlaceholder.astro'), join(root, 'src/PhotoPlaceholder.astro'));
+  copyFileSync(join(REPO, 'src/components/Icon.astro'), join(root, 'src/Icon.astro'));
   writeFileSync(join(root, 'package.json'), '{"name":"photo-fixture","type":"module"}');
   // Vite dependencies and Astro image cache stay outside the original checkout.
   writeFileSync(join(root, 'astro.config.mjs'), 'export default { cacheDir: "./cache/astro", vite: { cacheDir: "./cache/vite" } };');
@@ -49,6 +50,16 @@ describe('PhotoPlaceholder rendered by Astro', () => {
     const result = render({ alt });
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(/meaningful alt/i);
+  }, 60_000);
+
+  it('replaces a placeholder with Picture using the supplied reviewed slug alt text', async () => {
+    await photo(500);
+    writeFileSync(join(photos, 'chapel.alt.txt'), description + '\n');
+    const result = render({});
+    expect(result.status, result.stderr).toBe(0);
+    expect(html()).toMatch(/<picture\b/);
+    expect(html()).toContain(`alt="${description}"`);
+    expect(html()).not.toContain('[[PHOTO:');
   }, 60_000);
 
   it('refuses ambiguous slugs with differently formatted files', async () => {

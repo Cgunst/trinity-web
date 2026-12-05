@@ -1,12 +1,9 @@
 ---
-import EventList from '../_EventList.astro';
+import EventList from '../../../components/EventList.astro';
 import { CATEGORY_IDS, type EventCategory } from '../../../lib/events';
-
 export function getStaticPaths() {
   return CATEGORY_IDS.map((category) => ({ params: { category }, props: { category } }));
 }
-
 const { category } = Astro.props as { category: EventCategory };
 ---
-
-<EventList category={category} />
+<EventList brand="church" filter={category} />

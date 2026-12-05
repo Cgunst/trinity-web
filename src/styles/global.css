@@ -1,10 +1,11 @@
 @import './tokens.css';
+@import './chrome.css';
 
 /* Self-hosted fonts (no external font CDN calls) */
 @import '@fontsource/atkinson-hyperlegible/400.css';
 @import '@fontsource/atkinson-hyperlegible/400-italic.css';
 @import '@fontsource/atkinson-hyperlegible/700.css';
-@import '@fontsource/literata/400.css';
+@import '@fontsource/literata/400-italic.css';
 @import '@fontsource/literata/700.css';
 
 /* Metric-matched fallbacks: keep fallback metrics close to the real fonts so a
@@ -89,79 +90,6 @@ main { display: block; }
 }
 .skip-link:focus { left: var(--space-2); top: var(--space-2); }
 
-/* Header */
-.site-header {
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-}
-.site-header__inner {
-  max-width: 68rem;
-  margin: 0 auto;
-  padding: var(--space-2) var(--space-3);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-}
-.brand {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--color-text);
-  text-decoration: none;
-}
-.site-nav ul {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-}
-.site-nav a,
-.site-nav a:visited {
-  display: inline-block;
-  padding: 0.6rem 0.8rem;      /* >= 44px tap target with line-height */
-  min-height: var(--tap);
-  color: var(--color-text);
-  text-decoration: none;
-  border-radius: 6px;
-}
-.site-nav a:hover { background: var(--color-surface-alt); }
-.site-nav a[aria-current='page'] {
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.site-nav .nav-give a {
-  background: var(--color-primary);
-  color: var(--color-bg);
-  font-weight: 700;
-}
-.header-phone {
-  margin-left: auto;
-  font-weight: 700;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding: 0 0.5rem;
-}
-.site-header__inner > *, .site-nav li { min-inline-size: 0; max-inline-size: 100%; }
-
-/* Footer */
-.site-footer {
-  margin-top: var(--space-6);
-  border-top: 4px solid var(--color-primary);
-  background: var(--color-surface-alt);
-}
-.site-footer__inner {
-  max-width: 68rem;
-  margin: 0 auto;
-  padding: var(--space-4) var(--space-3);
-}
-.site-footer address { font-style: normal; }
-
 /* Layout helpers */
 .wrap { max-width: 68rem; margin: 0 auto; padding-inline: var(--space-3); }
 .wrap.prose { max-width: var(--measure); }
@@ -189,6 +117,9 @@ main { display: block; }
   min-height: var(--tap);
   padding: 0.7rem 1.2rem;
   border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  font-size: .9rem;
   background: var(--color-primary);
   color: var(--color-bg);
   font-weight: 700;
@@ -212,7 +143,7 @@ main { display: block; }
 
 /* Photo placeholder */
 .photo-ph {
-  background: repeating-linear-gradient(45deg, var(--color-surface-alt), var(--color-surface-alt) 12px, var(--color-surface) 12px, var(--color-surface) 24px);
+  background: radial-gradient(circle at 85% 15%, var(--color-surface) 1px, transparent 1.5px) 0 0 / 10px 10px, linear-gradient(150deg, var(--color-surface-alt), var(--color-surface));
   border: 1px dashed var(--color-border);
   border-radius: var(--radius);
   width: 100%;
@@ -399,7 +330,7 @@ th { background: var(--color-surface-alt); }
 /* Print */
 @media print {
   .site-header, .site-footer, .seasonal-banner, .btn-row, .event-filters, .skip-link, .no-print { display: none !important; }
-  :root {
+  html[data-brand] {
     color-scheme: light;
     --color-bg: #fff;
     --color-surface: #fff;

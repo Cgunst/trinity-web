@@ -1,21 +1,25 @@
 ---
 import '../styles/global.css';
-import { SITE, withBase, yearsSince1852 } from '../lib/site';
-import ServiceTimes from '../components/ServiceTimes.astro';
+import { SITE, withBase } from '../lib/site';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import CrossSiteBar from '../components/CrossSiteBar.astro';
+import MobileActions from '../components/MobileActions.astro';
+import { brandInfo, type Brand } from '../lib/brand';
 // Preload the two main weights so first paint uses the real fonts (no swap reflow).
 import atkinson400 from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2?url';
+import literataItalic from '@fontsource/literata/files/literata-latin-400-italic.woff2?url';
 import literata700 from '@fontsource/literata/files/literata-latin-700-normal.woff2?url';
 
 interface Props {
   title: string;
   description: string;
-  /** 'church' (default) or 'tcc' — sets JSON-LD and accent styling */
-  area?: 'church' | 'tcc';
+  brand: Brand;
   pathname?: string;
   ogType?: string;
 }
 
-const { title, description, area = 'church', pathname = '', ogType = 'website' } = Astro.props;
+const { title, description, brand, pathname = '', ogType = 'website' } = Astro.props;
 // `preview: true` in site.json keeps the prototype out of search engines.
 // CI quality gates override it (SITE_PREVIEW=false) so Lighthouse SEO measures
 // the production configuration; the deployed preview site stays noindexed.
@@ -23,12 +27,12 @@ const preview =
   SITE.preview === true &&
   (typeof process === 'undefined' || process.env.SITE_PREVIEW !== 'false');
 
-const fullTitle = `${title} | ${area === 'tcc' ? SITE.tcc.name : SITE.church.name}`;
+const fullTitle = `${title} | ${brandInfo[brand].name}`;
 const canonical = new URL(withBase(pathname), Astro.site);
 
 
 const jsonLd =
-  area === 'tcc'
+  brand === 'tcc'
     ? {
         '@context': 'https://schema.org',
         '@type': 'CivicStructure',
@@ -64,22 +68,12 @@ const todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago',
 const bannerActive =
   sb?.startDate && sb?.endDate && todayKey >= sb.startDate && todayKey <= sb.endDate;
 
-const nav = [
-  { href: '/visit/', label: 'Visit' },
-  { href: '/worship/', label: 'Worship' },
-  { href: '/events/', label: 'Events' },
-  { href: '/community-center/', label: 'Community Center' },
-  { href: '/about/', label: 'About' },
-  { href: '/give/', label: 'Give', give: true },
-];
-
-const currentPath = Astro.url.pathname;
-const isCurrent = (href: string) => currentPath.includes(href.replace(/\/$/, '')) && href !== '/';
+const landing = pathname === '/' || pathname === '/community-center/';
 const bannerHtmlActive = bannerActive === true;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-brand={brand}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -88,16 +82,17 @@ const bannerHtmlActive = bannerActive === true;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.toString()} />
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={SITE.church.name} />
+    <meta property="og:site_name" content={brandInfo[brand].name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.toString()} />
     <meta name="generator" content={Astro.generator} />
-    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={withBase(brand === 'tcc' ? '/favicon-tcc.svg' : '/favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} type="application/xml" />
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />
     <link rel="preload" as="font" type="font/woff2" crossorigin href={atkinson400} />
     <link rel="preload" as="font" type="font/woff2" crossorigin href={literata700} />
+    {landing && <link rel="preload" as="font" type="font/woff2" crossorigin href={literataItalic} />}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -114,55 +109,13 @@ const bannerHtmlActive = bannerActive === true;
       </div>
     )}
 
-    <header class="site-header">
-      <div class="site-header__inner">
-        <a class="brand" href={withBase('/')}>{SITE.church.name}</a>
-        <nav class="site-nav" aria-label="Main navigation">
-          <ul>
-            {nav.map((item) => (
-              <li class:list={[item.give && 'nav-give']}>
-                <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <a class="header-phone" href={`tel:${SITE.phoneHref}`}><span aria-hidden="true">📞</span> {SITE.phone}</a>
-      </div>
-    </header>
-
-    <main id="main">
+    {landing && <CrossSiteBar brand={brand} />}
+    <SiteHeader brand={brand} />
+    <main id="main" tabindex="-1">
       <slot />
     </main>
-
-    <footer class="site-footer">
-      <div class="site-footer__inner">
-        <div class="grid-2">
-          <div>
-            <h2>{SITE.church.name}</h2>
-            <address>
-              {SITE.church.address}<br />
-              <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a><br />
-              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-            </address>
-            <p><a href="https://www.wels.net/">Wisconsin Evangelical Lutheran Synod (WELS)</a></p>
-          </div>
-          <div>
-            <h3>Service times</h3>
-            <ServiceTimes />
-            <p>
-              <a href={withBase('/community-center/')}>{SITE.tcc.name}</a> — a gathering place for the Town of Herman and the Hartford area.
-            </p>
-          </div>
-        </div>
-        <p>
-          <a href={withBase('/contact/')}>Contact</a> ·
-          <a href={withBase('/privacy/')}>Privacy &amp; photo policy</a> ·
-          Serving Hartford and the Town of Herman since {SITE.foundedYear} ({yearsSince1852()} years).
-        </p>
-      </div>
-    </footer>
+    <SiteFooter brand={brand} preview={preview} />
+    <MobileActions brand={brand} />
 
     <script>
       // Seasonal banner client-side guard: if a stale build is served outside the

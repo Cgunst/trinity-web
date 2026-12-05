@@ -28,6 +28,35 @@
     "startDate": "2026-12-04",
     "endDate": "2027-01-31"
   },
+  "calendar": {
+    "icsUrl": "https://calendar.google.com/calendar/ical/trinity.lutheran.hartford%40gmail.com/public/basic.ics",
+    "webUrl": "https://calendar.google.com/calendar/embed?src=trinity.lutheran.hartford%40gmail.com&ctz=America%2FChicago",
+    "denylist": [
+      "private",
+      "reserved",
+      "rental",
+      "rentals",
+      "funeral",
+      "funerals",
+      "wedding",
+      "weddings",
+      "baptism",
+      "baptisms",
+      "closed",
+      "staff",
+      "council",
+      "elders",
+      "voters",
+      "board",
+      "committee",
+      "rehearsal",
+      "visitation",
+      "memorial",
+      "appointment",
+      "counseling",
+      "pantry"
+    ]
+  },
   "foundedYear": 1852,
   "foundedDate": "May 23, 1852"
 }
