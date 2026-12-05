@@ -27,7 +27,10 @@ import { readdirSync, readFileSync, statSync, writeFileSync, copyFileSync } from
 import { join, extname, basename } from 'node:path';
 import sharp from 'sharp';
 
-const INBOX = '/home/hermes/wo/trinity-photos-inbox';
+// Inbox location: the default is Cody's CT 103 machine. Override with
+// PHOTOS_INBOX=<dir> (tests and CI use a temp dir; the inbox is OUTSIDE the
+// repo and its originals are never committed).
+const INBOX = process.env.PHOTOS_INBOX || '/home/hermes/wo/trinity-photos-inbox';
 const DEST = 'src/assets/photos';
 const REJECT_EXT = new Set(['.heic', '.heif']);
 const IMG_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.tif', '.tiff']);

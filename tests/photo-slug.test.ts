@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const REPO = new URL('..', import.meta.url).pathname;
+const INBOX = mkdtempSync(join(tmpdir(), 'photo-inbox-'));
 let dir = '';
 
 /** Build a tiny clean JPEG/PNG via the repo's sharp. */
@@ -14,7 +15,11 @@ function makeImage(dest: string, format: 'jpeg' | 'png', alpha = false) {
 
 /** Import via the repo script. */
 function importPhoto(file: string, slug: string) {
-  return run('node', ['scripts/photos-import.mjs', file, slug], { cwd: REPO, stdio: 'pipe' }).toString();
+  return run('node', ['scripts/photos-import.mjs', file, slug], {
+    cwd: REPO,
+    stdio: 'pipe',
+    env: { ...process.env, PHOTOS_INBOX: INBOX },
+  }).toString();
 }
 
 /** Astro can't run in vitest here, so replicate the component's slug→file
@@ -37,8 +42,7 @@ afterAll(() => {
 describe('slug-based photo intake (extension-agnostic)', () => {
   it('imports a JPEG under its slug and resolves exactly one match', () => {
     dir = mkdtempSync(join(tmpdir(), 'slug-test-'));
-    const inbox = '/home/hermes/wo/trinity-photos-inbox';
-    mkdirSync(inbox, { recursive: true }); // CI runners don't have the inbox
+    const inbox = INBOX;
     makeImage(`${inbox}/slugtest.jpg`, 'jpeg');
     const out = importPhoto('slugtest.jpg', 'slugtest');
     expect(out).toContain('src/assets/photos/slugtest.jpg');
@@ -48,8 +52,7 @@ describe('slug-based photo intake (extension-agnostic)', () => {
   });
 
   it('imports a transparent PNG under .png (bytes match extension)', () => {
-    const inbox = '/home/hermes/wo/trinity-photos-inbox';
-    mkdirSync(inbox, { recursive: true });
+    const inbox = INBOX;
     makeImage(`${inbox}/slugpng.png`, 'png', true);
     importPhoto('slugpng.png', 'slugpng');
     const resolved = resolveSlug('slugpng');
@@ -58,8 +61,7 @@ describe('slug-based photo intake (extension-agnostic)', () => {
   });
 
   it('reports the conversion when a flat PNG becomes .jpg', () => {
-    const inbox = '/home/hermes/wo/trinity-photos-inbox';
-    mkdirSync(inbox, { recursive: true });
+    const inbox = INBOX;
     makeImage(`${inbox}/slugflat.png`, 'png');
     const out = importPhoto('slugflat.png', 'slugflat');
     expect(out).toContain('slugflat.jpg');
