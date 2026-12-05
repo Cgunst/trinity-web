@@ -1,0 +1,37 @@
+{
+  "church": {
+    "name": "Trinity Ev. Lutheran Church",
+    "affiliation": "Wisconsin Evangelical Lutheran Synod (WELS)",
+    "address": "W691 County Rd S, Hartford, WI 53027",
+    "addressUrl": "https://maps.google.com/?q=Trinity+Lutheran+Church+W691+County+Rd+S+Hartford+WI+53027"
+  },
+  "tcc": {
+    "name": "Trinity Community Center",
+    "address": "[[TODO: confirm TCC address / same campus?]]",
+    "hostNote": "Trinity Community Center is hosted by Trinity Ev. Lutheran Church (WELS)."
+  },
+  "phone": "262-525-1853",
+  "phoneHref": "+12625251853",
+  "email": "info@trinityhartfordwi.org",
+  "pastorEmail": "mgorte@trinityhartfordwi.org",
+  "facebook": "https://www.facebook.com/trinityhartford",
+  "youtube": {
+    "channel": "https://www.youtube.com/@TrinityHuilsburg",
+    "embedBase": "https://www.youtube-nocookie.com/embed",
+    "liveVideoId": "[[TODO: confirm live-stream video ID or channel embed]]"
+  },
+  "serviceTimes": [
+    { "day": "Sunday", "time": "8:00 AM", "what": "Worship", "confirm": true },
+    { "day": "Sunday", "time": "9:00 AM", "what": "Bible class", "confirm": true },
+    { "day": "Sunday", "time": "10:00 AM", "what": "Worship", "confirm": true },
+    { "day": "Sunday", "time": "11:00 AM", "what": "Bible class", "confirm": true }
+  ],
+  "seasonalBanner": {
+    "text": "Community Room Dedication — you're invited, mid-January 2027",
+    "link": "/community-center/",
+    "startDate": "2026-12-04",
+    "endDate": "2027-01-31"
+  },
+  "foundedYear": 1852,
+  "foundedDate": "May 23, 1852"
+}

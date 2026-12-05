@@ -1,0 +1,170 @@
+---
+import '../styles/global.css';
+import { SITE, withBase, yearsSince1852 } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** 'church' (default) or 'tcc' — sets JSON-LD and accent styling */
+  area?: 'church' | 'tcc';
+  pathname?: string;
+  ogType?: string;
+}
+
+const { title, description, area = 'church', pathname = '', ogType = 'website' } = Astro.props;
+
+const fullTitle = `${title} | ${area === 'tcc' ? SITE.tcc.name : SITE.church.name}`;
+const canonical = new URL(withBase(pathname), Astro.site);
+const baseUrl = Astro.site?.toString().replace(/\/$/, '');
+
+const jsonLd =
+  area === 'tcc'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'CivicStructure',
+        name: SITE.tcc.name,
+        description: description,
+        url: canonical.toString(),
+        telephone: SITE.phone,
+        // [[TODO: confirm TCC address / same campus?]]
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'W691 County Rd S',
+          addressLocality: 'Hartford',
+          addressRegion: 'WI',
+          postalCode: '53027',
+          addressCountry: 'US',
+        },
+        parentOrganization: { '@type': 'Church', name: SITE.church.name },
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'Church',
+        name: SITE.church.name,
+        description: description,
+        url: canonical.toString(),
+        telephone: SITE.phone,
+        email: SITE.email,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'W691 County Rd S',
+          addressLocality: 'Hartford',
+          addressRegion: 'WI',
+          postalCode: '53027',
+          addressCountry: 'US',
+        },
+        foundingDate: '1852',
+      };
+
+// Seasonal banner: hidden at build time when out of range…
+const today = new Date();
+const sb = SITE.seasonalBanner;
+const bannerActive =
+  sb?.startDate && sb?.endDate && today >= new Date(sb.startDate) && today <= new Date(`${sb.endDate}T23:59:59`);
+
+const nav = [
+  { href: '/visit/', label: 'Visit' },
+  { href: '/worship/', label: 'Worship' },
+  { href: '/events/', label: 'Events' },
+  { href: '/community-center/', label: 'Community Center' },
+  { href: '/about/', label: 'About' },
+  { href: '/give/', label: 'Give', give: true },
+];
+
+const currentPath = Astro.url.pathname;
+const isCurrent = (href: string) => currentPath.includes(href.replace(/\/$/, '')) && href !== '/';
+const bannerHtmlActive = bannerActive === true;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.toString()} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.church.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.toString()} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} type="application/xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    {bannerHtmlActive && sb && (
+      <div class="seasonal-banner" data-seasonal-banner data-start={sb.startDate} data-end={sb.endDate}>
+        <a href={withBase(sb.link)}>{sb.text}</a>
+      </div>
+    )}
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href={withBase('/')}>{SITE.church.name}</a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <ul>
+            {nav.map((item) => (
+              <li class:list={[item.give && 'nav-give']}>
+                <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <a class="header-phone" href={`tel:${SITE.phoneHref}`}>📞 {SITE.phone}</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <div class="grid-2">
+          <div>
+            <h2>{SITE.church.name}</h2>
+            <address>
+              {SITE.church.address}<br />
+              <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a><br />
+              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            </address>
+            <p><a href="https://www.wels.net/">Wisconsin Evangelical Lutheran Synod (WELS)</a></p>
+          </div>
+          <div>
+            <h3>Service times</h3>
+            <p class="times-big">
+              Sunday worship 8:00 &amp; 10:00 AM<br />
+              Sunday Bible class 9:00 &amp; 11:00 AM <span class="badge">[[TODO: confirm]]</span>
+            </p>
+            <p>
+              <a href={withBase('/community-center/')}>{SITE.tcc.name}</a> — a gathering place for the Town of Herman and the Hartford area.
+            </p>
+          </div>
+        </div>
+        <p>
+          <a href={withBase('/contact/')}>Contact</a> ·
+          <a href={withBase('/privacy/')}>Privacy &amp; photo policy</a> ·
+          Serving Hartford and the Town of Herman since {SITE.foundedYear} ({yearsSince1852()} years).
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      // Seasonal banner client-side guard: if a stale build is served outside the
+      // banner's date range, hide it. (Build-time check already removed it if old.)
+      const banner = document.querySelector<HTMLElement>('[data-seasonal-banner]');
+      if (banner) {
+        const start = new Date(banner.dataset.start!);
+        const end = new Date(`${banner.dataset.end!}T23:59:59`);
+        if (new Date() < start || new Date() > end) banner.remove();
+      }
+    </script>
+  </body>
+</html>

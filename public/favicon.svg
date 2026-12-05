@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Placeholder favicon: church window cross on deep green. [[TODO: replace with logo-derived icon]] -->
+  <rect width="64" height="64" rx="8" fill="#1f4a38"/>
+  <path d="M32 12v40M18 26h28" stroke="#faf7f2" stroke-width="8" stroke-linecap="round"/>
+</svg>

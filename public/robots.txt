@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cgunst.github.io/trinity-web/sitemap-index.xml
