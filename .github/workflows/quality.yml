@@ -33,13 +33,23 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
-      - name: Serve dist
+      # dist/ is flat but every page lives under the /trinity-web/ base path.
+      # Serve a parent dir with a symlink so URLs match production.
+      - name: Serve dist under base path
         run: |
-          npx http-server dist --silent --port 4321 &
+          mkdir ghroot && ln -s ../dist ghroot/trinity-web
+          npx http-server ghroot --silent --port 4321 &
           sleep 2
       - name: Run Lighthouse CI
         run: |
-          npx -y @lhci/cli@0.14.x autorun
+          set -o pipefail
+          npx -y @lhci/cli@0.14.x autorun 2>&1 | tee lhci.log || RESULT=fail
+          if [ "$RESULT" = "fail" ]; then
+            echo "### Lighthouse CI failed — last 60 lines" >> "$GITHUB_STEP_SUMMARY"
+            tail -60 lhci.log >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          grep -E "^http|performance|accessibility|best-practices|seo" lhci.log >> "$GITHUB_STEP_SUMMARY" || true
 
   accessibility:
     runs-on: ubuntu-latest
@@ -53,10 +63,27 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
-      - name: Serve dist
+      - name: Serve dist under base path
         run: |
-          npx http-server dist --silent --port 4321 &
+          mkdir ghroot && ln -s ../dist ghroot/trinity-web
+          npx http-server ghroot --silent --port 4321 &
           sleep 2
       - name: pa11y-ci over all pages
         run: |
-          npx -y pa11y-ci@3 --config .pa11yci.json
+          set -o pipefail
+          npx -y pa11y-ci@3 --config .pa11yci.json --json > pa11y.json 2> pa11y.log || RESULT=fail
+          if [ "$RESULT" = "fail" ]; then
+            echo "### pa11y-ci failed" >> "$GITHUB_STEP_SUMMARY"
+            tail -40 pa11y.log >> "$GITHUB_STEP_SUMMARY"
+            python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY" || true
+            import json
+            try:
+                d = json.load(open('pa11y.json'))
+                for r in d.get('results', d if isinstance(d, list) else []):
+                    for i in r.get('issues', [])[:6]:
+                        print(f"- `{r.get('pageUrl')}` {i.get('code')}: {i.get('message')}")
+            except Exception:
+                pass
+            PY
+            exit 1
+          fi
