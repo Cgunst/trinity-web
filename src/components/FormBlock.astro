@@ -21,51 +21,55 @@ const {
 } = Astro.props;
 
 // A live form only renders when a real endpoint is configured in site.json
-// (`forms: { "<id>": "https://..." }`). Until then we show a disabled notice
-// instead of a submit that posts nowhere.
+// (`forms: { "<id>": "https://..." }`). Until then we show a notice instead of
+// a submit that posts nowhere (and no <form> element, which would fail WCAG).
 const endpoint =
   action && !action.includes('TODO') ? action : (SITE.forms as Record<string, string> | undefined)?.[id];
 const live = typeof endpoint === 'string' && endpoint.startsWith('https://');
 ---
 
-<form method="POST" action={live ? endpoint : undefined} id={id} novalidate={undefined}>
-  <h2>{heading}</h2>
-  {description && <p>{description}</p>}
-  {live ? (
-    <>
-      {/* Honeypot — hidden from humans, catches bots */}
-      <div class="hp-field" aria-hidden="true">
-        <label for={`${id}-company`}>Company</label>
-        <input type="text" id={`${id}-company`} name="company" tabindex="-1" autocomplete="off" />
-      </div>
-      {fields.map((f) => (
-        <div class="form-field">
-          <label for={`${id}-${f.name}`}>
-            {f.label}
-            {f.required ? ' (required)' : ''}
-            {f.hint && <span class="hint"> — {f.hint}</span>}
-          </label>
-          {f.type === 'textarea' ? (
-            <textarea id={`${id}-${f.name}`} name={f.name} required={f.required} rows="5"></textarea>
-          ) : (
-            <input
-              type={(f.type || 'text') as 'text' | 'email' | 'tel' | 'date' | 'number'}
-              id={`${id}-${f.name}`}
-              name={f.name}
-              required={f.required}
-            />
-          )}
-        </div>
-      ))}
-      <button class="btn" type="submit">{submitLabel}</button>
-      {note && <p><small>{note}</small></p>}
-    </>
-  ) : (
+{!live && (
+  <div id={id}>
+    <h2>{heading}</h2>
+    {description && <p>{description}</p>}
     <p class="form-coming-soon">
       <strong>Online form coming soon.</strong> Until then, please call
       <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a> or email
       <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
       {note && <><br /><small>{note}</small></>}
     </p>
-  )}
-</form>
+  </div>
+)}
+
+{live && (
+  <form method="POST" action={endpoint} id={id} novalidate={undefined}>
+    <h2>{heading}</h2>
+    {description && <p>{description}</p>}
+    {/* Honeypot — hidden from humans, catches bots */}
+    <div class="hp-field" aria-hidden="true">
+      <label for={`${id}-company`}>Company</label>
+      <input type="text" id={`${id}-company`} name="company" tabindex="-1" autocomplete="off" />
+    </div>
+    {fields.map((f) => (
+      <div class="form-field">
+        <label for={`${id}-${f.name}`}>
+          {f.label}
+          {f.required ? ' (required)' : ''}
+          {f.hint && <span class="hint"> — {f.hint}</span>}
+        </label>
+        {f.type === 'textarea' ? (
+          <textarea id={`${id}-${f.name}`} name={f.name} required={f.required} rows="5"></textarea>
+        ) : (
+          <input
+            type={(f.type || 'text') as 'text' | 'email' | 'tel' | 'date' | 'number'}
+            id={`${id}-${f.name}`}
+            name={f.name}
+            required={f.required}
+          />
+        )}
+      </div>
+    ))}
+    <button class="btn" type="submit">{submitLabel}</button>
+    {note && <p><small>{note}</small></p>}
+  </form>
+)}
