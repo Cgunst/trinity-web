@@ -1,5 +1,6 @@
 ---
 id: playground
+nameConfirmed: false
 name: Playground
 roomNumber: ""
 capacityConfirmed: false

@@ -1,5 +1,6 @@
 ---
 id: cafeteria
+nameConfirmed: false
 name: Cafeteria
 roomNumber: "[[TODO: confirm room numbers]]"
 capacityConfirmed: false

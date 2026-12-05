@@ -23,9 +23,9 @@ const {
 // A live form only renders when a real endpoint is configured in site.json
 // (`forms: { "<id>": "https://..." }`). Until then we show a notice instead of
 // a submit that posts nowhere (and no <form> element, which would fail WCAG).
-const endpoint =
-  action && !action.includes('TODO') ? action : (SITE.forms as Record<string, string> | undefined)?.[id];
-const live = typeof endpoint === 'string' && endpoint.startsWith('https://');
+import { resolveEndpoint } from '../lib/forms';
+const endpoint = resolveEndpoint(id, SITE.forms as Record<string, string> | undefined, action);
+const live = endpoint !== null;
 ---
 
 {!live && (

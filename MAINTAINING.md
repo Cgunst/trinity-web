@@ -24,6 +24,54 @@ Body text shown on the event page.
 
 The `.ics` download, Google Calendar link, homepage "This week" strip, and `/events.ics` feed all update automatically. Past events drop off automatically at build; the nightly rebuild handles that without a content change.
 
+## Add a photo
+
+Photos live in `src/assets/photos/`. Pages reference them by file name:
+`<PhotoPlaceholder photo="chapel.jpg" alt="..." caption="..." />`
+
+1. Take the photo (phone is fine) and name it clearly: `chapel.jpg`,
+   `great-room.jpg`, `main-entrance.jpg`, `farmers-market.jpg`…
+2. Drop it into `src/assets/photos/`.
+3. Write real alt text (what a person who can't see it needs to know) and
+   pass it in the `alt` prop of that page's PhotoPlaceholder — **the build
+   fails if a photo file exists without alt text**.
+4. Commit. The site renders a responsive AVIF/WebP `<Picture>` automatically;
+   if the file doesn't exist yet, the neutral placeholder shows instead.
+5. EXIF safety: `scripts/strip-exif.mjs` runs in CI and strips/flags any EXIF
+   (GPS location, device info) in images under `src/assets/` and `public/`.
+   Locally: `npm run exif:strip` before committing, or `npm run exif` to check.
+
+## Switch the forms on (Formspree / Basin)
+
+The site has five forms: `visit-form`, `rent-form`, `prayer-form`,
+`contact-form`, `newsletter`. While unconfigured, each renders an accessible
+"Online form coming soon — call/email" notice (no dead submit button).
+
+1. Create a free account at [formspree.io](https://formspree.io) (or
+   [basin.io](https://usebasin.com)) and make one form per id above, named
+   e.g. "trinity-web visit-form".
+2. For **prayer-form**: in the form service, set the delivery/destination
+   email to **mgorte@trinityhartfordwi.org ONLY** — the prayer form must go
+   only to the pastor, never to a general inbox. State that on the form too.
+3. For each form, copy the endpoint URL (looks like
+   `https://formspree.io/f/xxxxxxx`) and paste it into `src/data/site.json`:
+
+   ```json
+   "forms": {
+     "visit-form": "https://formspree.io/f/xxxxxxx",
+     "rent-form": "https://formspree.io/f/yyyyyyy",
+     "prayer-form": "https://formspree.io/f/zzzzzzz",
+     "contact-form": "https://formspree.io/f/wwwwwww",
+     "newsletter": "https://formspree.io/f/vvvvvvv"
+   }
+   ```
+
+4. Endpoints must be `https://` — the build's unit tests prove a form renders
+   live only with an https endpoint (tests/forms.test.ts).
+5. Commit. Each form flips from the notice to the real form automatically.
+6. Anti-spam: the honeypot field (`company`) is already in every live form;
+   also enable Formspree/Basin's spam filter. No CAPTCHA (accessibility).
+
 ## Add a room
 
 Create `src/content/rooms/<id>.md`:
@@ -52,7 +100,7 @@ Either create a simple `src/pages/<name>.astro` copying the pattern of an existi
 
 Edit `seasonalBanner` in `src/data/site.json` (`text`, `link`, `startDate`, `endDate`). The banner auto-hides both at build time and in the browser once the end date passes — stale builds are safe.
 
-## Swap in the traced floor-plan SVG
+## Swap in the traced floor-plan SVG (see also docs/FLOORPLAN-HOWTO.md)
 
 `src/components/FloorPlan.astro` contains a placeholder plan. To replace it with a real traced drawing:
 

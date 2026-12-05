@@ -1,5 +1,6 @@
 ---
 id: community-room
+nameConfirmed: false
 name: Community Room
 roomNumber: "[[TODO: confirm room numbers]]"
 capacityConfirmed: false

@@ -1,5 +1,6 @@
 ---
 id: kitchen
+nameConfirmed: false
 name: Professional Kitchen
 roomNumber: "[[TODO: confirm room numbers]]"
 capacityConfirmed: false

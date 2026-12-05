@@ -20,7 +20,7 @@ const description =
           <h2><a href={withBase(`/community-center/spaces/${room.id}/`)} style="color:inherit;text-decoration:none;">{room.data.name}</a></h2>
           <p>{room.data.description}</p>
           <p class="meta">
-            {room.data.capacity ? `Capacity: about ${room.data.capacity}` : ''}
+            {room.data.capacityConfirmed && room.data.capacity ? `Capacity: about ${room.data.capacity} (posted)` : ''}{room.data.nameConfirmed ? '' : ' [[TODO: confirm room name]]'}
             {room.data.features.length ? ` · Features: ${room.data.features.join(', ')}` : ''}
           </p>
         </div>

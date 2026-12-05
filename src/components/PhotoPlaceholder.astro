@@ -1,15 +1,45 @@
 ---
+import { Picture } from 'astro:assets';
+
 interface Props {
   alt: string;
   caption: string;
   ratio?: string;
+  /** File name (e.g. "chapel.jpg") inside src/assets/photos/. Optional. */
+  photo?: string;
+  /** Photo is above the fold — eager-load it. Default: lazy. */
+  eager?: boolean;
 }
-const { alt, caption, ratio = '3 / 2' } = Astro.props;
+
+const { alt, caption, ratio = '3 / 2', photo, eager = false } = Astro.props;
+
+// Photos live in src/assets/photos/ and are referenced by file name.
+// When the named file exists we render a real responsive <Picture>; otherwise
+// the neutral placeholder. Alt text is mandatory either way.
+const modules = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/*', {
+  eager: true,
+});
+const found = photo ? modules[`/src/assets/photos/${photo}`]?.default : undefined;
+if (found && !alt?.trim()) {
+  throw new Error(`[photo] ${photo} exists but has no alt text — alt text is required.`);
+}
 ---
 
 <figure class="photo-ph" style={`aspect-ratio:${ratio}`}>
-  <div>
-    <p>{alt}</p>
-    <figcaption>[[PHOTO: {caption}]]</figcaption>
-  </div>
+  {found ? (
+    <Picture
+      src={found}
+      alt={alt}
+      formats={['avif', 'webp']}
+      width={found.width}
+      height={found.height}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  ) : (
+    <div>
+      <p>{alt}</p>
+      <figcaption>[[PHOTO: {caption}{photo ? ` — file: src/assets/photos/${photo}` : ''}]]</figcaption>
+    </div>
+  )}
 </figure>

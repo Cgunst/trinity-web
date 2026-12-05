@@ -8,9 +8,33 @@
 import { getCollection } from 'astro:content';
 const rooms = (await getCollection('rooms')).sort((a, b) => a.data.name.localeCompare(b.data.name));
 const mapIds = rooms.map((r) => r.data.mapId).filter(Boolean);
+
+// Intake: a traced real floor plan can be dropped in at src/assets/floorplan.svg.
+// Convention (see docs/FLOORPLAN-HOWTO.md and MAINTAINING.md): room blocks carry
+// id="room-<mapId>". If the file exists we use it; otherwise the placeholder below.
+const tracedModules = import.meta.glob<string>('/src/assets/floorplan.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const tracedRaw = tracedModules['/src/assets/floorplan.svg'];
+
+// Make a traced SVG interactive the same way the placeholder is: every room block
+// gets data-room, role="button", tabindex and an aria-label derived from content.
+function augmentTraced(svg: string): string {
+  let out = svg;
+  for (const room of rooms) {
+    const mid = room.data.mapId;
+    if (!mid || !out.includes(`id="room-${mid}"`)) continue;
+    out = out.replace(new RegExp(`id="room-${mid}"`), `id="room-${mid}" data-room="${mid}" role="button" tabindex="0" aria-label="${room.data.name.replace(/"/g, '&quot;')}"`);
+  }
+  return out;
+}
+const tracedSvg = tracedRaw ? augmentTraced(tracedRaw) : undefined;
 ---
 
 <div id="floorplan" data-room-ids={JSON.stringify(mapIds)}>
+  {tracedSvg ? <Fragment set:html={tracedSvg} /> : (
   <svg
     viewBox="0 0 900 560"
     xmlns="http://www.w3.org/2000/svg"
@@ -98,6 +122,7 @@ const mapIds = rooms.map((r) => r.data.mapId).filter(Boolean);
       <path d="M 300 50 L 300 460 L 830 460"></path>
     </g>
   </svg>
+  )}
 </div>
 
 <map-panel-template hidden></map-panel-template>

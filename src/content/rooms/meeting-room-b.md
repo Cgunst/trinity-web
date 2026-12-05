@@ -1,5 +1,6 @@
 ---
 id: meeting-room-b
+nameConfirmed: false
 name: "[[TODO: confirm room name]]"
 roomNumber: "[[TODO: confirm room numbers]]"
 capacityConfirmed: false

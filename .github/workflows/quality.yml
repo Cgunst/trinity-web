@@ -29,6 +29,8 @@ jobs:
           SITE_PREVIEW: 'false'
       - name: Internal link check (base path respected)
         run: node scripts/check-links.mjs
+      - name: EXIF guard (no GPS/device metadata in images)
+        run: node scripts/strip-exif.mjs
 
   lighthouse:
     runs-on: ubuntu-latest

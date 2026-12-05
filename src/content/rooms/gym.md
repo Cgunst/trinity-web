@@ -1,5 +1,6 @@
 ---
 id: gym
+nameConfirmed: false
 name: Gymnasium
 roomNumber: "[[TODO: confirm room numbers]]"
 capacityConfirmed: false

@@ -86,6 +86,8 @@ const rooms = defineCollection({
   schema: z.object({
     id: z.string(),
     name: z.string(),
+    /** Room names are draft until Cody confirms them from the building. */
+    nameConfirmed: z.boolean().optional(),
     roomNumber: z.string().optional(),
     building: z.string().default('Trinity Community Center'),
     capacity: z.number().optional(),

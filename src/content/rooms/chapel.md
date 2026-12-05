@@ -1,5 +1,6 @@
 ---
 id: chapel
+nameConfirmed: false
 name: Chapel
 roomNumber: "[[TODO: confirm room numbers]]"
 capacityConfirmed: false
