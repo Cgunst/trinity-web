@@ -1,4 +1,5 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { centralDateKey } from './site';
 
 /** Normalized event shape shared by Markdown and Google Calendar events. */
 export interface NormalizedEvent {
@@ -46,7 +47,9 @@ export async function getEvent(slug: string) {
 }
 
 export function eventDateKey(e: AnyEvent): string {
-  return new Date(e.data.start).toISOString().slice(0, 10);
+  // Group by the America/Chicago calendar date, not UTC — a 7 PM Central event
+  // is on the same local day, even though its UTC instant is the next day.
+  return centralDateKey(e.data.start);
 }
 
 export function groupByDate(events: AnyEvent[]): Array<[string, AnyEvent[]]> {

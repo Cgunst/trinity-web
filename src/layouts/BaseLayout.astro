@@ -61,10 +61,10 @@ const jsonLd =
       };
 
 // Seasonal banner: hidden at build time when out of range…
-const today = new Date();
 const sb = SITE.seasonalBanner;
+const todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const bannerActive =
-  sb?.startDate && sb?.endDate && today >= new Date(sb.startDate) && today <= new Date(`${sb.endDate}T23:59:59`);
+  sb?.startDate && sb?.endDate && todayKey >= sb.startDate && todayKey <= sb.endDate;
 
 const nav = [
   { href: '/visit/', label: 'Visit' },
@@ -130,7 +130,7 @@ const bannerHtmlActive = bannerActive === true;
             ))}
           </ul>
         </nav>
-        <a class="header-phone" href={`tel:${SITE.phoneHref}`}>📞 {SITE.phone}</a>
+        <a class="header-phone" href={`tel:${SITE.phoneHref}`}><span aria-hidden="true">📞</span> {SITE.phone}</a>
       </div>
     </header>
 
@@ -174,9 +174,9 @@ const bannerHtmlActive = bannerActive === true;
       // banner's date range, hide it. (Build-time check already removed it if old.)
       const banner = document.querySelector<HTMLElement>('[data-seasonal-banner]');
       if (banner) {
-        const start = new Date(banner.dataset.start!);
-        const end = new Date(`${banner.dataset.end!}T23:59:59`);
-        if (new Date() < start || new Date() > end) banner.remove();
+        const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' });
+        const todayKey = fmt.format(new Date());
+        if (todayKey < banner.dataset.start! || todayKey > banner.dataset.end!) banner.remove();
       }
     </script>
   </body>

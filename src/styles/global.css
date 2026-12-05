@@ -355,6 +355,14 @@ th { background: var(--color-surface-alt); }
 }
 [data-category] { }
 
+/* Form placeholder state (rendered while the form endpoint is unconfigured) */
+.form-coming-soon {
+  background: var(--color-surface-alt);
+  border: 1px dashed var(--color-border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
 /* Print */
 @media print {
   .site-header, .site-footer, .btn-row, .event-filters, .map-toggles, .skip-link, .no-print { display: none !important; }

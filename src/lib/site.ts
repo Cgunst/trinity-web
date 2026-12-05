@@ -14,6 +14,17 @@ export function yearsSince1852(): number {
   return new Date().getFullYear() - 1852;
 }
 
+/** Calendar date (YYYY-MM-DD) of an instant in America/Chicago. */
+export function centralDateKey(iso: string | Date): string {
+  const d = typeof iso === 'string' ? new Date(iso) : iso;
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Chicago',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d);
+}
+
 export function formatDate(iso: string | Date): string {
   const d = typeof iso === 'string' ? new Date(`${iso.slice(0, 10)}T12:00:00`) : iso;
   return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Chicago' });
