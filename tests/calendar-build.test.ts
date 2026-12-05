@@ -92,12 +92,13 @@ it('builds the exact synthetic Google occurrences and falls back atomically on m
     ['blank-redacted@example.test', '2027-03-08T19:00:00.000Z'],
     ['class-private@example.test', '2027-03-08T20:00:00.000Z'],
     ['class-confidential@example.test', '2027-03-08T21:00:00.000Z'],
+    ['circuit-test@example.test', '2027-03-08T23:00:00.000Z'],
     ['override-privacy@example.test', '2027-03-16T17:00:00.000Z'],
   ].map((key) => `gcal-${createHash('sha256').update(JSON.stringify(key)).digest('hex').slice(0, 32)}`);
   expect(documents.filter((path) => suppressed.some((id) => path.includes(id)))).toEqual([]);
   expect(documents.some((path) => path.includes('redacted-markdown-fallback'))).toBe(false);
   for (const doc of documents.filter((path) => /\.(html|ics|xml)$/.test(path))) {
-    expect(file(doc), doc).not.toMatch(/Fixture Private Rental|Fixture unpublished|Fixture redacted|\bbusy\b/i);
+    expect(file(doc), doc).not.toMatch(/Fixture Private Rental|Fixture Circuit Meeting|Fixture unpublished|Fixture redacted|\bbusy\b/i);
     expect(suppressed.some((id) => file(doc).includes(id)), doc).toBe(false);
   }
   const uids = imported.map((item) => item.match(/UID:(.*)/)?.[1]);
