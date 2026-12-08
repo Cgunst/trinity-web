@@ -9,7 +9,7 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 | 1 | Naming: "Huilsburg" vs "Hartford" across site, and the YouTube handle @TrinityHuilsburg — keep, change, or both-with-redirect | Plan §2 note; affects every page's name usage and the YouTube link | Council |
 | 2 | Photo & consent policy: what we may photograph/publish; rules for minors; pantry/counseling areas off-limits | Needed before the photo walk produces real images | Council |
 | 3 | Tenant directory approvals: which groups agree to be listed, with what contact info | Each tenant's permission required; currently all unlisted | Council / each tenant |
-| 4 | Rental policy: what we may publish (rules, rates?), and who receives inquiry form messages | /community-center/rent/ shows the form; endpoint pending too | Property Use Committee |
+| 4 | Rental policy: what we may publish (rules, rates?), and who receives inquiry form messages | /community-center/rent/ shows an “Online form coming soon” notice (no live form until the office approves an endpoint) | Property Use Committee |
 | 5 | Domain & Wix account ownership: who owns trinityhartfordwi.org registration and the Wix subscription, and who can authorize the Phase 5 cutover | Email (info@/mgorte@) must keep working — MX records checked before DNS changes (docs/CUTOVER.md) | Council / treasurer |
 | 6 | Final website approval: who signs off before the noindex preview flips to the live site | Plan §10 question 1 | Council (+ Pastor for doctrinal pages) |
 
@@ -21,7 +21,7 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 - [ ] "What to expect" first-visit description (`/visit/`)
 - [ ] Kids/Sunday school details in FAQ (`/visit/`)
 - [ ] Whether Saturday chapel service at TCC is still held, and times (`site.json`-adjacent copy, `/worship/`, chapel room)
-- [ ] Pastor Gorte: confirm Sunday worship (8:00 &amp; 10:00 AM) and Bible class (9:00 &amp; 11:00 AM), plus who should attend and first-visit guidance. These times come from Trinity’s current official website (`https://www.trinityhartfordwi.org/`), as supplied by Cody. The shared service-times block labels them as being confirmed; they are not calendar entries or structured data.
+- [ ] Pastor Gorte: confirm Sunday worship (8:00 &amp; 10:00 AM) and Bible class (9:00 &amp; 11:00 AM), plus who should attend and first-visit guidance. These times come from Trinity’s current official website (`https://www.trinityhartfordwi.org/`), as supplied by Cody. The shared service-times block labels them “From our current website — being confirmed”; they are not calendar entries or structured data.
 - [ ] Current Bible study topics and groups (`/connect/`)
 - [ ] Pastor bio rewrite (keep facts, add start year) (`/about/pastor/`)
 - [ ] Pastor welcome text/video for homepage

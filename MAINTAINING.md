@@ -35,7 +35,7 @@ summary: "Approved public description goes here."
 - The importer skips events with a blank title, a title that is exactly `Busy` (case-insensitive), or a `PRIVATE` or `CONFIDENTIAL` classification. No marker overrides this. Update or remove any independently published Markdown copy too; changing Google visibility cannot take down that copy when the feed is unavailable.
 - Keep private rentals, names, phone numbers, private ceremonies and internal business on a **separate private calendar**. The raw Google calendar and web link are both public; this site cannot make Google entries private. Ask Cody to review the private survey and report `calendar approved` before setting up publication.
 - The importer normally publishes only the title, dates/times, all-day flag and public location. A standalone `#public-details` in the title or description opts that description in. Use it only after reviewing the whole description. `#public` overrides a denylisted **title**, not private/confidential status or cancellations. Add `[TCC]` or `#tcc` to show a record on the Community Center side. Untagged Google events go to Church, even if their location is the Community Center. Keywords affect category filters only. Markers are case-insensitive, separated by spaces, and stripped from displayed text. The title denylist is editable in `src/data/site.json` under `calendar.denylist`.
-- The calendar hides exact matches from `calendar.hideAllDayTitles` only when Google marks the event all-day. A timed holiday entry still appears. Date-only services and worship display **Time to be announced** and keep a date-only calendar download; add the verified time in Google Calendar when known. `calendar.locationAliases` standardizes matching address fragments for display without changing the event’s side. Duplicate imports with the same displayed title, start, and normalized location keep the lowest stable occurrence ID. Fix duplicates at the source.
+- The calendar hides exact matches from `calendar.hideAllDayTitles` only when Google marks the event all-day. A timed holiday entry still appears. Date-only services and worship display **Time to be announced** and keep a date-only calendar download; add the verified time in Google Calendar when known. `calendar.locationAliases` standardizes matching address fragments for display without changing the event’s side. Each alias is `{ display, confirmed }`: until the office confirms an address, keep `confirmed: false` and `display` a bare venue name (no street number or city) — pages then append “(address being confirmed)” and ICS LOCATION stays the bare venue. `check-facts` enforces this. Duplicate imports with the same displayed title, start, and normalized location keep the lowest stable occurrence ID. Fix duplicates at the source.
 - To enrich a Google series, add `googleUid: "the-exact-ICS-UID"` to one approved public Markdown event. Its public summary, confirmed room and confirmed entrance can enrich every occurrence. Do not commit private or unapproved content. Keep `dateConfirmed: false` and omit dates unless Markdown is intentionally an independent fallback. A separately confirmed Markdown event can still work when the feed has no matching occurrences, unless Google explicitly redacted that UID.
 - **After approval only:** `Cgunst/trinity-web` → **Settings** → **Secrets and variables** → **Actions** → **Variables** → **New repository variable**. Name: `GCAL_ICS_URL`. Value: `https://calendar.google.com/calendar/ical/trinity.lutheran.hartford%40gmail.com/public/basic.ics`. Select **Add variable**. Do not use a secret. The maintainer then changes `GCAL_LIVE_APPROVED` in `.github/workflows/deploy.yml` to `true` in a separately authorized deploy. The same workflow handles nightly refresh. Roll back by setting the checked-in gate back to `false` and deploying. Never enable the gate for fixture verification.
 
@@ -51,6 +51,26 @@ summary: "Approved public description goes here."
 - Five general slots (`visit-form`, `rental-form`, `contact-form`, `mailing-list-form`, `vendor-form`) support approved `https://formspree.io/f/<id>` endpoints. All remain off until the office approves the service, verifies destinations and approves the privacy/retention wording. No secrets or test messages in this repo. For general inquiries only; do not solicit sensitive material. The separate prayer slot is intentionally disabled even with a generic endpoint. A future pastor-only process requires explicit routing verification and approval by Pastor Gorte and Cody, never the general inbox.
 - Only list groups that have explicitly agreed to the exact public details. Never publish their private data or any client info even if a listing is off. Before publishing room name, number, features, accessibility or posted limits, get specific on-site confirmation. See [floor-plan intake](docs/FLOORPLAN-HOWTO.md).
 - Pending visitor information goes in `CONTENT-TODO.md` with an owner. Confirmed service times are wired through `src/components/ServiceTimes.astro`, not repeated as unaudited copy. Doctrine and liturgy must be pasted verbatim from Pastor Gorte’s writing/approval or shown as TODOs. Use `src/data/site.json` for shared contacts, preview and seasonal display settings; dates control banner display, not confirmation of an event. When JavaScript is available, a fresh page load also hides an out-of-window banner; an already-open or JS-disabled page may require a reload/new build.
+
+## Local gate quickstart
+
+```bash
+npm ci
+SITE_PREVIEW=false npm run check    # astro check
+npm run facts                       # truthfulness gates (incl. banner/title/alias rules)
+npm test                            # vitest suites
+npm run exif                        # photo metadata check
+SITE_PREVIEW=false npm run build && npm run links
+npm run build && node scripts/check-links.mjs --dist dist --preview
+# Browser gates (pa11y, print, Lighthouse) need a working Chromium:
+#   CHROME_PATH     -> scripts/pa11y-config.mjs and Lighthouse
+#   CHROMIUM_PATH   -> scripts/print-check.mjs and tests/*-browser.mjs (Playwright)
+# On CT 103 the Playwright Chromium works with LD_LIBRARY_PATH pointing at
+# ~/.local/chromium-libs/usr/lib/x86_64-linux-gnu (userspace libcups/cairo/pango;
+# system packages may be missing). Node --test tests/map-browser.mjs
+# tests/print-browser.mjs tests/landing-browser.mjs covers map/print/landing;
+# `npx -y @lhci/cli@0.14.x autorun` runs the same mobile median-of-three gate as CI.
+```
 
 ## Maintainer verification and publication
 

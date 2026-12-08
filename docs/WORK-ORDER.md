@@ -1,5 +1,7 @@
 # Hermes Agent Prompt — Trinity Website Prototype (Phase 1–2)
 
+> **Archived Phase 1–2 prompt (2026-12-04).** Superseded 2026-12-05 in part: the Google Calendar feed is now live (`docs/DECISIONS.md` rows 25 and c27eabe; deploy workflow gate `GCAL_LIVE_APPROVED`), and the project is in Phase 3+. `MAINTAINING.md` and `docs/DECISIONS.md` are the current mechanics sources; "Google Calendar import is deferred" below no longer applies.
+
 > Copy everything below the line into Hermes. Attach or place `TCC-Website-Plan.md` in the repo root as `docs/PLAN.md` first — it is the source of truth.
 
 ---
