@@ -65,9 +65,16 @@ npm run build && node scripts/check-links.mjs --dist dist --preview
 # Browser gates (pa11y, print, Lighthouse) need a working Chromium:
 #   CHROME_PATH     -> scripts/pa11y-config.mjs and Lighthouse
 #   CHROMIUM_PATH   -> scripts/print-check.mjs and tests/*-browser.mjs (Playwright)
-# On CT 103 the Playwright Chromium works with LD_LIBRARY_PATH pointing at
-# ~/.local/chromium-libs/usr/lib/x86_64-linux-gnu (userspace libcups/cairo/pango;
-# system packages may be missing). Node --test tests/map-browser.mjs
+# On a fresh Debian 13 (trixie) container, install Chromium's system deps once:
+#   apt-get install -y libcups2t64 libcairo2 libpango-1.0-0 libpangocairo-1.0-0 \
+#     libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 \
+#     libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libxkbcommon0 \
+#     libasound2 fonts-liberation fonts-dejavu-core
+# (trixie has no plain libcups2 - use libcups2t64; the font packages are NOT
+# optional: with zero system fonts Chromium crashes on any text page.)
+# No Chrome/Chromium system package is installed here; CHROME_PATH points at
+# Playwright's download: ~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome.
+# Node --test tests/map-browser.mjs
 # tests/print-browser.mjs tests/landing-browser.mjs covers map/print/landing;
 # `npx -y @lhci/cli@0.14.x autorun` runs the same mobile median-of-three gate as CI.
 ```
