@@ -40,10 +40,15 @@ jobs:
           fi
       - name: Mobile Lighthouse (three runs, median thresholds)
         run: |
-          if npx -y @lhci/cli@0.14.x autorun > lhci.log 2>&1; then
-            python3 scripts/lhci_scores.py
-          else
-            python3 scripts/lhci_scores.py || true
-            tail -30 lhci.log
-            exit 1
-          fi
+          run_lhci() {
+            if npx -y @lhci/cli@0.14.x autorun > lhci.log 2>&1; then
+              python3 scripts/lhci_scores.py
+            else
+              python3 scripts/lhci_scores.py || true
+              tail -30 lhci.log
+              return 1
+            fi
+          }
+          # One automatic retry: shared-runner flakes (Chrome startup, throttling
+          # hiccups) failed nightlies at this step. Same thresholds, never lowered.
+          run_lhci || { echo "Lighthouse failed once — retrying once (runner flake guard)"; run_lhci; }
