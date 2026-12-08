@@ -13,6 +13,7 @@ export interface GoogleOccurrence {
   end?: string;
   allDay: boolean;
   location?: string;
+  locationUnconfirmed?: boolean;
   summary: string;
   category: EventCategory;
   brand: Brand;
@@ -43,12 +44,15 @@ const titleKey = (value: string) => value.normalize('NFKC').toLowerCase().trim()
 const locationKey = (value: string) => titleKey(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const hiddenAllDay = new Set(SITE.calendar.hideAllDayTitles.map(titleKey));
 const locationAliases = Object.entries(SITE.calendar.locationAliases)
-  .map(([fragment, display]) => [locationKey(fragment), display] as const)
+  .map(([fragment, alias]) => [locationKey(fragment), alias] as const)
   .sort(([a], [b]) => b.length - a.length);
-function displayLocation(value: string): string | undefined {
-  if (!value || personalContact.test(value)) return undefined;
+/** Canonical venue for display (pages) and ICS LOCATION. Unconfirmed addresses are withheld. */
+export function displayLocation(value: string): { location?: string; locationUnconfirmed: boolean } {
+  if (!value || personalContact.test(value)) return { location: undefined, locationUnconfirmed: false };
   const normalized = ` ${locationKey(value)} `;
-  return locationAliases.find(([fragment]) => fragment && normalized.includes(` ${fragment} `))?.[1] ?? value;
+  const match = locationAliases.find(([fragment]) => fragment && normalized.includes(` ${fragment} `));
+  if (!match) return { location: value, locationUnconfirmed: false };
+  return { location: match[1].display, locationUnconfirmed: !match[1].confirmed };
 }
 function category(title: string, tcc: boolean): EventCategory {
   if (/\b(market|farmers? market)\b/i.test(title)) return 'market';
@@ -167,8 +171,9 @@ export function parseGoogleCalendar(source: string, now = new Date(), audit?: Ca
     const brand = explicitTcc ? 'tcc' : 'church';
     const summary = marks.includes('#public-details') && !personalContact.test(desc) ? stripMarkers(desc) : '';
     const id = `gcal-${createHash('sha256').update(JSON.stringify([uid, validTime(original)])).digest('hex').slice(0, 32)}`;
+    const venue = displayLocation(location);
     results.set(id, { id, uid, title: publicTitle, start: startIso, end: endIso, allDay: start.isDate, summary,
-      location: displayLocation(location), category: cat, brand });
+      location: venue.location, locationUnconfirmed: venue.locationUnconfirmed, category: cat, brand });
   }
   const endOf = (component: Component, start: Time, master?: Component) => {
     // DTEND is an exact instant for timed events; DURATION can express nominal

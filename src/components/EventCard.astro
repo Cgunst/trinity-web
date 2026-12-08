@@ -43,7 +43,7 @@ const communityEvent = data.category === 'community' || data.category === 'group
   </p>
   {room?.data.nameConfirmed && <p class="meta">Room: <a href={withBase(`/community-center/spaces/${room.id}/`)}>{room.data.name}</a></p>}
   {data.entrance && data.entranceConfirmed && !data.sample && <p class="meta">Door: {data.entrance}</p>}
-  {event.location && <p class="meta">Location: {event.location}</p>}
+  {event.location && <p class="meta">Location: {event.location}{event.locationUnconfirmed && ' (address being confirmed)'}</p>}
   {data.summary && <p>{data.summary}</p>}
   {detail && <div class="prose"><slot /></div>}
   {download && (

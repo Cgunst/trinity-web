@@ -5,6 +5,10 @@
  *  1. A sample event must not claim dateConfirmed: true (sample ⇒ unconfirmed).
  *  2. An event with an `entrance` must have `entranceConfirmed: true`.
  *  3. A room with a `capacity` must have `capacityConfirmed: true`.
+ *  4. Banner text and content titles/summaries (which reach <title>, meta
+ *     description and ICS fields) must never contain a raw [[TODO marker.
+ *  5. calendar.locationAliases entries are { display, confirmed }; an
+ *     unconfirmed alias must be a bare venue name — no street number, no city.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -91,6 +95,37 @@ if (existsSync(svgPath)) {
     if (id.startsWith('room-') && !mapIds.has(id.slice(5))) {
       errors.push(`floorplan.svg: id "${id}" has no matching room in src/content/rooms`);
     }
+  }
+}
+
+// Truthfulness guardrails on visitor-visible machine data.
+const site = JSON.parse(readFileSync('src/data/site.json', 'utf8'));
+const todoMarker = '[[TODO';
+const banner = site.seasonalBanner;
+if (banner?.text?.includes(todoMarker)) {
+  errors.push('site.json seasonalBanner.text contains a raw [[TODO marker — visitors would see it');
+}
+const titleFields = (f, fm, label) => {
+  for (const field of ['title', 'summary', 'name']) {
+    if (typeof fm[field] === 'string' && fm[field].includes(todoMarker)) {
+      errors.push(`${f}: ${label} ${field} contains a raw ${todoMarker} marker (reaches titles, meta descriptions, calendar fields)`);
+    }
+  }
+};
+for (const dir of ['src/content/events', 'src/content/rooms', 'src/content/tenants', 'src/content/pages']) {
+  if (!existsSync(dir)) continue;
+  for (const f of readdirSync(dir)) {
+    if (!f.endsWith('.md')) continue;
+    titleFields(f, parseFrontmatter(readFileSync(join(dir, f), 'utf8')), dir.split('/').pop());
+  }
+}
+for (const [fragment, alias] of Object.entries(site.calendar.locationAliases ?? {})) {
+  if (!alias || typeof alias !== 'object' || typeof alias.display !== 'string' || typeof alias.confirmed !== 'boolean') {
+    errors.push(`locationAliases["${fragment}"]: must be { display, confirmed } with a string display and boolean confirmed`);
+    continue;
+  }
+  if (!alias.confirmed && (/\d/.test(alias.display) || alias.display.includes(','))) {
+    errors.push(`locationAliases["${fragment}"]: unconfirmed venue must be a bare name without street number or city (got "${alias.display}")`);
   }
 }
 
