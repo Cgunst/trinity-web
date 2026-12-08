@@ -4,12 +4,13 @@ import EventCard from './EventCard.astro';
 import { getAllEvents, eventInBrand, groupByDate, isCalendarEvent, CATEGORY_IDS, CATEGORY_LABELS, EVENT_FEED_PATH, type EventCategory } from '../lib/events';
 import { formatDate, withBase } from '../lib/site';
 import { googleWebCalendar, liveCalendarEnabled } from '../lib/gcal';
-import { brandInfo, siteUrl, type Brand } from '../lib/brand';
+import { brandInfo, otherBrand, siteUrl, type Brand } from '../lib/brand';
 
 interface Props { brand: Brand; filter?: EventCategory | 'all' }
 const { brand, filter } = Astro.props;
 const events = await getAllEvents();
-const scope = (brand === 'tcc' || !filter) ? events.filter((event) => eventInBrand(event, brand)) : events;
+// Brand scoping: every list route shows only its own brand's events (docs/DECISIONS.md).
+const scope = events.filter((event) => eventInBrand(event, brand));
 const grouped = groupByDate(scope.filter((event) => !filter || filter === 'all' || event.data.category === filter));
 const categoryPath = (cat: EventCategory) => `/events/category/${cat}/`;
 const filterPath = filter === 'all' ? '/events/all/' : filter ? categoryPath(filter) : '/events/';
@@ -30,5 +31,8 @@ const title = filter === 'all' ? 'All events' : filter ? `${CATEGORY_LABELS[filt
     </nav>
     {grouped.length === 0 && <p>No upcoming events listed. Check back soon.</p>}
     {grouped.map(([date, dayEvents]) => <section class="event-group"><h2>{date ? formatDate(date) : 'Dates not confirmed'}</h2>{dayEvents.map((event) => <EventCard {event} {brand} />)}</section>)}
+    <p class="cross-brand-list">
+      <a href={siteUrl(otherBrand(brand), '/events/')}>See {brandInfo[otherBrand(brand)].crossLabel} events →</a>
+    </p>
   </div>
 </BaseLayout>

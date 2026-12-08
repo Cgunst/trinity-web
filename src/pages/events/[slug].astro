@@ -1,8 +1,8 @@
 ---
 import EventDetail from '../../components/EventDetail.astro';
-import { getPublicEvents, type AnyEvent } from '../../lib/events';
+import { getPublicEvents, eventInBrand, type AnyEvent } from '../../lib/events';
 export async function getStaticPaths() {
-  return (await getPublicEvents()).map((event) => ({ params: { slug: event.id }, props: { event } }));
+  return (await getPublicEvents()).filter((event) => eventInBrand(event, 'church')).map((event) => ({ params: { slug: event.id }, props: { event } }));
 }
 const { event } = Astro.props as { event: AnyEvent };
 ---

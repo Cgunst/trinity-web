@@ -6,7 +6,7 @@ import { formatDate, isDuringChicagoWeek, isUpcomingSchedule, scheduleStartDay }
 export { CATEGORY_LABELS } from './site';
 
 type MarkdownEvent = CollectionEntry<'events'>;
-export type AnyEvent = MarkdownEvent & { imported?: true; location?: string; enrichment?: MarkdownEvent };
+export type AnyEvent = MarkdownEvent & { imported?: true; location?: string; locationUnconfirmed?: boolean; enrichment?: MarkdownEvent };
 export type ConfirmedEvent = AnyEvent & { data: Extract<AnyEvent['data'], { dateConfirmed: true }> };
 
 export const CATEGORY_IDS = ['worship', 'bible-study', 'community', 'market', 'groups'] as const;
@@ -44,7 +44,7 @@ async function mergePublicEvents(): Promise<AnyEvent[]> {
       entrance: approved?.data.entrance, entranceConfirmed: approved?.data.entranceConfirmed ?? false,
       outreachConfirmed: false };
     const data: ConfirmedEvent['data'] = fields.allDay ? { ...fields, allDay: true } : { ...fields, allDay: false };
-    return [{ collection: 'events', id: event.id, data, imported: true, location: event.location, enrichment: approved }];
+    return [{ collection: 'events', id: event.id, data, imported: true, location: event.location, locationUnconfirmed: event.locationUnconfirmed, enrichment: approved }];
   });
   // Linked Markdown replaces the imported metadata, not the recurrence schedule.
   // If the feed is missing, a separately confirmed Markdown entry can still stand alone.

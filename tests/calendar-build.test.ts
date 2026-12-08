@@ -9,7 +9,7 @@ let root: string;
 let output: string;
 let emptyOutput: string;
 const fixture = (slug: string, frontmatter: string) => writeFileSync(join(root, `src/content/events/${slug}.md`), `---\n${frontmatter}\n---\n`);
-const entry = (title: string, fields: string) => `title: ${title}\nbrand: tcc\ncategory: community\nsummary: Synthetic fixture.\n${fields}`;
+const entry = (title: string, fields: string, brand = 'tcc') => `title: ${title}\nbrand: ${brand}\ncategory: community\nsummary: Synthetic fixture.\n${fields}`;
 const built = (path: string) => readFileSync(join(output, path), 'utf8');
 const build = (outDir: string, gcal?: string, fixturePath?: string) => {
   const env: NodeJS.ProcessEnv = { ...process.env, TZ: 'Pacific/Kiritimati', SITE_PREVIEW: 'false' };
@@ -46,21 +46,23 @@ beforeAll(() => {
   fixture('market-fixture', 'title: Market fixture\ncategory: market\nsummary: Synthetic fixture.\ndateConfirmed: false');
   fixture('hidden-fixture', entry('Unpublished fixture', 'start: "2090-03-12T23:00:43-06:00"\npublic: false\ndateConfirmed: true'));
   build(emptyOutput);
-  fixture('all-day-fixture', entry('Public all-day fixture', 'start: "2090-03-12"\nend: "2090-03-15"\nallDay: true\npublic: true\ndateConfirmed: true'));
-  fixture('timed-fixture', entry('Public timed fixture', 'start: "2090-03-12T23:00:43-05:00"\npublic: true\ndateConfirmed: true'));
+  fixture('all-day-fixture', entry('Public all-day fixture', 'start: "2090-03-12"\nend: "2090-03-15"\nallDay: true\npublic: true\ndateConfirmed: true', 'church'));
+  fixture('timed-fixture', entry('Public timed fixture', 'start: "2090-03-12T23:00:43-05:00"\npublic: true\ndateConfirmed: true', 'church'));
   for (const [kind, fields] of Object.entries({
     'all-day': 'start: "2090-03-13"\nallDay: true\ndateConfirmed: true',
     'timed': 'start: "2090-03-13T23:00:43-05:00"\ndateConfirmed: true',
     'undated': 'dateConfirmed: false',
   })) {
     for (const [id, title] of [['a', 'Zulu tie'], ['c', 'Alpha tie'], ['b', 'Alpha tie']]) {
-      fixture(`ties-${kind}-${id}`, entry(title, fields));
+      fixture(`ties-${kind}-${id}`, entry(title, fields, 'church'));
     }
   }
   const now = Date.now();
   const instant = (minutes: number) => new Date(now + minutes * 60_000).toISOString().replace(/\.\d{3}Z$/, 'Z');
   fixture('ended-fixture', entry('Ended fixture', `start: "${instant(-120)}"\nend: "${instant(-60)}"\ndateConfirmed: true`));
   fixture('ongoing-fixture', entry('Ongoing fixture', `start: "${instant(-60)}"\nend: "${instant(120)}"\ndateConfirmed: true`));
+  fixture('ended-church-fixture', entry('Ended fixture', `start: "${instant(-120)}"\nend: "${instant(-60)}"\ndateConfirmed: true`, 'church'));
+  fixture('ongoing-church-fixture', entry('Ongoing fixture', `start: "${instant(-60)}"\nend: "${instant(120)}"\ndateConfirmed: true`, 'church'));
   const importedStart = new Date(Date.now() + 2 * 86_400_000).toISOString().replace(/[-:]|\.\d{3}/g, '');
   const imported = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fixture//EN', 'BEGIN:VEVENT',
     'UID:deferred-google-import@example.test', `DTSTAMP:${importedStart}`, `DTSTART:${importedStart}`,
@@ -124,8 +126,11 @@ it('builds the exact synthetic Google occurrences and falls back atomically on m
     expect(file(`events/${lowId(start)}.ics`)).toContain('SUMMARY:Fixture Shared Worship');
   }
   expect(file('events/index.html')).toContain('Time to be announced');
-  expect(file('events/index.html')).toContain('Trinity Community Center, 6409 County Rd P, Mayville');
+  expect(file('events/index.html')).toContain('Trinity Community Center (address being confirmed)');
+  expect(file('events/index.html')).not.toContain('6409 County Rd P');
   expect(file('events/index.html')).toContain('Trinity Ev. Lutheran Church, W691 County Rd S, Hartford');
+  expect(all).toContain('LOCATION:Trinity Community Center');
+  expect(all).not.toMatch(/LOCATION:.*6409/);
   expect(all).toContain('DTSTART;VALUE=DATE:20270321');
   expect(all.match(/SUMMARY:New Year's Day/g)).toHaveLength(1);
   expect(all).toContain('DTSTART:20270322T140000Z');
@@ -136,6 +141,15 @@ it('builds the exact synthetic Google occurrences and falls back atomically on m
   expect(file('community-center/events/index.html')).toContain('Dedication fixture');
   expect(file('events/index.html')).toContain('Fixture Markdown Church');
   expect(file('events/index.html')).toContain('Fixture Market Weekend');
+  // Brand leakage: church list routes show church events only, and vice versa.
+  for (const path of ['events/all/index.html', 'events/category/community/index.html', 'events/category/market/index.html', 'events/category/groups/index.html']) {
+    expect(file(path), path).not.toMatch(/Dedication fixture|Fixture Second Tag|Fixture Workshop/);
+  }
+  expect(existsSync(join(fixtureDist, 'events/dedication-fixture/index.html'))).toBe(false);
+  expect(existsSync(join(fixtureDist, 'community-center/events/dedication-fixture/index.html'))).toBe(true);
+  // Each brand's list links onward to the other brand's events.
+  expect(file('events/all/index.html')).toContain('href="/trinity-web/community-center/events/"');
+  expect(file('community-center/events/all/index.html')).toContain('href="/trinity-web/events/"');
   const bad = join(root, 'fixture-bad.ics');
   writeFileSync(bad, 'BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:must never publish\n');
   const badDist = join(root, 'bad-dist');
@@ -164,7 +178,7 @@ it('uses the same base-aware event URL and UID on both ICS exports', () => {
   const aggregate = built('events.ics');
   for (const ics of [individual, aggregate]) {
     expect(ics).toContain('UID:timed-fixture@trinityhartfordwi.org');
-    expect(ics.replace(/\r\n[ \t]/g, '')).toContain('URL:https://cgunst.github.io/trinity-web/community-center/events/timed-fixture/');
+    expect(ics.replace(/\r\n[ \t]/g, '')).toContain('URL:https://cgunst.github.io/trinity-web/events/timed-fixture/');
     expect(ics).not.toContain('LOCATION:');
   }
   expect(individual).not.toContain('DTEND:');
@@ -183,13 +197,16 @@ it('keeps ongoing entries but drops recently ended ones from the lists and feed'
     expect(built(path), path).toContain('Ongoing fixture');
     expect(built(path), path).not.toContain('Ended fixture');
   }
-  expect(built('index.html')).not.toContain('Ongoing fixture');
+  // Brand scoping on the landing This-Week strips: each side shows only its own events.
+  expect(built('index.html')).not.toContain('Dedication fixture');
+  expect(built('community-center/index.html')).not.toContain('Public timed fixture');
 });
 
 it('keeps the approximate dedication outside exact date headings and calendar files', () => {
-  const index = built('events/all/index.html');
+  const index = built('community-center/events/all/index.html');
   expect(index).toContain('Mid-January 2027');
   expect(index).not.toMatch(/January 17, 2027|2027-01-17/);
+  expect(built('events/all/index.html')).not.toContain('Mid-January 2027');
   expect(existsSync(join(output, 'events/dedication-fixture.ics'))).toBe(false);
   expect(built('events.ics')).not.toContain('Dedication fixture');
 });
