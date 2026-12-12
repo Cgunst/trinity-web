@@ -61,7 +61,8 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 - [ ] Logo vector files + brand colors → re-derive design token palette (noted in tokens.css)
 - [ ] Live-stream video ID or preferred YouTube embed method (site.json, `/worship/watch/`)
 - [ ] Approve Formspree and verify recipients and privacy policy for the five general form slots before enabling any. Keep the separate prayer slot disabled until Pastor Gorte and Cody verify an approved pastor-only flow; no general inbox fallback.
-- [ ] Review the private Google Calendar survey, remove any identifying/private entries from the public source, then approve the live feed separately. Markdown remains the only active source until approval.
+- [x] Public Google Calendar feed approved and enabled for the preview.
+- [ ] Continue reviewing the public source for entries that should be private. Keep private events on a separate calendar; see [calendar maintenance](MAINTAINING.md#google-calendar-maintainer).
 - [ ] Season banner final wording/link (site.json)
 
 ## Each tenant (permission)
