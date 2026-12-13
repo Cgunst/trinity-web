@@ -12,7 +12,7 @@ const current = (path: string) => Astro.url.pathname === siteUrl(brand, path) ? 
 ---
 <header class="site-header" data-site-header>
   <div class="site-header__inner">
-    <a class="brand" href={home} aria-label={`${info.name} home`}>{brand === 'church' ? 'Trinity Lutheran' : info.name}{brand === 'church' && <small>WELS · Hartford, WI</small>}</a>
+    <a class="brand" href={home}>{brand === 'church' ? 'Trinity Lutheran' : info.name}{brand === 'church' && <small>WELS · Hartford, WI</small>}</a>
     <a class="btn header-cta" href={siteUrl(brand, ctaPath)}>{cta}</a>
     <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="true" hidden><Icon name="menu" /> Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Main navigation">

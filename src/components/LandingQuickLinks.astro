@@ -8,7 +8,7 @@ const { links } = Astro.props;
   <div class="wrap">
     <Emphasis lead="Quick" emphasis="links" />
     <div class="landing-links">
-      {links.map(([label, href, text, photo, caption]) => <a class="card quick-card" href={href} aria-label={label}>
+      {links.map(([label, href, text, photo, caption]) => <a class="card quick-card" href={href}>
         <PhotoPlaceholder {photo} {caption} compact ratio="16 / 10" sizes="(max-width: 640px) 90vw, 30vw" />
         <div><h3>{label}</h3><p>{text}</p><span aria-hidden="true">→</span></div>
       </a>)}

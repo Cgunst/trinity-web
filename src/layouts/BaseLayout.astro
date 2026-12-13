@@ -97,17 +97,19 @@ const bannerHtmlActive = bannerActive === true;
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
 
-    {preview && (
-      <div class="preview-note" role="note">
-        Preview — not yet the official Trinity website. Information may be incomplete.
-      </div>
-    )}
+    <div role="region" aria-label="Site notices">
+      {preview && (
+        <div class="preview-note" role="note">
+          Preview — not yet the official Trinity website. Information may be incomplete.
+        </div>
+      )}
 
-    {bannerHtmlActive && sb && (
-      <div class="seasonal-banner" data-seasonal-banner data-start={sb.startDate} data-end={sb.endDate}>
-        <a href={withBase(sb.link)}>{sb.text}</a>
-      </div>
-    )}
+      {bannerHtmlActive && sb && (
+        <div class="seasonal-banner" data-seasonal-banner data-start={sb.startDate} data-end={sb.endDate}>
+          <a href={withBase(sb.link)}>{sb.text}</a>
+        </div>
+      )}
+    </div>
 
     {landing && <CrossSiteBar brand={brand} />}
     <SiteHeader brand={brand} />

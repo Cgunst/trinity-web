@@ -5,7 +5,7 @@ const { brand } = Astro.props;
 const other = otherBrand(brand);
 const destination = brandInfo[other];
 ---
-<div class="cross-bar" data-cross-site-bar={brand}>
+<nav class="cross-bar" data-cross-site-bar={brand} aria-label={destination.name}>
   <div class="wrap cross-bar__inner" data-cross-content>
     <a href={siteUrl(other)}>Looking for {destination.name}? Go to {other === 'tcc' ? 'the Community Center' : 'Trinity Church'} <span aria-hidden="true">→</span></a>
     <button type="button" aria-label="Dismiss the other site banner" hidden>×</button>
@@ -25,4 +25,4 @@ const destination = brandInfo[other];
       });
     })();
   </script>
-</div>
+</nav>
