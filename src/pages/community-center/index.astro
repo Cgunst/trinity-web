@@ -16,9 +16,11 @@ const upcoming = (await getUpcomingConfirmedEvents()).filter((event) => eventInB
     ['tcc-exterior','Center exterior'],['community-room','Community room'],['gym','Gym'],['farmers-market','Farmers market'],['kitchen','Kitchen'],
   ]} actions={[["Rent a Space",url('/rent/')],["What’s Happening",url('/events/')]]} />
   <LandingQuickLinks links={[
-    ['Spaces', url('/spaces/'), 'Explore the room directory.', 'community-room', 'Community room'],
-    ['Rent a Space', url('/rent/'), 'Find rental information and how to inquire.', 'kitchen', 'Kitchen'],
     ['Farmers Market', url('/market/'), 'Find market and vendor information.', 'farmers-market', 'Farmers market'],
+    ['Community Pantry', url('/pantry/'), 'Find community pantry information.', 'community-pantry', 'Community pantry'],
+    ['Events', url('/events/'), 'See what is happening at the center.', 'great-room', 'Great room'],
+    ['Rent a Space', url('/rent/'), 'Find rental information and how to inquire.', 'kitchen', 'Kitchen'],
+    ['Spaces', url('/spaces/'), 'Explore the room directory.', 'community-room', 'Community room'],
     ['Find Your Way', url('/map/'), 'Find rooms and see what arrival details are known.', 'tcc-exterior', 'Center exterior'],
   ]} />
   <PillarBand labels={['Gather','Celebrate','Learn','Serve the community']} />

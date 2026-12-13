@@ -16,6 +16,13 @@
 .landing-heading { margin-top: 0; font-size: clamp(1.65rem, 1.25rem + 2vw, 2.85rem); text-wrap: balance; }
 .landing-heading em { color: var(--color-link); font-weight: 400; }
 .landing-links { display: grid; gap: var(--space-3); grid-template-columns: repeat(4,minmax(0,1fr)); }
+/* Six quick-links (TCC landing) render as two balanced rows of three on
+   desktop; the church landing's four cards keep the 4-column grid.
+   Scoped to desktop so the mobile auto-fit (2-up) rule still wins below
+   48rem. Browsers without :has() fall back to 4+2, degrading gracefully. */
+@media (min-width: 48.01rem) {
+  .landing-links:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
 .quick-card { padding: .55rem; box-shadow: 0 2px 3px #0001, 0 8px 18px #0001; }
 .quick-card figure { margin: 0; }
 .quick-card > div { padding: .65rem .35rem; }
