@@ -22,6 +22,12 @@ const upcoming = thisWeek.length ? thisWeek : allEvents.slice(0, 3);
   <LandingHero title="Trinity Lutheran" eyebrow="Evangelical Lutheran Church · WELS · Hartford, WI" line="Worship, learn, and gather with us in Hartford." photos={[
     ['church-exterior','Church exterior'], ['sanctuary','Sanctuary'], ['worship-gathering','Worship'], ['bible-class','Bible class'], ['fellowship','Fellowship'],
   ]} actions={[["Plan a Visit",url('/visit/')],["Worship Times",url('/worship/')]]} />
+  <section class="landing-band landing-band--tinted"><div class="wrap">
+    <h2 class="landing-heading">Join us Sunday</h2><small class="copy-note">[[TODO: approve copy]]</small>
+    <ServiceTimes />
+    <p>{SITE.church.address}</p>
+    <div class="btn-row"><a class="btn" href={url('/visit/')}>Plan a Visit</a><a class="btn btn--ghost" href={SITE.church.addressUrl}>Directions</a></div>
+  </div></section>
   <LandingQuickLinks links={[
     ['Plan a Visit', url('/visit/'), 'Find Sunday times and first-visit information.', 'church-exterior', 'Church exterior'],
     ['Worship & Watch', url('/worship/'), 'Find service times and online worship.', 'sanctuary', 'Sanctuary'],
@@ -45,9 +51,4 @@ const upcoming = thisWeek.length ? thisWeek : allEvents.slice(0, 3);
     <div><h2 class="landing-heading">A word of welcome</h2><p>[[TODO: pastor-written short welcome (2 sentences) or a short video message]]</p></div>
   </div></section>
   <OtherHome brand="church" />
-  <section class="landing-band landing-band--tinted"><div class="wrap">
-    <h2 class="landing-heading">Join us Sunday</h2><small class="copy-note">[[TODO: approve copy]]</small>
-    <ServiceTimes />
-    <div class="btn-row"><a class="btn" href={url('/visit/')}>Plan a Visit</a><a class="btn btn--ghost" href={SITE.church.addressUrl}>Directions</a></div>
-  </div></section>
 </BaseLayout>
