@@ -10,6 +10,7 @@ const { title, eyebrow, line, photos, actions } = Astro.props;
   <div class="hero-copy">
     <p class="eyebrow">{eyebrow}</p>
     <h1 id="landing-title">{title}</h1>
+    <slot />
     <p class="lede">{line} <small class="copy-note">[[TODO: approve copy]]</small></p>
     <div class="btn-row">{actions.map(([label, href], i) => <a class:list={['btn', {'btn--ghost': i > 0}]} href={href}>{label}</a>)}</div>
   </div>

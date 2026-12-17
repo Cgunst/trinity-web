@@ -1,8 +1,10 @@
 ---
 import { withBase } from '../lib/site';
+interface Props { summary?: boolean }
+const { summary = false } = Astro.props;
 ---
 <div class="service-times">
   <p><strong>From our current website — being confirmed</strong></p>
   <p>Sunday worship: 8:00 &amp; 10:00 AM<br />Sunday Bible class: 9:00 &amp; 11:00 AM</p>
 </div>
-<p class="no-print"><a href={withBase('/contact/')}>Contact the church office about service times</a></p>
+{!summary && <p class="no-print"><a href={withBase('/contact/')}>Contact the church office about service times</a></p>}

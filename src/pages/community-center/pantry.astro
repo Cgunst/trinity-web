@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FromTrinity from '../../components/FromTrinity.astro';
-import { SITE } from '../../lib/site';
+import { SITE, withBase } from '../../lib/site';
 
 const description = 'Community pantry information at Trinity Community Center.';
 ---
@@ -27,6 +27,12 @@ const description = 'Community pantry information at Trinity Community Center.';
     <ul>
       <li>[[TODO: confirm accepted donations, drop-off procedure and hours]]</li>
       <li>We <strong>never</strong> photograph or name pantry visitors, ever.</li>
+    </ul>
+
+    <h2>More at the Community Center</h2>
+    <ul>
+      <li><a href={withBase('/community-center/events/')}>See what’s happening at the center</a></li>
+      <li><a href={withBase('/community-center/map/')}>Find your way around</a></li>
     </ul>
 
     <FromTrinity />

@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormBlock from '../../components/FormBlock.astro';
 import FromTrinity from '../../components/FromTrinity.astro';
-import { SITE } from '../../lib/site';
+import { SITE, withBase } from '../../lib/site';
 
 const description =
   'Room rental inquiries at Trinity Community Center.';
@@ -12,6 +12,10 @@ const description =
   <div class="wrap section prose">
     <h1>Rent a space</h1>
     <p>[[TODO: confirm which spaces and event types are eligible for rentals]]</p>
+    <p>
+      Hosting a birthday party, meeting, reunion or community gathering? Start with the
+      <a href={withBase('/community-center/spaces/')}>room directory</a>, then send the inquiry below.
+    </p>
 
     <h2>What happens next</h2>
     <ol>

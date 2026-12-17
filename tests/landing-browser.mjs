@@ -20,6 +20,25 @@ function contrast(a, b) {
   return (values[0] + .05) / (values[1] + .05);
 }
 const eps = .01;
+
+test('church: worship times and confirmation note fit above the phone action bar without scrolling', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(`${base}/`);
+    await page.evaluate(() => document.fonts.ready);
+    const schedule = page.locator('main .service-times:visible').first();
+    assert.match(await schedule.innerText(), /Sunday worship:.*\d.*\d/i);
+    assert.match(await schedule.innerText(), /being confirmed/i);
+    const box = await schedule.boundingBox();
+    const bar = await page.locator('.mobile-actions').boundingBox();
+    const header = await page.locator('.site-header').boundingBox();
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    const actions = await page.locator('.hero-copy .btn-row').boundingBox();
+    assert.ok(actions.y + actions.height <= bar.y, 'Phone action bar overlaps the visit buttons');
+    assert.ok(box.y >= header.y + header.height && box.y + box.height <= bar.y,
+      `Schedule ends at ${box.y + box.height}, action bar starts at ${bar.y}`);
+  } finally { await page.close(); }
+});
 for (const [brand, route, action] of landings) {
   test(`${brand}: design-token contrast in both system modes`, async () => {
     for (const colorScheme of ['light', 'dark']) {
@@ -59,7 +78,9 @@ for (const [brand, route, action] of landings) {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${brand} overflows at ${width}`);
         assert.ok(await page.locator('header').getByRole('link', { name: action, exact: true }).isVisible());
         const main = page.getByRole('main');
-        assert.equal(await main.locator('[data-mosaic-tile]:visible').count(), width === 320 ? 3 : 5);
+        // Phones hide the placeholder photo mosaic so service times reach the
+        // first screenful (mobile first-screenful work); desktop keeps all 5.
+        assert.equal(await main.locator('[data-mosaic-tile]:visible').count(), width === 320 ? 0 : 5);
         if (width === 320) {
           const menu = page.getByRole('button', { name: 'Menu' });
           await menu.click();
