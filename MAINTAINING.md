@@ -82,3 +82,7 @@ npm run build && node scripts/check-links.mjs --dist dist --preview
 ## Maintainer verification and publication
 
 Run `npm run check`, `npm test`, `npm run facts`, `npm run exif`, and both production-mode (`SITE_PREVIEW=false`) and normal preview builds with link checking. `node scripts/check-links.mjs --dist dist --preview` additionally validates preview markup for the exact normal artifact. Follow Quality for pa11y, print and Lighthouse. Use [review checklist](docs/REVIEW-CHECKLIST.md) for human QA; high automated scores do not prove accessibility. Inspect outgoing changes and privacy before publishing. The Pages deploy runs only after quality checks and its own artifact verification. See [cutover](docs/CUTOVER.md) for future, separately approved steps; do not act on that checklist now.
+
+### Homepage schedule check
+
+Edit the schedule in `src/components/ServiceTimes.astro` only. At 390 × 844, check the initial view with notices open: the times, confirmation notice and visit buttons must clear the bottom bar. At 1440 pixels, keep the schedule in the Sunday section. Run `tests/landing-browser.mjs` against the served build after changing banners or header spacing.

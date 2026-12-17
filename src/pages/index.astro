@@ -21,12 +21,14 @@ const upcoming = thisWeek.length ? thisWeek : allEvents.slice(0, 3);
 <BaseLayout brand="church" title="Home" description="Worship times, online worship, and first-visit information for Trinity Ev. Lutheran Church (WELS) in Hartford, Wisconsin." pathname="/">
   <LandingHero title="Trinity Lutheran" eyebrow="Evangelical Lutheran Church · WELS · Hartford, WI" line="Worship, learn, and gather with us in Hartford." photos={[
     ['church-exterior','Church exterior'], ['sanctuary','Sanctuary'], ['worship-gathering','Worship'], ['bible-class','Bible class'], ['fellowship','Fellowship'],
-  ]} actions={[["Plan a Visit",url('/visit/')],["Worship Times",url('/worship/')]]} />
-  <section class="landing-band landing-band--tinted"><div class="wrap">
+  ]} actions={[["Plan a Visit",url('/visit/')],["Worship Times",url('/worship/')]]}>
+    <div class="phone-schedule"><ServiceTimes summary /></div>
+  </LandingHero>
+  <section class="landing-band landing-band--tinted sunday-band"><div class="wrap">
     <h2 class="landing-heading">Join us Sunday</h2><small class="copy-note">[[TODO: approve copy]]</small>
     <ServiceTimes />
     <p>{SITE.church.address}</p>
-    <div class="btn-row"><a class="btn" href={SITE.church.addressUrl}>Directions</a></div>
+    <div class="btn-row"><a class="btn sunday-visit" href={url('/visit/')}>Plan a Visit</a><a class="btn btn--ghost" href={SITE.church.addressUrl}>Directions</a></div>
   </div></section>
   <LandingQuickLinks links={[
     ['Plan a Visit', url('/visit/'), 'Find Sunday times and first-visit information.', 'church-exterior', 'Church exterior'],
