@@ -1,32 +1,36 @@
-# Trinity-web — website prototype
+# Trinity church and community center website
 
-Static website prototype for **Trinity Ev. Lutheran Church (WELS)** and the **Trinity Community Center** in Hartford / Town of Herman, Wisconsin. Built with [Astro](https://astro.build), plain CSS design tokens, and self-hosted fonts. Content lives in Markdown — no code changes needed for events, rooms, tenants, or pages.
+Trinity Ev. Lutheran Church and Trinity Community Center in Wisconsin share one Astro site. Visitors can find the right calendar without sorting through the other organization’s events. Each calendar links to the other, and approved Markdown events remain available if the public Google Calendar feed fails.
 
-- Prototype URL: https://cgunst.github.io/trinity-web/
-- Planning doc: [`docs/PLAN.md`](docs/PLAN.md) · Archived work order: [`docs/WORK-ORDER.md`](docs/WORK-ORDER.md)
-- Maintenance guide: [`MAINTAINING.md`](MAINTAINING.md) · Outstanding content: [`CONTENT-TODO.md`](CONTENT-TODO.md)
-- Deployment decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md) · Production cutover checklist: [`docs/CUTOVER.md`](docs/CUTOVER.md) (document only — do not execute)
+**Status:** [Public preview](https://cgunst.github.io/trinity-web/), not a production cutover. The preview asks search engines not to index it, but anyone with the link can read it. Live deployment and feed availability are unverified in this repository review.
+
+## Start here
+
+- **Editors:** use the [content tracker](CONTENT-TODO.md) and [maintenance guide](MAINTAINING.md). Event, room, tenant and page records live in `src/content/`. Keep unpublished material out of the repository, including drafts. Doctrinal copy needs pastor approval.
+- **Reviewers:** use the [documentation index](docs/README.md) for approval materials, design decisions and the review walkthrough.
+- **Maintainers:** start with the local checks below. See the [full gate instructions](MAINTAINING.md#local-gate-quickstart) for browser and print tests.
 
 ## Run locally
 
+Use Node.js 22 to match the workflow. `npm ci` installs the locked dependencies and sets up the repository’s Git hooks.
+
 ```bash
-npm install
-npm run dev        # http://localhost:4321/trinity-web/
-npm run build      # outputs dist/
-npm run preview    # serve the built site
-npm run check      # astro check (type checking)
-npm run links      # verify internal links in dist/ (build first)
+npm ci
+npm run dev  # http://localhost:4321/trinity-web/
 ```
 
-## Deploy
+Stop the development server before previewing the built site:
 
-Push to `main` → GitHub Actions builds and deploys via `withastro/action` + `actions/deploy-pages` (`.github/workflows/deploy.yml`). A nightly rebuild keeps date-based behavior (event drop-off, seasonal banner) fresh. The quality gate (`.github/workflows/quality.yml`) runs `astro check`, an internal link checker, Lighthouse CI, and pa11y-ci.
+```bash
+npm run check
+npm run facts
+npm test
+npm run exif
+npm run build
+node scripts/check-links.mjs --dist dist --preview
+npm run preview
+```
 
-The public preview builds with approved Markdown events and the enabled public Google Calendar feed. If the feed is unavailable, approved Markdown events remain. See the [maintenance guide](MAINTAINING.md) for feed handling and privacy rules.
+## How publication works
 
-## Principles
-
-- Core information (times, addresses, events, contacts) works with JavaScript disabled.
-- No doctrinal/theological copy without pastor approval — placeholders are marked `[[TODO: pastor-written / pastor-approved]]`.
-- No photos or names of members, children, pantry clients, or counseling clients without explicit consent.
-- No third-party trackers or cookies.
+The [quality workflow](.github/workflows/quality.yml) tests a production-mode build, including accessibility, print and mobile performance. The [deployment workflow](.github/workflows/deploy.yml) runs on pushes to `main`, on a nightly schedule and by manual request. After quality checks pass, it builds the public preview from `main`, checks the preview in `dist/` and sends that same artifact to GitHub Pages. A passing production-mode test does not switch the live domain.
