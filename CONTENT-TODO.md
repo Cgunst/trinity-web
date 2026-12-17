@@ -56,6 +56,7 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 
 ## Cody (volunteer IT/AV)
 
+- [ ] At cutover: set up redirects for the old Wix URLs (`/calender`, `/services`, `/new-meet-our-pastor`, `/about-us`, `/trinity-community-center`) — see docs/CUTOVER.md. (Relocated here from the 404 page on 2026-12-12 so visitors don't see a developer note; the 404 keeps visitor-facing copy only.)
 - [ ] Floor plan source (school drawings / fire-evacuation maps / trace from photos) → replace placeholder SVG
 - [ ] Confirm TCC street address (same campus as church?) (site.json, `/community-center/`, JSON-LD)
 - [ ] Logo vector files + brand colors → re-derive design token palette (noted in tokens.css)
