@@ -41,9 +41,17 @@
 .watch-card span { display: inline-flex; align-items: center; gap: .4rem; }
 @media (max-width: 48rem) { .landing-links, .pillar-band ul { grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); } }
 @media (max-width: 640px) {
-  .mosaic { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .mosaic > div:nth-child(n+4) { display: none; }
-  .mosaic .photo-ph:not(.photo-ph--image) { aspect-ratio: auto; min-height: 5.25rem; }
+  /* Phone first screenful: the placeholder photo mosaic is the largest
+     non-information block above the service times. Hide it on phones so
+     "Join us Sunday" and the times reach the first screenful; the desktop
+     mosaic (5 staggered tiles) is unchanged. Revisit when real photos land —
+     a photo hero may earn its mobile space back. */
+  .landing-hero .mosaic { display: none; }
+  .landing-hero { padding-block: var(--space-3) var(--space-4); }
+  .hero-copy { padding-top: 0; }
+  .landing-band { padding-block: var(--space-4); }
+  .landing-band .landing-heading { margin-bottom: .3rem; }
+  .btn-row { margin-block: var(--space-2); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .quick-card, .watch-card, .mosaic img { transition: transform .22s ease; }

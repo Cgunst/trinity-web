@@ -59,7 +59,9 @@ for (const [brand, route, action] of landings) {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${brand} overflows at ${width}`);
         assert.ok(await page.locator('header').getByRole('link', { name: action, exact: true }).isVisible());
         const main = page.getByRole('main');
-        assert.equal(await main.locator('[data-mosaic-tile]:visible').count(), width === 320 ? 3 : 5);
+        // Phones hide the placeholder photo mosaic so service times reach the
+        // first screenful (mobile first-screenful work); desktop keeps all 5.
+        assert.equal(await main.locator('[data-mosaic-tile]:visible').count(), width === 320 ? 0 : 5);
         if (width === 320) {
           const menu = page.getByRole('button', { name: 'Menu' });
           await menu.click();

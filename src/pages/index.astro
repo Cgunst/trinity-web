@@ -26,7 +26,7 @@ const upcoming = thisWeek.length ? thisWeek : allEvents.slice(0, 3);
     <h2 class="landing-heading">Join us Sunday</h2><small class="copy-note">[[TODO: approve copy]]</small>
     <ServiceTimes />
     <p>{SITE.church.address}</p>
-    <div class="btn-row"><a class="btn" href={url('/visit/')}>Plan a Visit</a><a class="btn btn--ghost" href={SITE.church.addressUrl}>Directions</a></div>
+    <div class="btn-row"><a class="btn" href={SITE.church.addressUrl}>Directions</a></div>
   </div></section>
   <LandingQuickLinks links={[
     ['Plan a Visit', url('/visit/'), 'Find Sunday times and first-visit information.', 'church-exterior', 'Church exterior'],
