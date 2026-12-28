@@ -1,5 +1,7 @@
 // Run against a production-mode or preview build served on loopback.
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
@@ -235,6 +237,52 @@ test('desktop navigation labels fit on one line at intermediate widths', async (
   } finally { await page.close(); }
 });
 
+// Playwright can resize text and measure layout even when site scripts are disabled.
+async function doubleText(page) {
+  const [before, after] = await page.evaluate(async () => {
+    const root = document.documentElement;
+    const before = parseFloat(getComputedStyle(root).fontSize);
+    root.style.fontSize = '200%';
+    const after = parseFloat(getComputedStyle(root).fontSize);
+    await document.fonts.ready;
+    return [before, after];
+  });
+  assert.equal(after, before * 2, `Text did not double on ${page.url()}`);
+}
+
+for (const javaScriptEnabled of [true, false]) {
+  test(`all pages fit at 1024px and 200% text ${javaScriptEnabled ? 'with' : 'without'} JavaScript`, async t => {
+    // Use the actual build, not a crawl: even unlinked events and the 404 page count.
+    const dist = process.env.TRINITY_TEST_DIST || 'dist';
+    const files = readdirSync(dist, { recursive: true }).filter(file => file.endsWith('.html')).sort();
+    for (const required of ['index.html', join('community-center', 'index.html'), '404.html']) {
+      assert.ok(files.includes(required), `Missing ${required} in ${dist}`);
+    }
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, javaScriptEnabled, reducedMotion: 'reduce' });
+    const overflow = [];
+    try {
+      for (const file of files) {
+        const route = '/' + file.split(sep).map(encodeURIComponent).join('/').replace(/(^|\/)index\.html$/, '$1');
+        const response = await page.goto(`${base}${route}`);
+        assert.equal(response?.status(), 200, route);
+        assert.ok((await response.body()).equals(readFileSync(join(dist, file))), `Wrong build served at ${route}`);
+        await doubleText(page);
+        const widths = await page.evaluate(async () => {
+          const root = document.documentElement;
+          const measure = () => Math.max(root.scrollWidth, document.body.scrollWidth);
+          const initial = measure();
+          for (const detail of document.querySelectorAll('details')) detail.open = true;
+          await document.fonts.ready;
+          return { viewport: root.clientWidth, initial, expanded: measure() };
+        });
+        if (Math.max(widths.initial, widths.expanded) > widths.viewport) overflow.push({ route, ...widths });
+      }
+    } finally { await page.close(); }
+    t.diagnostic(`Checked ${files.length} pages`);
+    assert.deepEqual(overflow, [], 'Pages requiring horizontal scrolling');
+  });
+}
+
 test('desktop header stays reachable at 200% text with and without scripts', async () => {
   const problems = [];
   for (const javaScriptEnabled of [true, false]) {
@@ -242,10 +290,7 @@ test('desktop header stays reachable at 200% text with and without scripts', asy
     try {
       for (const [brand, route] of landings) {
         await page.goto(`${base}${route}`);
-        await page.evaluate(async () => {
-          document.documentElement.style.fontSize = '200%';
-          await document.fonts.ready;
-        });
+        await doubleText(page);
         for (const [width, height] of [[1024, 768], [1265, 540], [1440, 900], [1440, 380]]) {
           await page.setViewportSize({ width, height });
           const label = `${brand} ${width}×${height} JS=${javaScriptEnabled}`;

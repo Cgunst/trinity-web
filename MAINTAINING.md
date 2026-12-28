@@ -123,3 +123,9 @@ Run `npm run check`, `npm test`, `npm run facts`, `npm run exif`, and both produ
 Edit the schedule in `src/components/ServiceTimes.astro` only. At 390 × 844, check the initial view with notices open: the times, confirmation notice and visit buttons must clear the bottom bar. At 1440 pixels, the same schedule appears once in the hero beside the window. Run `tests/landing-browser.mjs` against the served build after changing banners or header spacing.
 
 Keep both the header and the navigation list free to wrap in `src/styles/chrome.css`. Increasing text size alone may not trigger the mobile menu. The desktop test doubles the text size on both homepages and tabs through the header into the page, with and without JavaScript.
+
+### Text size on every page
+
+With the build served as above, run `node --test --test-name-pattern="all pages fit|desktop header stays reachable" tests/landing-browser.mjs`. At 1,024 × 768, the two page checks double the text size with JavaScript on and off. They check for sideways scrolling before and after opening expandable sections. They read every HTML file in `dist`, including the not-found page and event details. A build without the calendar feed tests only the fallback pages.
+
+For a different local build, set `TRINITY_TEST_DIST` to the directory passed to `scripts/serve-dist.mjs` and `TRINITY_TEST_BASE_URL` to its local address including the site path, without a trailing slash. The checks compare each page’s HTML with the local file. They do not compare stylesheets, scripts or fonts.
