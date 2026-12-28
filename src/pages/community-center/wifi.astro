@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import OfficeCall from '../../components/OfficeCall.astro';
 import FromTrinity from '../../components/FromTrinity.astro';
 import FormBlock from '../../components/FormBlock.astro';
 import { getEntry, render } from 'astro:content';
@@ -13,13 +14,16 @@ const description = 'Pending guest Wi-Fi information for Trinity Community Cente
   <div class="wrap section prose">
     <h1>Guest Wi-Fi</h1>
     <Content />
+    <OfficeCall />
     <FormBlock
       id="mailing-list-form"
-      heading="Stay in the loop"
-      description="[[TODO: approve mailing-list policy and sign-up text]]"
+      heading="Mailing list"
+      description="Sign up for Community Center emails."
       fields={[{ name: 'email', label: 'Email address', type: 'email', required: true }]}
       submitLabel="Sign up"
-    />
-    <FromTrinity />
+    >
+      <p slot="offline">Online mailing list signup is unavailable.</p>
+    </FormBlock>
+    <FromTrinity section="wifi" />
   </div>
 </BaseLayout>

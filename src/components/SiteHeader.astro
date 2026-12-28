@@ -1,6 +1,6 @@
 ---
 import { brandInfo, otherBrand, siteUrl, type Brand } from '../lib/brand';
-import { SITE } from '../lib/site';
+import { SITE, officePhoneLink, withBase } from '../lib/site';
 import Icon from './Icon.astro';
 interface Props { brand: Brand }
 const { brand } = Astro.props;
@@ -8,26 +8,38 @@ const info = brandInfo[brand];
 const other = otherBrand(brand);
 const home = siteUrl(brand);
 const [cta, ctaPath] = info.cta;
-const current = (path: string) => Astro.url.pathname === siteUrl(brand, path) ? 'page' : undefined;
+const pathname = `${Astro.url.pathname.replace(/\/$/, '')}/`;
+const current = (path: string) => {
+  const target = siteUrl(brand, path);
+  return pathname === target ? 'page' : pathname.startsWith(target) ? 'location' : undefined;
+};
 ---
+{/* A sticky header is already in view at the footer. Keep the target at the
+    document top, immediately before the brand in keyboard order. */}
+<div id="page-header" tabindex="-1"></div>
 <header class="site-header" data-site-header>
   <div class="site-header__inner">
-    <a class="brand" href={home}>{brand === 'church' ? 'Trinity Lutheran' : info.name}{brand === 'church' && <small>WELS · Hartford, WI</small>}</a>
-    <a class="btn header-cta" href={siteUrl(brand, ctaPath)}>{cta}</a>
+    <a class="brand" href={home}>
+      <img src={withBase(brand === 'church' ? '/favicon.svg' : '/favicon-tcc.svg')} alt="" width="44" height="44" />
+      <span>{brand === 'church' ? 'Trinity Lutheran' : info.name}
+        <small>{brand === 'church' ? 'WELS · Hartford, WI' : 'Town of Herman · Hartford area'}</small>
+      </span>
+    </a>
+    <a class="btn header-cta" href={siteUrl(brand, ctaPath)} aria-current={current(ctaPath)}>{cta}</a>
     <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="true" hidden><Icon name="menu" /> Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Main navigation">
       <ul>
         {info.nav.map(([label, path]) => <li><a href={siteUrl(brand, path)} aria-current={current(path)}>{label}</a></li>)}
-        <li><a class="cross-pill" href={siteUrl(other)}>{brandInfo[other].crossLabel} <span aria-hidden="true">↗</span></a></li>
+        <li><a class="cross-pill" href={siteUrl(other)}>{brandInfo[other].crossLabel} <span aria-hidden="true">→</span></a></li>
       </ul>
     </nav>
-    <a class="header-phone" href={`tel:${SITE.phoneHref}`}><Icon name="phone" /> {SITE.phone}</a>
+    <a class="header-phone" {...officePhoneLink}><Icon name="phone" /> {SITE.phone}</a>
   </div>
 <script is:inline>
 (() => {
   const header = document.currentScript.parentElement;
   const toggle = header.querySelector('.menu-toggle');
-  const mobile = matchMedia('(max-width: 62rem), (max-height: 32rem)');
+  const mobile = matchMedia('(max-width: 62rem)');
   const root = document.documentElement;
   const setExpanded = (expanded) => toggle.setAttribute('aria-expanded', String(expanded));
   const sync = () => { toggle.hidden = !mobile.matches; setExpanded(!mobile.matches); };
@@ -40,9 +52,7 @@ const current = (path: string) => Astro.url.pathname === siteUrl(brand, path) ? 
     }
   });
   new ResizeObserver(() => root.style.setProperty('--header-offset', `${header.offsetHeight}px`)).observe(header);
-  const shrink = () => header.classList.toggle('is-compact', scrollY > 48);
-  addEventListener('scroll', shrink, { passive: true });
-  shrink();
+
 })();
 </script>
 </header>

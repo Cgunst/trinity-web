@@ -1,0 +1,42 @@
+---
+import Icon from './Icon.astro';
+import { siteUrl } from '../lib/brand';
+
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const href = siteUrl('church', '/visit/#service-locations');
+---
+{compact ? (
+  <a class="no-print" {href}>Worship times and locations <span aria-hidden="true">→</span></a>
+) : (
+  <>
+    <a class="service-finder no-print" {href}>
+      <Icon name="calendar" />
+      <span>Church or Community Center? <strong>Check where your service meets</strong></span>
+    </a>
+    <p class="print-only">Call the office to check where your service meets.</p>
+  </>
+)}
+<style>
+  .service-finder {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: var(--tap);
+    padding: .3rem .65rem;
+    border-inline-start: 3px solid var(--color-accent);
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+    font-size: 1rem;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .service-finder :global(svg) { color: var(--color-accent); flex: none; width: 1.25em; }
+  strong {
+    display: block;
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
+  .service-finder:is(:hover, :focus-visible) strong { text-decoration-thickness: 2px; }
+</style>

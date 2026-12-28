@@ -1,0 +1,94 @@
+---
+import { eventDateLabel, eventInBrand, eventLocationLabel, eventStartLabel, getUpcomingConfirmedEvents, groupByDate, worshipDayId } from '../lib/events';
+import { SITE, formatDate, officePhoneLink, withBase } from '../lib/site';
+
+// Group before limiting. Showing just one service on a date could hide another venue.
+const services = (await getUpcomingConfirmedEvents()).filter(event =>
+  eventInBrand(event, 'church') && event.data.category === 'worship');
+const allDays = groupByDate(services);
+const days = allDays.slice(0, 2);
+const laterDates = allDays.slice(days.length).flatMap(([date]) => date ? [date] : []);
+const calendar = withBase('/events/category/worship/');
+---
+<section class="service-places" aria-labelledby="service-locations">
+  <h2 id="service-locations" tabindex="-1">Where to meet</h2>
+  {days.length > 0 && days.map(([, entries]) => (
+    <div class="day">
+      <h3>{eventDateLabel(entries[0])}</h3>
+      <ul role="list">
+        {entries.map(event => (
+          <li>
+            <a href={withBase(`/events/${event.id}/`)}>
+              <time datetime={event.data.start}>{eventStartLabel(event)}</time>
+              <span><strong>{event.data.title}</strong><br />{eventLocationLabel(event) ?? 'Check with the office for the location.'}</span>
+              <span class="visually-hidden">{eventDateLabel(event)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+  <p>{days.length ? 'Service locations can vary. ' : 'No upcoming services are listed here. '}
+    Check with the office before you leave: <a {...officePhoneLink}>{SITE.phone}</a>.</p>
+  <a class="calendar-link no-print" href={calendar}>Worship calendar <span aria-hidden="true">→</span></a>
+</section>
+{laterDates.length > 0 && (
+  <details class="later-dates no-print">
+    <summary>Find a later service date</summary>
+    <p>Choose a date to see the services and locations listed for that day.</p>
+    <ul role="list">
+      {laterDates.map(date => (
+        <li><a href={`${calendar}#${worshipDayId(date)}`}>{formatDate(date)}</a></li>
+      ))}
+    </ul>
+  </details>
+)}
+<style>
+  .later-dates { margin-top: .4rem; border-block: 1px solid var(--rule); }
+  .later-dates summary {
+    cursor: pointer;
+    padding-block: .65rem;
+    min-height: var(--tap);
+    font-weight: 700;
+    color: var(--color-link);
+  }
+  .later-dates summary:hover { text-decoration: underline; }
+  .later-dates p { margin: 0 0 .55rem; font-size: 1rem; }
+  .later-dates ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    column-gap: 1rem;
+    margin: 0 0 .6rem;
+    padding: 0;
+    list-style: none;
+  }
+  .later-dates a { display: flex; align-items: center; min-height: var(--tap); font-size: 1rem; }
+  .service-places { container-type: inline-size; }
+  .day h3 { font-size: 1.15rem; color: var(--color-primary); margin-bottom: .45rem; }
+  .day ul { margin: 0; padding: 0; list-style: none; }
+  .day li { border-top: 1px solid var(--rule); }
+  .day a {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: .25rem 1rem;
+    padding-block: .65rem;
+    text-decoration: none;
+    line-height: 1.4;
+  }
+  .day a:hover { background: var(--color-surface-alt); }
+  .day strong { text-decoration: underline; text-underline-offset: .15em; }
+  .day time { font-weight: 700; color: var(--color-accent); }
+  .day span { font-size: 1.05rem; }
+  .service-places p { margin-bottom: .25rem; }
+  .calendar-link { display: inline-flex; gap: .5rem; min-height: var(--tap); align-items: center; font-weight: 700; }
+  @container (max-width: 28rem) {
+    .day a { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media print {
+    .day { break-inside: avoid; }
+    .day a { padding-block: .3rem; grid-template-columns: 12rem minmax(0, 1fr); }
+    .day span { font-size: 12pt; }
+    .day strong { text-decoration: none; }
+  }
+</style>

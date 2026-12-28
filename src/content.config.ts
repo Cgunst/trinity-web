@@ -17,6 +17,7 @@ const eventBase = z.object({
   title: z.string(),
   brand: z.enum(['church', 'tcc']).default('church'),
   googleUid: z.string().trim().min(1).optional(),
+  samplePageOnly: z.boolean().optional(),
   category: z.enum(['worship', 'bible-study', 'community', 'market', 'groups']),
   room: reference('rooms').optional(),
   roomConfirmed: z.boolean().default(false),
@@ -40,6 +41,9 @@ const eventSchema = z.union([
     start: z.never().optional(), end: z.never().optional(),
   }),
 ]).superRefine((data, ctx) => {
+  if (data.samplePageOnly && (!data.sample || data.googleUid !== undefined)) {
+    ctx.addIssue({ code: 'custom', path: ['samplePageOnly'], message: 'Only unlinked samples can be kept as a bookmark' });
+  }
   if (data.dateConfirmed && data.end) {
     const ordered = data.allDay ? data.end > data.start : Date.parse(data.end) > Date.parse(data.start);
     if (!ordered) ctx.addIssue({ code: 'custom', path: ['end'], message: 'End must be after start (exclusive for all-day events)' });
@@ -69,8 +73,12 @@ const rooms = defineCollection({
     features: z.array(z.string()).default([]),
     photo: z.string().optional(),
     mapId: z.string().optional(),
-    accessible: z.boolean().default(true),
+    // Unknown is neither a guarantee nor a claim that the room is inaccessible.
+    accessible: z.boolean().optional(),
+    accessibleConfirmed: z.boolean().default(false),
     description: z.string(),
+  }).refine(room => room.accessibleConfirmed === (room.accessible !== undefined), {
+    message: 'Set accessible and accessibleConfirmed: true together, or omit accessible.',
   }),
 });
 

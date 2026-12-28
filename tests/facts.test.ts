@@ -59,3 +59,32 @@ it('requires { display, confirmed } aliases and rejects street detail on unconfi
   saveSite(data);
   expect(run).not.toThrow();
 });
+
+it('requires explicit verification for both positive and negative room accessibility claims', () => {
+  const setAccess = (fields: string) => writeFileSync(join(root, 'src/content/rooms/hall.md'),
+    `---\nname: Hall\nnameConfirmed: true\nmapId: hall\n${fields}\n---\n`);
+  for (const value of ['true', 'false']) {
+    setAccess(`accessible: ${value}`);
+    expect(run).toThrow(/accessibleConfirmed/);
+    setAccess(`accessible: ${value}\naccessibleConfirmed: false`);
+    expect(run).toThrow(/accessibleConfirmed/);
+    setAccess(`accessible: ${value}\naccessibleConfirmed: true`);
+    expect(run).not.toThrow();
+  }
+  setAccess('accessibleConfirmed: true');
+  expect(run).toThrow(/accessibleConfirmed/);
+  setAccess('accessibleConfirmed: false');
+  expect(run).not.toThrow();
+});
+
+it('restricts samplePageOnly to an unlinked, undated sample', () => {
+  const event = join(root, 'src/content/events/reference.md');
+  function check(fields: string) {
+    writeFileSync(event, `---\ncategory: groups\ntitle: Example\nsummary: Example\nsamplePageOnly: true\n${fields}\n---\n`);
+    return run;
+  }
+  expect(check('sample: true\ndateConfirmed: false')).not.toThrow();
+  expect(check('sample: false\ndateConfirmed: false')).toThrow();
+  expect(check('dateConfirmed: true\nallDay: true\nstart: "2090-01-01"')).toThrow();
+  expect(check('sample: true\ndateConfirmed: false\ngoogleUid: "sample-link@example.invalid"')).toThrow();
+});

@@ -1,10 +1,9 @@
 ---
 sample: true
+samplePageOnly: true
 dateConfirmed: false
-title: "Town of Herman Board Meeting"
+title: "Checking a meeting date?"
 category: groups
 brand: tcc
-summary: "Town of Herman Board meeting listing."
+summary: "This is an example, not a meeting notice. Check the organizer’s current announcement for the time and location."
 ---
-
-> [[TODO: confirm actual meeting dates with the Town of Herman Board]]

@@ -6,7 +6,7 @@ roomNumber: "[[TODO: confirm room numbers]]"
 capacityConfirmed: false
 building: Trinity Community Center
 mapId: cafeteria
-accessible: true
+accessibleConfirmed: false
 description: The former school cafeteria, with dining seating and a serving area next to the kitchen.
 ---
 [[TODO: confirm capacity]]

@@ -14,7 +14,10 @@
   --space-4: 1.5rem;
   --space-5: clamp(2rem, 1.5rem + 2vw, 3rem);
   --space-6: clamp(3rem, 2rem + 4vw, 5.5rem);
-  --radius: 14px;
+  --radius: .65rem;
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --rule: color-mix(in srgb, var(--color-primary) 22%, var(--color-bg));
+  --shell: 80rem;
   --tap: 44px;                     /* minimum tap target */
 
   --color-link: var(--color-primary);
@@ -26,21 +29,21 @@
   --actions-offset: calc(5rem + env(safe-area-inset-bottom));
 }
 [data-brand="church"] { /* [[TODO: derive from official logo]] */
-  --color-primary: #263b57;
-  --color-accent: #88501f;
-  --color-bg: #f9f6ef;
+  --color-primary: #193c56;
+  --color-accent: #90491e;
+  --color-bg: #fcf8ef;
   --color-surface: #fffdf9;
-  --color-surface-alt: #eee8dc;
-  --color-text: #252428;
+  --color-surface-alt: #f1eadb;
+  --color-text: #1c2b36;
   --color-text-muted: #4c4640;
   --color-border: #746b61;
 }
 [data-brand="tcc"] { /* [[TODO: derive from official logo]] */
-  --color-primary: #134e44;
+  --color-primary: #124c41;
   --color-accent: #815021;
-  --color-bg: #f5f8f2;
+  --color-bg: #f8f8ee;
   --color-surface: #fcfef9;
-  --color-surface-alt: #e4eee4;
+  --color-surface-alt: #e6eee0;
   --color-text: #1d2924;
   --color-text-muted: #40534a;
   --color-border: #64766c;

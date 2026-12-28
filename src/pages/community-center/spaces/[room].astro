@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Wayfinding from '../../../components/Wayfinding.astro';
 import PhotoPlaceholder from '../../../components/PhotoPlaceholder.astro';
 import { getCollection } from 'astro:content';
 import { withBase } from '../../../lib/site';
@@ -23,9 +24,8 @@ const mapSelection = data.mapId ? `${mapLink}?room=${encodeURIComponent(data.map
 
     <h2>Room details</h2>
     <p>{data.capacityConfirmed === true && data.capacity != null ? `Posted limit: ${data.capacity}.` : 'Capacity not confirmed.'}</p>
-    <p>Features, accessibility and directions are not confirmed in this preview. <a href={withBase('/community-center/contact/')}>Contact the office</a> before planning a visit or rental.</p>
-    <p><a href={mapSelection}>Find {data.name} in the room directory</a></p>
-
-    <PhotoPlaceholder photo={room.id} placeholder="Room photo pending" caption={`Photo of the ${data.name}`} />
+    <p>Room features and rental availability are not confirmed.</p>
+    <Wayfinding {mapSelection} roomName={data.name} />
+    <PhotoPlaceholder fallback="omit" photo={room.id} placeholder="Room photo pending" caption={`Photo of the ${data.name}`} />
   </div>
 </BaseLayout>

@@ -130,3 +130,129 @@ test('a public trace is an external illustration, not inline map controls', {
   assert.equal(await meeting.getAttribute('aria-pressed'), 'true');
   assert.match(await page.locator('#room-info-panel').ariaSnapshot(), /status: Meeting Room A\./);
 }));
+
+test('the rooms list and map offer the same approved text and a direct path to ask about a rental', () => withPage(async page => {
+  const listings = [];
+  for (const path of ['spaces', 'map']) {
+    await open(page, `${base}/community-center/${path}/`);
+    const entries = await page.locator('#room-list li').evaluateAll(items => items.map(item => {
+      const link = item.querySelector('a');
+      return {
+        path: link.pathname,
+        label: link.textContent.trim(),
+        status: item.querySelector('[data-room-status]').textContent.trim(),
+        height: link.getBoundingClientRect().height,
+      };
+    }));
+    assert.ok(entries.length > 0, `${path}: missing room directory`);
+    assert.ok(entries.every(entry => entry.height >= 44));
+    listings.push(entries.map(({ path, label, status }) => ({ path, label, status })));
+  }
+  assert.deepEqual(listings[0], listings[1]);
+  const room = listings[0][0];
+  await open(page, new URL(room.path, base).href);
+  assert.equal(await page.locator('main a[href^="tel:"]').count(), 1);
+  assert.equal(await page.locator('main a[href$="/rent/"]').count(), 1);
+  assert.equal(await page.locator('main a[href*="maps.google"]').count(), 0);
+  // A visitor without scripts should not have to type the room name again.
+  const draft = page.getByRole('main').getByRole('link', { name: /email draft/i });
+  assert.equal(await draft.count(), 1);
+  const url = new URL(await draft.getAttribute('href'));
+  assert.equal(url.protocol, 'mailto:');
+  assert.ok(url.searchParams.get('body').includes(room.label));
+  assert.match(await page.locator('main').innerText(), /does not reserve/i);
+}, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } }));
+
+test('map has one directory and the selected room opens a specific, unsent office draft in place', () => withPage(async page => {
+  await open(page);
+  const main = page.getByRole('main');
+  assert.equal(await main.locator('a[href^="tel:"]').count(), 1);
+  const buttons = main.locator('button[aria-pressed]');
+  assert.ok(await buttons.count() > 0);
+  assert.equal(await buttons.count(), await page.locator('#room-list button[aria-pressed]').count());
+  assert.equal(await main.locator('ul:visible').count(), 1, 'no second list of the same rooms');
+  for (const [id, name] of [['gym', 'Gymnasium'], ['meeting-room-a', 'Meeting Room A']]) {
+    const row = page.locator(`#listed-${id}`);
+    const button = row.getByRole('button', { name: new RegExp(name) });
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'), 'true');
+    assert.equal(await main.locator('button[aria-pressed=true]').count(), 1);
+    assert.equal(await main.locator('a[href^="mailto:"]:visible').count(), 1);
+    const panel = row.locator('#room-info-panel');
+    const link = panel.getByRole('link', { name: /email draft/i });
+    const draft = new URL(await link.getAttribute('href'));
+    assert.equal(draft.protocol, 'mailto:');
+    assert.equal(draft.pathname, new URL(await page.locator('footer a[href^="mailto:"]').getAttribute('href')).pathname);
+    assert.deepEqual([...draft.searchParams.keys()], ['subject', 'body']);
+    const body = draft.searchParams.get('body');
+    assert.ok(body.includes(name));
+    assert.match(body, /preview|draft/i);
+    assert.match(body, /date and time/i);
+    assert.match(await panel.innerText(), /does not reserve/i);
+    assert.equal(await button.evaluate(el => el === document.activeElement), true);
+    await page.keyboard.press('Tab');
+    assert.equal(await link.evaluate(el => el === document.activeElement), true);
+    assert.ok(await row.locator('a[href*="/spaces/"]').isVisible());
+  }
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await main.locator('button:visible, a[href^="mailto:"]:visible').count(), 0);
+  assert.ok(await page.locator('#listed-gym').getByText('Gymnasium', { exact: true }).last().isVisible());
+}, { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }));
+
+test('the first room selection exposes the draft link above phone controls', () => withPage(async page => {
+  await open(page);
+  await page.evaluate(() => document.fonts.ready);
+  const first = page.locator('#room-list button').first();
+  await first.click();
+  const action = await page.locator('#room-info-link').boundingBox();
+  const bar = await page.locator('.mobile-actions').boundingBox();
+  assert.ok(action.y + action.height <= bar.y, `Draft ends at ${action.y + action.height}; bar starts at ${bar.y}`);
+  assert.ok((await first.boundingBox()).y >= 0);
+}, { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }));
+
+for (const [face, pattern] of [
+  ['bold', '**/atkinson-hyperlegible-latin-700-normal.*.woff2'],
+  ['body', '**/atkinson-hyperlegible-latin-400-normal.*.woff2'],
+  ['heading', '**/literata-latin-700-normal.*.woff2'],
+]) {
+  test(`a late ${face} typeface leaves visitor actions in place`, () => withPage(async page => {
+    // Delay one actual font past first paint. Load the others before measuring.
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    let seen = false;
+    await page.route(pattern, async route => {
+      seen = true;
+      await gate;
+      await route.continue();
+    });
+    const worship = face === 'body';
+    const target = worship ? '.service-places' : '#room-list';
+    const positions = () => page.evaluate(last => ['.site-header', 'main h1', '.btn-row', last].map(selector => {
+      const box = document.querySelector(selector).getBoundingClientRect();
+      return [selector, Math.round(box.top), Math.round(box.height)];
+    }), target);
+    let before;
+    try {
+      await page.goto(worship ? `${base}/worship/` : map, { waitUntil: 'domcontentloaded' });
+      await page.evaluate(late => {
+        const fonts = { body: '400 16px "Atkinson Hyperlegible"', bold: '700 16px "Atkinson Hyperlegible"', heading: '700 32px "Literata"' };
+        return Promise.all(Object.entries(fonts).filter(([key]) => key !== late).map(([, font]) => document.fonts.load(font)));
+      }, face);
+      await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0);
+      await page.locator(worship ? target : '.room-pick').first().waitFor({ state: 'visible' });
+      before = await positions();
+      assert.ok(seen, `test must intercept the ${face} font`);
+    } finally { release(); }
+    await page.waitForLoadState('load');
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+    });
+    const after = await positions();
+    for (let i = 0; i < before.length; i++) {
+      const [selector, top, height] = before[i];
+      assert.ok(Math.abs(after[i][1] - top) <= 1 && Math.abs(after[i][2] - height) <= 1,
+        `${selector} moved on font load: ${before[i]} → ${after[i]}`);
+    }
+  }, { viewport: { width: 412, height: 823 }, isMobile: true, deviceScaleFactor: 1.75, hasTouch: true }));
+}

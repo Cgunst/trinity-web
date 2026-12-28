@@ -17,10 +17,12 @@ interface Props {
   /** Photo is above the fold — eager-load it. Default: lazy. */
   eager?: boolean;
   compact?: boolean;
+  /** Use omit where the surrounding design is complete without a photo. */
+  fallback?: 'caption' | 'omit';
 }
 
 const {
-  alt, placeholder, caption, ratio = '3 / 2', photo, eager = false, compact = false,
+  alt, placeholder, caption, ratio = '3 / 2', photo, eager = false, compact = false, fallback = 'caption',
   sizes = '(max-width: 68rem) calc(100vw - 3rem), 65rem',
 } = Astro.props;
 const modules = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/*', { eager: true });
@@ -64,7 +66,7 @@ const widths = [...[320, 480, 640, 960, 1280].filter((candidate) => candidate < 
       decoding="async"
     />
   </figure>
-) : (
+) : fallback === 'caption' && (
   <figure class:list={["photo-ph", { "photo-ph--compact": compact }]} style={`--photo-ratio:${ratio};aspect-ratio:${ratio}`}>
     <Icon name="camera" />
     {!compact && placeholder && <p>{placeholder}</p>}

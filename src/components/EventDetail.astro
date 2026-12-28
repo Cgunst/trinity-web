@@ -1,19 +1,37 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EventCard from './EventCard.astro';
-import { type AnyEvent } from '../lib/events';
+import PrintControl from './PrintControl.astro';
+import { agendaDayId, isListedDate, type AnyEvent } from '../lib/events';
+import { scheduleStartDay } from '../lib/site';
 import { render } from 'astro:content';
-import { siteUrl, type Brand } from '../lib/brand';
+import { sitePath, siteUrl, type Brand } from '../lib/brand';
 interface Props { brand: Brand; event: AnyEvent }
 const { brand, event } = Astro.props;
 const entry = event.imported ? event.enrichment : event;
 const Content = entry ? (await render(entry)).Content : undefined;
 const { title, summary } = event.data;
-const pathname = siteUrl(brand, `/events/${event.id}/`).slice(import.meta.env.BASE_URL.replace(/\/$/, '').length);
+const pathname = sitePath(brand, `/events/${event.id}/`);
+const calendar = siteUrl(brand, '/events/');
+const day = isListedDate(event) ? agendaDayId(scheduleStartDay(event.data)) : undefined;
 ---
 <BaseLayout {brand} {title} description={summary || title} {pathname} ogType="article">
   <div class="wrap section prose">
-    <p><a href={siteUrl(brand, '/events/')}>← Back to events</a></p>
+    <p class="no-print">
+      <a href={day ? `${calendar}#${day}` : calendar}>← {day ? 'Back to events on this date' : 'Back to events'}</a>
+    </p>
     <EventCard {brand} {event} detail>{Content && <Content />}</EventCard>
+    {day && <>
+      <PrintControl label="Print this event" />
+      <section class="print-only event-notes">
+        <h2>Notes for your visit</h2>
+        <p>Check the time and meeting place with the office before you leave.</p>
+        <ul class="visit-notes" role="list">
+          <li>When to leave</li>
+          <li>Meeting place or room</li>
+          <li>Entrance and parking</li>
+        </ul>
+      </section>
+    </>}
   </div>
 </BaseLayout>

@@ -1,17 +1,19 @@
 # Content TODO tracker
 
-Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Update this file (and remove resolved items) as content arrives. Searchable source: `grep -rn "\[\[TODO\|\[\[PHOTO" src/ docs/`.
+Track missing information by owner, including `[[TODO]]` and `[[PHOTO]]` markers in the source. Check this list even if there is no marker on the public page. Removing an editorial note is not approval of the missing fact.
 
-## Decisions needed from council (before Phase 4 review / cutover)
+## Decisions before review or cutover
 
-| # | Decision | Notes | Owner |
+These are suggested routes for discussion, pending Cody’s confirmation. The congregation’s voters and elders retain final authority over teaching and property. A suggestion is not approval.
+
+| # | Question | What to check | Suggested route |
 |---|---|---|---|
-| 1 | Naming: "Huilsburg" vs "Hartford" across site, and the YouTube handle @TrinityHuilsburg — keep, change, or both-with-redirect | Plan §2 note; affects every page's name usage and the YouTube link | Council |
-| 2 | Photo & consent policy: what we may photograph/publish; rules for minors; pantry/counseling areas off-limits | Needed before the photo walk produces real images | Council |
-| 3 | Tenant directory approvals: which groups agree to be listed, with what contact info | Each tenant's permission required; currently all unlisted | Council / each tenant |
-| 4 | Rental policy: what we may publish (rules, rates?), and who receives inquiry form messages | /community-center/rent/ shows an “Online form coming soon” notice (no live form until the office approves an endpoint) | Property Use Committee |
-| 5 | Domain & Wix account ownership: who owns trinityhartfordwi.org registration and the Wix subscription, and who can authorize the Phase 5 cutover | Email (info@/mgorte@) must keep working — MX records checked before DNS changes (docs/CUTOVER.md) | Council / treasurer |
-| 6 | Final website approval: who signs off before the noindex preview flips to the live site | Plan §10 question 1 | Council (+ Pastor for doctrinal pages) |
+| 1 | Use Huilsburg, Hartford, or both? | Include the existing YouTube handle and any proposed redirects. | suggested: council |
+| 2 | Which photos may appear? | Confirm consent and the policy on minors. Keep pantry and counseling areas private. | suggested: elders/voters |
+| 3 | Who wants a directory listing? | Each group must explicitly agree to its public details. All are currently unlisted. | suggested: council |
+| 4 | Which rental terms may be published, and who handles inquiries? | Ask the Property Use Committee. Current links open an unsent draft, not a reservation or live form. | suggested: elders/voters |
+| 5 | Who owns the domain and Wix account? | Verify authority with the treasurer. Preserve mail service. See [cutover](docs/CUTOVER.md); no launch is authorized here. | suggested: council |
+| 6 | Who signs off before removing the preview notice? | Identify the reviewers and record the pastor’s approval of doctrinal text. | suggested: elders/voters |
 
 ## Pastor Gorte (doctrinal/theological — Hermes is not allowed to write these)
 
@@ -29,7 +31,10 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 
 ## Church office
 
-- [ ] Pastor / office: the Google Calendar lists the Community Center at **6409 Co Rd P, Mayville, WI 53050** and **10:00 AM Sunday worship** there. Confirm both with the office before listing them as verified venue or service-time information. Keep the existing `[[TODO: confirm TCC address / same campus?]]` and do not assign service-time locations until verified.
+- [ ] Check the office number on a printed visit sheet, a single event, the full calendar and the market page with its buttons hidden. Compare times and venues to the current office schedule before distributing copies. A printed snapshot cannot reflect later changes.
+- [ ] Follow **Worship times and locations** from the Center homepage and calendar. Compare the meeting place for each service with the office schedule, including any changes of building.
+
+- [ ] Pastor / office: verify which building hosts **each service on each date**, including holiday and combined services. The feed shows different venues for the same hour on different Sundays. Do not assign one recurring time to the Center or use its unverified street address for directions. Keep `[[TODO: confirm TCC address / same campus?]]` open.
 
 - [ ] Confirm Christmas Eve/Day service times
 - [ ] Confirm Advent/Lent midweek service schedule
@@ -42,7 +47,7 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 - [ ] 4-H meeting schedule; Town of Herman Board meeting dates
 - [ ] Guest Wi-Fi terms text (mirror of captive portal) (`src/content/pages/wifi-terms.md`)
 - [ ] Approve privacy/photo policy text (`src/content/pages/privacy.md`)
-- [ ] Website approval workflow (council/elders/committee) — final theological say = Pastor
+- [ ] Record the website review process. The pastor supplies or approves doctrinal wording; the voters and elders retain final authority.
 
 ## Treasurer / finance
 
@@ -52,12 +57,16 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 
 - [ ] Rental policy, rates, insurance requirements, approval process, response time (`/community-center/rent/`)
 - [ ] Kitchen use policy
-- [ ] Room numbers and confirmed capacities (all rooms)
+- [ ] Room numbers, public room names, features and posted capacities (all rooms)
+- [ ] Verify each room’s accessibility and approaches on site. Keep `accessible` absent while `accessibleConfirmed` is false. The map list is not a route guide.
 
 ## Cody (volunteer IT/AV)
 
+- [ ] Try the new date return, print control and footer link on a real phone and with a screen reader. Check the office printer’s Letter margins and make sure the type is readable. Follow the [visitor walkthrough](docs/REVIEW-CHECKLIST.md).
+- [ ] Check both homepages on a desktop with text enlarged to 200%. Confirm that keyboard focus stays visible as the navigation wraps.
+
 - [ ] At cutover: set up redirects for the old Wix URLs (`/calender`, `/services`, `/new-meet-our-pastor`, `/about-us`, `/trinity-community-center`) — see docs/CUTOVER.md. (Relocated here from the 404 page on 2026-12-12 so visitors don't see a developer note; the 404 keeps visitor-facing copy only.)
-- [ ] Floor plan source (school drawings / fire-evacuation maps / trace from photos) → replace placeholder SVG
+- [ ] Review an optional, public-only schematic following [floor plan intake](docs/FLOORPLAN-HOWTO.md). Private drawings, pictures and evacuation materials stay outside this repository.
 - [ ] Confirm TCC street address (same campus as church?) (site.json, `/community-center/`, JSON-LD)
 - [ ] Logo vector files + brand colors → re-derive design token palette (noted in tokens.css)
 - [ ] Live-stream video ID or preferred YouTube embed method (site.json, `/worship/watch/`)
@@ -82,19 +91,18 @@ Every `[[TODO]]` and `[[PHOTO]]` in the site, grouped by who must supply it. Upd
 - [ ] [[PHOTO: Interior photo of the sanctuary]] (/worship/)
 - [ ] [[PHOTO: Historic photo of Trinity church]] (/about/)
 - [ ] [[PHOTO: Exterior photo of Trinity Community Center main entrance]] (/community-center/)
-- [ ] [[PHOTO: Photos of each room]] (great room, community room, cafeteria, kitchen, gym, chapel, meeting rooms, playground — shot list in spaces pages)
+- [ ] [[PHOTO: Photos of each room]] (great room, community room, cafeteria, kitchen, gym, chapel, meeting rooms, playground; keep the private shot list outside the repository)
 - [ ] [[PHOTO: Photo of the farmers market, with vendor consent]] (/community-center/market/)
-- [ ] [[PHOTO: Photo from a previous community event, with consent]] (event detail template)
+- [ ] [[PHOTO: Photo from a previous community event, with consent]] (optional future use, not an active slot)
 
-### Landing and cross-link photo slots
+### Optional homepage photo slots
 
-- [ ] `/`: [[PHOTO: Church exterior (`church-exterior`)]]; [[PHOTO: Sanctuary (`sanctuary`)]]; [[PHOTO: Worship (`worship-gathering`, consent rules apply)]]; [[PHOTO: Bible class (`bible-class`)]]; [[PHOTO: Fellowship (`fellowship`)]]; [[PHOTO: Historic church (`church-history`)]]; [[PHOTO: Pastor welcome (`pastor-gorte`)]]; [[PHOTO: Approved worship video thumbnail (`worship-thumbnail`)]]
-- [ ] `/community-center/`: [[PHOTO: Center exterior (`tcc-exterior`)]]; [[PHOTO: Community room (`community-room`)]]; [[PHOTO: Gym (`gym`)]]; [[PHOTO: Farmers market (`farmers-market`)]]; [[PHOTO: Kitchen/setup (`kitchen`)]]. Exterior slots are repeated in the opposite landing's cross-link section. Approve photo + alt once per slug; use no pantry/counseling or private rental identifying photos.
+- [ ] `/`: [[PHOTO: Church exterior (`church-exterior`)]]; [[PHOTO: Sanctuary (`sanctuary`)]]; [[PHOTO: Worship (`worship-gathering`, consent rules apply)]]; [[PHOTO: Bible class (`bible-class`)]]; [[PHOTO: Fellowship (`fellowship`)]]; [[PHOTO: Historic church (`church-history`)]]; [[PHOTO: Pastor welcome (`pastor-gorte`)]]
+- [ ] `/community-center/`: [[PHOTO: Center exterior (`tcc-exterior`)]]; [[PHOTO: Community room (`community-room`)]]; [[PHOTO: Gym (`gym`)]]; [[PHOTO: Farmers market (`farmers-market`)]]; [[PHOTO: Kitchen/setup (`kitchen`)]]. The five panes use original artwork while photos are absent. Check the crop and approve the alternative text for each use. No identifying images of pantry visitors, counseling clients or private renters.
 
 ## Copy needing approval ([[TODO: approve copy]])
 
-Suggested wording invented during prototyping — edit or approve as-is. None of it is doctrine;
-it's friendly-voice marketing copy that should get a human sign-off.
+The earlier slogans and sample invitations below are **not** approved. They are retained as editing history, not instructions to put them back. The preview now uses task labels instead. Check practical claims and obtain sign-off before adding any suggested wording. Pastor-owned topics stay with the pastor regardless of the table.
 
 | Where | Copy | Approver |
 |---|---|---|
@@ -130,6 +138,9 @@ docs/PLAN.md §6.6 and is not treated as invented.
 
 ## Calendar follow-up
 
+- [ ] Office: verify the times **and meeting places** on the public calendar for each service, including services held at the Center. Check holiday entries with no start time. Review the dated lists on Plan a Visit and Worship alongside the regular schedule. Do not infer an address from the calendar name. Try a later date with a different venue or a combined service. A missing entry is not proof of cancellation.
+- [ ] Office: check entries marked **Location not listed**, especially Bible classes. Add only verified public venues to the source calendar. A missing venue is not permission to publish a private address.
+
 - Church samples for Christmas Eve, Christmas Day, Advent midweek, Sunday Bible study, and Lent midweek are retired (`public: false`). Google Calendar is the source for these listings; the reviewed feed showed Christmas Eve/Day and Bible Class, but no Advent or Lent midweek occurrences in the review window. Add those in Google once confirmed; do not restore sample dates.
-- [ ] Confirm the Trinity Annual Meeting. Its Markdown sample remains because the reviewed feed had no matching announcement. Move private/internal business to a separate private calendar.
-- [ ] Replace the 4-H, Town Board, farmers market, and Community Room Dedication samples only when confirmed public entries exist. For Google entries intended for the Community Center events page, put `[TCC]` in the event title. The dedication date remains `[[TODO: date]]`.
+- [ ] Office: check the dated “Annual Meeting” entry in the public calendar, including who should see it. The older “Trinity Annual Meeting” example is a bookmark only, not another listing. Do not assume titles identify the same event. Keep private business off the public calendar.
+- [ ] The two old group meeting links are neutral examples, not announcements. Get permission for the exact public details from each group before adding a listing or announcement. Keep these bookmarks generic. Replace the market and Community Room Dedication samples only when confirmed public entries exist. For Google entries intended for the Community Center events page, put `[TCC]` in the event title. The dedication date remains `[[TODO: date]]`. The banner links to that tentative detail page, not a confirmed calendar entry.

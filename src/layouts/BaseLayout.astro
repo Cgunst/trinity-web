@@ -3,10 +3,10 @@ import '../styles/global.css';
 import { SITE, withBase } from '../lib/site';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import CrossSiteBar from '../components/CrossSiteBar.astro';
 import MobileActions from '../components/MobileActions.astro';
 import { brandInfo, type Brand } from '../lib/brand';
-// Preload the two main weights so first paint uses the real fonts (no swap reflow).
+// Preload the faces shared by notices, headings and actions.
+import atkinson700 from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2?url';
 import atkinson400 from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2?url';
 import literataItalic from '@fontsource/literata/files/literata-latin-400-italic.woff2?url';
 import literata700 from '@fontsource/literata/files/literata-latin-700-normal.woff2?url';
@@ -91,13 +91,15 @@ const bannerHtmlActive = bannerActive === true;
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} type="application/xml" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />
     <link rel="preload" as="font" type="font/woff2" crossorigin href={atkinson400} />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={atkinson700} />
     <link rel="preload" as="font" type="font/woff2" crossorigin href={literata700} />
     {landing && <link rel="preload" as="font" type="font/woff2" crossorigin href={literataItalic} />}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
 
-    <div role="region" aria-label="Site notices">
+    {(preview || bannerHtmlActive) && <div class="site-notices" role="region" aria-label="Site notices">
+      <div class="shell notices-inner">
       {preview && (
         <div class="preview-note" role="note">
           Preview — not yet the official Trinity website. Information may be incomplete.
@@ -106,18 +108,18 @@ const bannerHtmlActive = bannerActive === true;
 
       {bannerHtmlActive && sb && (
         <div class="seasonal-banner" data-seasonal-banner data-start={sb.startDate} data-end={sb.endDate}>
-          <a href={withBase(sb.link)}>{sb.text}</a>
+          <a href={withBase(sb.link)}>{sb.text} <span aria-hidden="true">→</span></a>
         </div>
       )}
-    </div>
-
-    {landing && <CrossSiteBar brand={brand} />}
+      </div>
+    </div>}
     <SiteHeader brand={brand} />
     <main id="main" tabindex="-1">
+      <p class="print-office"><strong>Trinity office:</strong> {SITE.phone}</p>
       <slot />
     </main>
     <SiteFooter brand={brand} preview={preview} />
-    <MobileActions brand={brand} />
+    <MobileActions {brand} {pathname} />
 
     <script>
       // Seasonal banner client-side guard: if a stale build is served outside the

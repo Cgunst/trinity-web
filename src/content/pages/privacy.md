@@ -6,6 +6,14 @@ This is a public preview. Do not send prayer requests, personal records, or othe
 
 ## Photos and names
 
-The preview does not publish names or images of members, children, pantry clients or counseling clients. Publish only approved, consented building or event images that follow those restrictions. Never publish the original evacuation maps or walkthrough notes.
+We do not publish names or photos of members, children, pantry visitors or counseling clients in this preview. We only use approved photos with permission.
 
-[[TODO: office and council to approve the final privacy policy, including form service and retention, before enabling forms.]]
+## On your device
+
+Your browser can remember when you hide a shortcut on either homepage. Clearing this site’s stored data brings the shortcuts back. Both sites stay linked in the menu and footer.
+
+The room rental link opens a draft in your email app. It doesn’t send a message or reserve a room. If you follow a link to another site, such as Google Maps or YouTube, that site’s privacy policy applies.
+
+## Online forms
+
+The final privacy policy, including who will receive submissions and how long information will be kept, is still under review. Online forms are not active in this preview.

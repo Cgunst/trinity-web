@@ -1,32 +1,21 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import FloorPlan from '../../components/FloorPlan.astro';
-import { getCollection } from 'astro:content';
-import { withBase } from '../../lib/site';
+import RoomDirectory from '../../components/RoomDirectory.astro';
+import { SITE, officePhoneLink, withBase } from '../../lib/site';
 
-const rooms = (await getCollection('rooms')).sort((a, b) => a.data.name.localeCompare(b.data.name));
 const description = 'Preview room directory for Trinity Community Center. Building directions are not available here.';
 ---
 
 <BaseLayout brand="tcc" title="Building Map Preview" description={description} pathname="/community-center/map/">
   <div class="wrap section">
-    <h1>Building map preview</h1>
-    <p class="lede"><strong>Do not use this preview for directions.</strong> Entrances, parking and accessible routes are not confirmed here. <a href={withBase('/community-center/contact/')}>Contact the office</a> before visiting.</p>
-    <section aria-labelledby="room-list-heading">
-      <h2 id="room-list-heading">Room directory</h2>
-      <ul class="map-room-list" id="room-list" role="list">
-        {rooms.map(({ id, data }) => (
-          <li id={`listed-${data.mapId ?? id}`} data-room={data.mapId}>
-            <a href={withBase(`/community-center/spaces/${id}/`)}>{data.name}</a>
-            <p data-room-status>
-              {!data.nameConfirmed && 'Draft room name. '}
-              {data.capacityConfirmed === true && data.capacity != null ? `Posted limit: ${data.capacity}.` : 'Capacity not confirmed.'}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
-    <FloorPlan rooms={rooms} />
+    <h1>Rooms and map preview</h1>
+    <p class="lede"><strong>Do not use this preview for directions.</strong> Check the address, entrance, parking and accessible routes before visiting.</p>
+    <div class="btn-row">
+      <a class="btn" {...officePhoneLink}>Call {SITE.phone}</a>
+      <a class="btn btn--ghost" href={withBase('/community-center/contact/')}>Office contact</a>
+    </div>
+    <h2>Room directory</h2>
+    <RoomDirectory map />
     <p class="no-print"><a href={withBase('/community-center/print/')}>Printable visit handout</a></p>
   </div>
 </BaseLayout>

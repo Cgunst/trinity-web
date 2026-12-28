@@ -2,55 +2,38 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LandingHero from '../components/LandingHero.astro';
 import LandingQuickLinks from '../components/LandingQuickLinks.astro';
+import LandingEvents from '../components/LandingEvents.astro';
 import PillarBand from '../components/PillarBand.astro';
-import OtherHome from '../components/OtherHome.astro';
-import Emphasis from '../components/Emphasis.astro';
-import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
 import ServiceTimes from '../components/ServiceTimes.astro';
+import ServiceFinder from '../components/ServiceFinder.astro';
 import Icon from '../components/Icon.astro';
 import { siteUrl } from '../lib/brand';
-import { SITE, formatDate, formatTime } from '../lib/site';
-import { allDayEventLabel, getUpcomingConfirmedEvents, isThisWeekEvent, eventInBrand, buildTime } from '../lib/events';
+import { SITE } from '../lib/site';
 import '../styles/landing.css';
-const url = (path: string) => siteUrl('church', path);
-const now = buildTime;
-const allEvents = (await getUpcomingConfirmedEvents(now)).filter((event) => eventInBrand(event, 'church'));
-const thisWeek = allEvents.filter((event) => isThisWeekEvent(event, now)).slice(0, 5);
-const upcoming = thisWeek.length ? thisWeek : allEvents.slice(0, 3);
 ---
 <BaseLayout brand="church" title="Home" description="Worship times, online worship, and first-visit information for Trinity Ev. Lutheran Church (WELS) in Hartford, Wisconsin." pathname="/">
-  <LandingHero title="Trinity Lutheran" eyebrow="Evangelical Lutheran Church · WELS · Hartford, WI" line="Worship, learn, and gather with us in Hartford." photos={[
-    ['church-exterior','Church exterior'], ['sanctuary','Sanctuary'], ['worship-gathering','Worship'], ['bible-class','Bible class'], ['fellowship','Fellowship'],
-  ]} actions={[["Plan a Visit",url('/visit/')],["Worship Times",url('/worship/')]]}>
-    <div class="phone-schedule"><ServiceTimes summary /></div>
-  </LandingHero>
-  <section class="landing-band landing-band--tinted sunday-band"><div class="wrap">
-    <h2 class="landing-heading">Join us Sunday</h2><small class="copy-note">[[TODO: approve copy]]</small>
-    <ServiceTimes />
-    <p>{SITE.church.address}</p>
-    <div class="btn-row"><a class="btn sunday-visit" href={url('/visit/')}>Plan a Visit</a><a class="btn btn--ghost" href={SITE.church.addressUrl}>Directions</a></div>
-  </div></section>
-  <LandingQuickLinks links={[
-    ['Plan a Visit', url('/visit/'), 'Find Sunday times and first-visit information.', 'church-exterior', 'Church exterior'],
-    ['Worship & Watch', url('/worship/'), 'Find service times and online worship.', 'sanctuary', 'Sanctuary'],
-    ['What We Believe', url('/about/beliefs/'), 'Learn about Trinity’s WELS affiliation.', 'church-history', 'Historic church'],
-    ['Connect', url('/connect/'), 'Find Bible study and church contact information.', 'fellowship', 'Fellowship'],
-  ]} />
-  <PillarBand labels={['Worship','Learn','Gather','Serve']} />
-  <section class="landing-band" aria-labelledby="this-week">
-    <div class="wrap">
-      <h2 id="this-week" class="landing-heading">{thisWeek.length ? 'This week at Trinity' : 'Coming up'}</h2>
-      {upcoming.length ? <ul>{upcoming.map((event) => <li><a href={url(`/events/${event.id}/`)}>{event.data.title}</a> — {formatDate(event.data.start)}{event.data.allDay ? ` · ${allDayEventLabel(event)}` : `, ${formatTime(event.data.start)}`}</li>)}</ul> : <p>No confirmed events are listed right now.</p>}
-      <a href={url('/events/')}>Browse church events</a>
+  <LandingHero brand="church" title="Trinity Lutheran" eyebrow="Hartford, Wisconsin · WELS" photos={[
+    ['church-exterior', 'Church exterior'], ['sanctuary', 'Sanctuary'], ['worship-gathering', 'Worship'],
+    ['bible-class', 'Bible class'], ['fellowship', 'Fellowship'],
+  ]}>
+    <ServiceTimes summary />
+    <div class="btn-row">
+      <a class="btn" href={siteUrl('church', '/visit/')}>Plan a Visit <span aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href={SITE.youtube.channel}><Icon name="play" /> Watch on YouTube</a>
     </div>
-  </section>
-  <section class="landing-band landing-band--tinted"><div class="wrap landing-pair">
-    <div><Emphasis lead="Watch" emphasis="online" /><p>Find Trinity worship services on YouTube.</p></div>
-    <a class="card watch-card" href={SITE.youtube.channel}><PhotoPlaceholder photo="worship-thumbnail" caption="Worship video thumbnail" compact ratio="16 / 10" sizes="12rem" /> <span><Icon name="play" /> Watch on YouTube</span></a>
-  </div></section>
-  <section class="landing-band"><div class="wrap landing-pair">
-    <PhotoPlaceholder caption="Approved pastor photo" photo="pastor-gorte" compact />
-    <div><h2 class="landing-heading">A word of welcome</h2><p>[[TODO: pastor-written short welcome (2 sentences) or a short video message]]</p></div>
-  </div></section>
-  <OtherHome brand="church" />
+    <ServiceFinder />
+    <a class="hero-location" href={SITE.church.addressUrl}>
+      <Icon name="pin" /> <span class="church-address">Church: {SITE.church.address}</span>
+    </a>
+  </LandingHero>
+  <PillarBand brand="church" />
+  <div class="landing-guide shell">
+    <LandingEvents brand="church" />
+    <LandingQuickLinks brand="church" links={[
+      { label: 'Our history', path: '/about/', photo: 'church-history' },
+      { label: 'What we believe', path: '/about/beliefs/' },
+      { label: 'Meet our pastor', path: '/about/pastor/', photo: 'pastor-gorte' },
+      { label: 'Bible study & groups', path: '/connect/' },
+    ]} />
+  </div>
 </BaseLayout>

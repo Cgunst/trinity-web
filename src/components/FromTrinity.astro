@@ -1,20 +1,21 @@
 ---
-import { SITE, withBase } from '../lib/site';
+import { SITE } from '../lib/site';
+import { siteUrl } from '../lib/brand';
 
-interface Props {
-  heading?: string;
-}
-const { heading = 'From Trinity' } = Astro.props;
+interface Props { section: 'market' | 'pantry' | 'rent' | 'wifi' }
+const { section } = Astro.props;
+const url = (path: string) => siteUrl('tcc', path);
 ---
-
-<aside class="from-trinity" aria-label="An invitation from Trinity Lutheran Church">
-  <h2>{heading}</h2>
-  <p>
-    {SITE.tcc.hostNote} [[TODO: approve invitation wording]]
-  </p>
-  <p class="btn-row">
-    <a class="btn btn--ghost" href={withBase('/visit/')}>Plan a visit</a>
-    <a class="btn btn--ghost" href={withBase('/community-center/events/')}>See what's happening</a>
-  </p>
-  <p><small>Questions? Call <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a> or <a href={withBase('/community-center/contact/')}>send us a note</a>.</small></p>
+<nav class="center-links no-print" aria-label="More at the Community Center">
+  <a href={url('/contact/')}>Office contact</a>
+  <a href={url('/events/')}>Center events</a>
+  {['market', 'pantry'].includes(section) && <a href={url('/map/')}>Map preview</a>}
+  {section === 'market' && <>
+    <a href={url('/pantry/')}>Food pantry</a>
+    <a href={url('/rent/')}>Room rentals</a>
+  </>}
+</nav>
+<aside class="from-trinity no-print" aria-label="About the host church">
+  <p>{SITE.tcc.hostNote}</p>
+  <a href={siteUrl('church', '/visit/')}>Visit the church <span aria-hidden="true">→</span></a>
 </aside>

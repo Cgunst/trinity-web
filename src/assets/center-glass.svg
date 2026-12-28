@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560" width="600" height="560">
+  <title>Amber sun and green field pattern</title>
+  <path fill="#81b3aa" d="M0 0h600v560H0z"/>
+  <path fill="#a6caba" d="M0 2l181 237L359 0z"/>
+  <path fill="#c9d8ad" d="M600 54L181 239l419-58zM0 103l181 136L0 181z"/>
+  <path fill="#f8e5ac" d="M0 181l181 58 419-58v304H0z"/>
+  <path fill="#f1c473" d="M0 283l181-44 419 35v200H0z"/>
+  <g fill="none" stroke="#fff6d5" stroke-width="2.5">
+    <path d="M0 2l181 237L359 0M0 103l181 136L600 54M0 181l181 58 419-58M0 283l181-44 419 35"/>
+    <circle cx="181" cy="239" r="130"/>
+    <circle cx="181" cy="239" r="174"/>
+  </g>
+  <circle cx="181" cy="239" r="102" fill="#ed9c38"/>
+  <circle cx="181" cy="239" r="75" fill="#ffd46f"/>
+  <path fill="#ffe797" d="M106 239a75 75 0 0 1 150 0Z"/>
+  <path fill="#589184" d="M600 232Q491 211 0 337V560H600Z"/>
+  <path fill="#a3b869" d="M0 261Q164 260 600 432V560H0Z"/>
+  <path fill="#d7a956" d="M0 305Q130 301 393 373L600 560H0Z"/>
+  <path fill="#387866" d="M600 304Q372 305 0 470V560H600Z"/>
+  <path fill="#1c524b" d="M0 379Q320 383 600 558V560H0Z"/>
+  <path fill="#103f3c" d="M600 398Q430 403 161 560H600Z"/>
+  <g stroke="#fff4ce" stroke-width="2.5" fill="none" opacity=".83">
+    <path d="M600 232Q503 209 191 288M0 261Q132 260 339 338M0 305Q136 301 279 357M600 304Q465 295 180 394M0 379Q170 382 340 448M600 398Q430 403 161 560"/>
+    <path d="M0 421Q155 416 277 497M0 461Q108 443 216 533M0 513Q73 492 134 560"/>
+  </g>
+  <g fill="#154c43">
+    <path d="M423 372C419 286 401 186 444 96C432 200 429 277 439 372Z"/>
+    <path d="M425 281Q363 270 364 196Q420 209 425 281M426 206Q384 192 389 130Q427 151 426 206M428 242Q474 222 479 163Q429 178 428 242M433 318Q486 303 488 238Q438 255 433 318"/>
+  </g>
+  <path d="M432 370Q406 220 442 106M424 275l-48-61m51 24 41-56m-35 131 45-59m-54-53-28-54" stroke="#f8dc91" stroke-width="2.5" fill="none"/>
+</svg>

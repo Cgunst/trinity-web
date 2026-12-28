@@ -5,7 +5,5 @@ title: "Trinity Farmers Market"
 category: market
 brand: tcc
 featured: true
-summary: "Trinity Farmers Market listing."
+summary: "Please check market hours and location before making the trip."
 ---
-
-> [[TODO: confirm farmers market season dates and hours]]

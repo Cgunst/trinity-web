@@ -2,29 +2,29 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormBlock from '../../components/FormBlock.astro';
 import FromTrinity from '../../components/FromTrinity.astro';
-import { SITE, withBase } from '../../lib/site';
+import Icon from '../../components/Icon.astro';
+import { SITE, officePhoneLink, withBase } from '../../lib/site';
 
-const description =
-  'Room rental inquiries at Trinity Community Center.';
+import { rentalDraft } from '../../lib/rental';
+const draft = rentalDraft();
 ---
-
-<BaseLayout brand="tcc" title="Rent a Space" description={description} pathname="/community-center/rent/">
+<BaseLayout brand="tcc" title="Rent a Space" description="Ask the office about a date, room size and rental costs at Trinity Community Center." pathname="/community-center/rent/">
   <div class="wrap section prose">
     <h1>Rent a space</h1>
-    <p>[[TODO: confirm which spaces and event types are eligible for rentals]]</p>
-    <p>
-      Hosting a birthday party, meeting, reunion or community gathering? Start with the
-      <a href={withBase('/community-center/spaces/')}>room directory</a>, then send the inquiry below.
-    </p>
-
-    <h2>What happens next</h2>
-    <ol>
-      <li>You send the inquiry below (or call {SITE.phone}).</li>
-      <li>[[TODO: confirm process — who responds, how fast, approval steps from the Property Use Committee]]</li>
-      <li>Rates, policies, and insurance requirements are [[TODO: confirm rental policy and rates with the Property Use Committee]].</li>
-    </ol>
-
-    <h2>Inquiry form</h2>
+    <p class="lede">Have a date in mind? Ask the office which rooms might work for your event. An inquiry does not reserve a room.</p>
+    <div class="btn-row">
+      <a class="btn" href={draft}><Icon name="mail" /> Start an email draft</a>
+      <a class="btn btn--ghost" {...officePhoneLink}><Icon name="phone" /> {SITE.phone}</a>
+    </div>
+    <p class="no-print">The draft opens in your email app. Fill in what you know and review it before sending.</p>
+    <h2>What to include</h2>
+    <ul>
+      <li>The kind of event, date and time, including setup and cleanup.</li>
+      <li>How many people you expect and what equipment you need.</li>
+      <li>Any room you’re considering from the <a href={withBase('/community-center/spaces/')}>room directory</a>.</li>
+    </ul>
+    <h2>Before you make plans</h2>
+    <p>Check availability, room capacity, access, rates and insurance requirements with the office. This preview does not list approved rental terms.</p>
     <FormBlock
       id="rental-form"
       heading="Rental inquiry"
@@ -40,8 +40,11 @@ const description =
         { name: 'notes', label: 'Anything else?', type: 'textarea' },
       ]}
       submitLabel="Send inquiry"
-    />
+    >
+      <p slot="offline">Online booking is unavailable. Email the office at
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+    </FormBlock>
 
-    <FromTrinity />
+    <FromTrinity section="rent" />
   </div>
 </BaseLayout>

@@ -1,28 +1,18 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PhotoPlaceholder from '../../components/PhotoPlaceholder.astro';
-import { withBase, SITE, yearsSince1852 } from '../../lib/site';
+import { withBase, SITE } from '../../lib/site';
 
 const description =
   'The history and affiliation of Trinity Ev. Lutheran Church.';
-
-const years = yearsSince1852();
 ---
 
 <BaseLayout brand="church" title="About" description={description} pathname="/about/">
   <div class="wrap section prose">
     <h1>About Trinity</h1>
-    <p class="lede">Founded {SITE.foundedDate} — {years} years of ministry in the Town of Herman and the Hartford area.</p>
-
-    <h2>Our history</h2>
-    <p>
-      [[TODO: pastor/office-approved history paragraph; do not identify members]]
-    </p>
-    <p>
-      In mid-2016 the congregation purchased the former school building and opened it
-      as the <a href={withBase('/community-center/')}>Trinity Community Center</a>.
-      [[TODO: confirm dedication schedule and approved description]]
-    </p>
+    <p class="lede">Trinity Ev. Lutheran Church was founded on {SITE.foundedDate}.</p>
+    <p>In mid-2016 the congregation purchased the former school building and opened it as the
+      <a href={withBase('/community-center/')}>Trinity Community Center</a>.</p>
 
     <h2>Our affiliation</h2>
     <p>
@@ -30,12 +20,11 @@ const years = yearsSince1852();
       <a href="https://www.wels.net/" rel="noopener">Wisconsin Evangelical Lutheran Synod (WELS)</a>.
     </p>
 
-    <h2>What we believe</h2>
-    <p>[[TODO: PASTOR-WRITTEN / PASTOR-APPROVED beliefs summary]] See <a href={withBase('/about/beliefs/')}>What we believe</a>.</p>
+    <p><a href={withBase('/about/beliefs/')}>Questions about what we believe?</a></p>
 
     <h2>Our pastor</h2>
     <p>Meet <a href={withBase('/about/pastor/')}>Pastor Michael Gorte</a>.</p>
 
-    <PhotoPlaceholder placeholder="Historical church photo pending" caption="Historic photo of Trinity church, date [[TODO: confirm]]" />
+    <PhotoPlaceholder photo="church-history" fallback="omit" caption="Historic photo of Trinity church" />
   </div>
 </BaseLayout>

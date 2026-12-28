@@ -1,10 +1,9 @@
 ---
 sample: true
+samplePageOnly: true
 dateConfirmed: false
-title: "Herman Hornets 4-H Meeting"
+title: "Looking for a club meeting?"
 category: groups
 brand: tcc
-summary: "Herman Hornets 4-H meeting listing."
+summary: "This old link does not confirm a meeting. Ask the organizer for the date, time and location before you travel."
 ---
-
-> [[TODO: confirm 4-H meeting schedule]]

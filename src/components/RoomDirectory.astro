@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import { siteUrl } from '../lib/brand';
+import FloorPlan from './FloorPlan.astro';
+import { rentalDraft } from '../lib/rental';
+
+interface Props { map?: boolean }
+const { map = false } = Astro.props;
+const rooms = (await getCollection('rooms')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'en-US'));
+---
+{map && <FloorPlan />}
+<ul class="map-room-list" id="room-list" role="list">
+  {rooms.map(({ id, data }) => (
+    <li id={map ? `listed-${data.mapId ?? id}` : data.id} data-room={data.mapId}>
+      {map && data.mapId && (
+        <button type="button" hidden id={`room-${data.mapId}`} class="room-pick no-print"
+          data-inquiry={rentalDraft(data.name)} aria-pressed="false" aria-controls="room-info-panel" aria-describedby="room-help">
+          {data.name}{!data.nameConfirmed && <small>Draft name</small>}
+        </button>
+      )}
+      <a class="room-link" href={siteUrl('tcc', `/spaces/${id}/`)}>
+        <span class="room-name">{data.name}</span>
+      </a>
+      <p data-room-status>
+        {!data.nameConfirmed && 'Draft room name. '}
+        {data.capacityConfirmed === true && data.capacity != null ? `Posted limit: ${data.capacity}.` : 'Capacity not confirmed.'}
+      </p>
+    </li>
+  ))}
+</ul>

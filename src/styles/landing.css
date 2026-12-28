@@ -1,84 +1,187 @@
-/* Two sibling landings, one layout vocabulary. */
-.landing-hero { padding-block: var(--space-4) var(--space-6); }
-.hero-copy { padding-top: var(--space-4); }
-.hero-copy h1 { font-size: clamp(2.25rem, 1.34rem + 4.3vw, 4.5rem); letter-spacing: .075em; line-height: 1.08; text-transform: uppercase; text-wrap: balance; max-width: 21ch; }
-.eyebrow { color: var(--color-link); font-weight: 700; letter-spacing: .08em; font-size: .86rem; }
-.copy-note { color: var(--color-text-muted); }
-.mosaic { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); align-items: center; gap: clamp(.3rem, 1.2vw, 1rem); }
-.mosaic > div:nth-child(even) { transform: translateY(.4rem); }
-.mosaic figure { margin: 0; }
-.photo-ph--compact { min-height: 0; overflow: hidden; align-content: center; gap: .2rem; padding: .25rem; aspect-ratio: var(--photo-ratio); }
-.photo-ph--compact figcaption { margin: 0; line-height: 1.2; font-size: clamp(.72rem, .62rem + .55vw, .98rem); }
-.photo-ph--image.photo-ph--compact { padding: 0; display: block; }
-.photo-ph--image.photo-ph--compact img { width: 100%; height: 100%; object-fit: cover; }
-.landing-band { padding-block: var(--space-6); }
-.landing-band--tinted { background: linear-gradient(var(--color-bg),var(--color-surface-alt) 2rem); }
-.landing-heading { margin-top: 0; font-size: clamp(1.65rem, 1.25rem + 2vw, 2.85rem); text-wrap: balance; }
-.landing-heading em { color: var(--color-link); font-weight: 400; }
-.landing-links { display: grid; gap: var(--space-3); grid-template-columns: repeat(4,minmax(0,1fr)); }
-/* Six quick-links (TCC landing) render as two balanced rows of three on
-   desktop; the church landing's four cards keep the 4-column grid.
-   Scoped to desktop so the mobile auto-fit (2-up) rule still wins below
-   48rem. Browsers without :has() fall back to 4+2, degrading gracefully. */
-@media (min-width: 48.01rem) {
-  .landing-links:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+/* One set of actions and one schedule, regardless of screen size. */
+main:has(.landing-hero) { container-type: inline-size; }
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+  grid-template-rows: 1fr auto;
+  grid-template-areas: 'copy art' 'copy switch';
+  align-items: center;
+  column-gap: clamp(1.5rem, 4.5vw, 4rem);
+  padding-block: clamp(2rem, 3.8vw, 3.5rem) clamp(1.5rem, 3vw, 3rem);
 }
-.quick-card { padding: .55rem; box-shadow: 0 2px 3px #0001, 0 8px 18px #0001; }
-.quick-card figure { margin: 0; }
-.quick-card > div { padding: .65rem .35rem; }
-.quick-card p { margin: .4rem 0 0; line-height: 1.38; }
-.quick-card { position: relative; }
-.quick-card span[aria-hidden] { position: absolute; inset: .65rem .8rem auto auto; color: var(--color-link); }
-.pillar-band { background: var(--color-surface-alt); }
-.pillar-band ul { display: grid; gap: .7rem; grid-template-columns: repeat(4,minmax(0,1fr)); max-width: none; padding: 0; }
-.pillar-band li { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-weight: 700; }
-.pillar-band svg { color: var(--color-link); }
-.landing-pair { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); align-items: center; gap: var(--space-4); }
-.landing-pair figure { margin: 0; max-width: 30rem; }
-.watch-card { display: flex; align-items: center; justify-content: center; gap: 1rem; min-height: 9rem; color: var(--color-link); font-weight: 700; background: var(--color-surface); }
-.watch-card { flex-wrap: wrap; justify-content: start; }
-.watch-card figure { flex: 0 1 12rem; }
-.watch-card span { display: inline-flex; align-items: center; gap: .4rem; }
-@media (max-width: 48rem) { .landing-links, .pillar-band ul { grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); } }
-.phone-schedule { display: none; }
-@media screen and (max-width: 640px) {
-  .phone-schedule {
-    display: block;
-    border-inline-start: .25rem solid var(--color-link);
-    background: var(--color-surface-alt);
-    padding: .65rem .9rem;
-    margin-block: var(--space-2);
-  }
-  .phone-schedule + .lede { margin-block: .6rem; }
-  .phone-schedule p { margin: 0; line-height: 1.4; }
-  .phone-schedule p:first-child { font-size: .85rem; margin-bottom: .25rem; }
-  .phone-schedule p:last-child { font-weight: 700; }
-  .sunday-band .service-times, .sunday-band .sunday-visit { display: none; }
+.hero-copy { grid-area: copy; }
+.eyebrow {
+  grid-area: eyebrow;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  color: var(--color-accent);
+  font-size: .92rem;
+  letter-spacing: .105em;
+  text-transform: uppercase;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0 0 .9rem;
 }
-@media (max-width: 640px) {
-  /* Phone first screenful: the placeholder photo mosaic is the largest
-     non-information block above the service times. Hide it on phones so
-     the schedule fits above the fixed navigation; the desktop
-     mosaic (5 staggered tiles) is unchanged. Revisit when real photos land —
-     a photo hero may earn its mobile space back. */
-  .landing-hero .mosaic { display: none; }
-  .landing-hero { padding-block: var(--space-3) var(--space-4); }
-  .hero-copy { padding-top: 0; }
-  .landing-band { padding-block: var(--space-4); }
-  .landing-band .landing-heading { margin-bottom: .3rem; }
-  .btn-row { margin-block: var(--space-2); }
+.eyebrow::before { content: ''; background: currentColor; width: 2rem; height: 2px; }
+.hero-copy h1 {
+  grid-area: title;
+  font-size: clamp(3.25rem, 6.2vw, 5.55rem);
+  line-height: 1.04;
+  letter-spacing: -.05em;
+  color: var(--color-primary);
+  text-wrap: balance;
+  margin: 0;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .quick-card, .watch-card, .mosaic img { transition: transform .22s ease; }
-  .quick-card:hover, .quick-card:focus-visible, .watch-card:hover, .watch-card:focus-visible { transform: translateY(-3px); }
-  .mosaic figure:hover img { transform: scale(1.035); }
-  @supports (animation-timeline: view()) {
-    @keyframes land-in { from { opacity: .92; transform: translateY(7px); } to { opacity: 1; transform: none; } }
-    .landing-band > .wrap { animation: land-in linear both; animation-timeline: view(); animation-range: entry 5% entry 35%; }
-  }
+[data-brand='tcc'] .hero-copy h1 { font-size: clamp(2.8rem, 5.4vw, 4.9rem); }
+.hero-details { grid-area: details; margin-top: var(--space-4); }
+.hero-details .service-times { font-size: 1.35rem; line-height: 1.5; }
+.hero-details .btn-row { margin: 1.4rem 0 .5rem; }
+.hero-details .btn-row:first-child { margin-top: 0; }
+.hero-details .btn { min-height: 3.2rem; gap: .65rem; }
+.hero-details .btn span { font-size: 1.2em; }
+.hero-location {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: var(--tap);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.hero-location svg { color: var(--color-accent); flex: none; width: 1.2em; }
+/* The street address is a reference, not the meeting place for every service. */
+.hero-location .church-address { font-weight: 400; line-height: 1.35; text-wrap: balance; }
+.arrival-note { margin: 1rem 0 0; max-width: 40ch; line-height: 1.4; text-wrap: balance; }
+.cross-bar { grid-area: switch; justify-self: center; margin-top: .25rem; }
+
+/* The five arches share one continuous background. The art is decorative;
+   a consented photo with approved alt text can take the place of each pane. */
+.mosaic {
+  grid-area: art;
+  align-self: end;
+  width: 100%;
+  aspect-ratio: 6 / 5;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2%;
+  align-items: end;
+}
+.mosaic > div {
+  --glass: url('../assets/church-glass.svg');
+  height: 70%;
+  overflow: hidden;
+  border-radius: 999px 999px .25rem .25rem;
+  background: var(--glass) 0 100% / 500% auto no-repeat;
+}
+[data-brand='tcc'] .mosaic > div { --glass: url('../assets/center-glass.svg'); }
+.mosaic > div:nth-child(2) { height: 85%; background-position-x: 25%; }
+.mosaic > div:nth-child(3) { height: 100%; background-position-x: 50%; }
+.mosaic > div:nth-child(4) { height: 85%; background-position-x: 75%; }
+.mosaic > div:last-child { background-position-x: 100%; }
+.mosaic figure, .mosaic picture, .mosaic .photo-ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  border-radius: 0;
 }
 
-@media (max-width: 640px) {
-  .quick-card { padding: .4rem; }
-  .quick-card > div { padding: .35rem; }
+.pillar-band { background: var(--color-primary); color: var(--color-bg); }
+.pillar-band ul {
+  margin-block: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  list-style: none;
+  padding-block: .8rem;
+}
+.pillar-band li + li { border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent); }
+.pillar-band a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .8rem;
+  min-height: var(--tap);
+  height: 100%;
+  color: inherit;
+  font-size: 1.17rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  padding: .75rem;
+}
+.pillar-band svg { width: 1.4em; height: 1.4em; flex-shrink: 0; }
+.pillar-band a:focus-visible { outline-color: currentColor; outline-offset: -2px; }
+.pillar-band a:is(:focus-visible,:hover) { text-decoration: underline; text-underline-offset: .2em; }
+
+.landing-guide {
+  display: grid;
+  grid-template-columns: minmax(0,1.2fr) minmax(0,1fr);
+  gap: clamp(3rem, 7vw, 7rem);
+  padding-block: var(--space-6) var(--space-4);
+}
+.landing-heading { margin-top: 0; font-size: clamp(1.65rem, 3.5vw, 2.6rem); letter-spacing: -.035em; color: var(--color-primary); }
+.landing-heading em { color: var(--color-accent); font-weight: 400; }
+.landing-guide ul { list-style: none; padding: 0; margin: 1.5rem 0 .75rem; border-top: 1px solid var(--rule); }
+.landing-guide li { border-bottom: 1px solid var(--rule); }
+.landing-guide li a { display: flex; align-items: center; gap: .6rem; padding-block: .95rem; text-decoration: none; line-height: 1.35; }
+.landing-guide li a:hover, .quick-card:focus-visible { text-decoration: underline; }
+.landing-events li a { flex-direction: column; align-items: flex-start; gap: .3rem; }
+.landing-events time, .landing-events .event-place { font-size: 1rem; color: var(--color-text-muted); }
+.landing-events strong { font-size: 1.22rem; }
+.text-link { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; min-height: var(--tap); }
+.quick-card { font-weight: 700; }
+.quick-card span { margin-inline-start: auto; color: var(--color-accent); }
+.quick-card figure { width: 4rem; margin: 0; }
+
+@container (max-width: 57rem) {
+  .landing-hero {
+    grid-template-columns: minmax(0, 1fr) 36%;
+    grid-template-rows: auto;
+    grid-template-areas: 'eyebrow eyebrow' 'title art' 'details details' 'switch switch';
+    gap: 0 1rem;
+    padding-block: 1.5rem 1rem;
+  }
+  .hero-copy { display: contents; }
+  .hero-copy h1 { font-size: clamp(2.5rem, 10.8vw, 4.75rem); }
+  [data-brand='tcc'] .hero-copy h1 { font-size: clamp(2rem, 8.6vw, 4.2rem); }
+  .eyebrow { font-size: .83rem; margin-bottom: .75rem; letter-spacing: .09em; }
+  .mosaic { align-self: center; max-width: 14rem; justify-self: end; }
+  .hero-details { margin-top: 1rem; }
+  .hero-details .service-times { font-size: 1.2rem; }
+  .hero-details .btn-row { margin-top: 1rem; gap: .55rem; }
+  .hero-details .btn { padding-inline: .75rem; min-height: 48px; gap: .35rem; font-size: 1rem; }
+  .hero-location { font-size: 1rem; }
+  .cross-bar { justify-self: start; margin-top: 0; }
+  .cross-bar__inner { gap: .2rem; }
+  .landing-guide { gap: var(--space-5); }
+  .pillar-band a { font-size: 1.04rem; gap: .5rem; }
+}
+@container (max-width: 44rem) {
+  .landing-guide { grid-template-columns: minmax(0,1fr); padding-top: var(--space-5); }
+  .pillar-band ul { grid-template-columns: repeat(2,minmax(0,1fr)); padding-block: .5rem; }
+  .pillar-band a { justify-content: flex-start; font-size: 1rem; padding: .65rem; }
+  .pillar-band li:nth-child(odd) { border: 0; }
+  .pillar-band li:nth-child(odd) a { padding-left: 0; }
+  .pillar-band svg { width: 1.2rem; }
+}
+@container (max-width: 22rem) {
+  .mosaic { display: none; }
+  .landing-hero { grid-template-columns: minmax(0,1fr); grid-template-areas: 'eyebrow' 'title' 'details' 'switch'; }
+  .hero-copy h1, [data-brand='tcc'] .hero-copy h1 { font-size: min(2.6rem, 12vw); }
+  .hero-details .btn { flex: 1 1 100%; }
+  [data-brand='tcc'] .hero-copy h1 { font-size: min(2.35rem, 11.5vw); }
+  .pillar-band ul { grid-template-columns: minmax(0,1fr); }
+  .pillar-band li + li { border: 0; }
+  .pillar-band a { padding-inline: 0; }
+}
+@media print {
+  .mosaic, .landing-links, .landing-events .text-link { display: none; }
+  .landing-hero, .landing-guide { display: block; padding: 0; }
+  .eyebrow { font-size: 12pt; }
+  .eyebrow::before { display: none; }
+  .hero-copy h1, [data-brand='tcc'] .hero-copy h1 { font-size: 24pt; }
+  .landing-heading { font-size: 18pt; margin-top: 1rem; }
+  .landing-events li { break-inside: avoid; }
+  .landing-events li a { padding-block: .5rem; gap: 0; }
 }

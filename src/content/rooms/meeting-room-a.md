@@ -6,6 +6,6 @@ roomNumber: "[[TODO: confirm room numbers]]"
 capacityConfirmed: false
 building: Trinity Community Center
 mapId: meeting-room-a
-accessible: true
+accessibleConfirmed: false
 description: A small meeting room used by community groups and Bible studies.
 ---

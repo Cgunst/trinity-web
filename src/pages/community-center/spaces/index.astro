@@ -1,31 +1,17 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import PhotoPlaceholder from '../../../components/PhotoPlaceholder.astro';
-import { getCollection } from 'astro:content';
-import { withBase } from '../../../lib/site';
-
-const rooms = (await getCollection('rooms')).sort((a, b) => a.data.name.localeCompare(b.data.name));
-const description = 'Preview of the room directory for Trinity Community Center.';
+import RoomDirectory from '../../../components/RoomDirectory.astro';
+import { siteUrl } from '../../../lib/brand';
 ---
-
-<BaseLayout brand="tcc" title="Spaces & Amenities" description={description} pathname="/community-center/spaces/">
+<BaseLayout brand="tcc" title="Room directory" description="Browse the room directory and ask the Community Center office about a space." pathname="/community-center/spaces/">
   <div class="wrap section">
-    <h1>Spaces &amp; amenities</h1>
-    <p class="lede">This directory is a preview. <a href={withBase('/community-center/contact/')}>Contact the office</a> to ask about a space, rental availability or accessibility.</p>
-
-    <div class="grid-2">
-      {rooms.map(({ id, data }) => (
-        <article class="card" id={data.id}>
-          <h2><a href={withBase(`/community-center/spaces/${id}/`)}>{data.name}</a></h2>
-          <p class="meta">
-            {!data.nameConfirmed && 'Draft room name. '}
-            {data.capacityConfirmed === true && data.capacity != null ? `Posted limit: ${data.capacity}.` : 'Capacity not confirmed.'}
-          </p>
-        </article>
-      ))}
+    <h1>Room directory</h1>
+    <p class="lede">Select a space for details. Please check availability, capacity and accessibility with the office before making plans.</p>
+    <div class="btn-row">
+      <a class="btn" href={siteUrl('tcc', '/rent/')}>Ask about a rental</a>
+      <a class="btn btn--ghost" href={siteUrl('tcc', '/contact/')}>Contact the office</a>
     </div>
-
-    <PhotoPlaceholder placeholder="Room photos pending" caption="Photos of each room — see CONTENT-TODO.md for the shot list" />
-    <p><a href={withBase('/community-center/map/')}>Open the room directory and schematic preview</a></p>
+    <RoomDirectory />
+    <p><a href={siteUrl('tcc', '/map/')}>See the building map preview</a></p>
   </div>
 </BaseLayout>

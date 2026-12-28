@@ -1,0 +1,24 @@
+---
+import { allDayEventLabel, type ConfirmedEvent } from '../lib/events';
+import { centralDateKey, formatDate, formatTime, scheduleStartDay, shiftCivilDate } from '../lib/site';
+
+interface Props { event: ConfirmedEvent; detail: boolean }
+const { event, detail } = Astro.props;
+const { data } = event;
+const { start, end, allDay } = data;
+// All-day calendar bounds are exclusive. Render the last day a visitor can attend.
+const last = allDay && end ? shiftCivilDate(end, -1) : undefined;
+const overnight = !allDay && end && centralDateKey(end) !== scheduleStartDay(data);
+---
+{allDay ? (
+  <>
+    <time datetime={start}>{detail ? formatDate(start) : allDayEventLabel(event)}</time>
+    {last && last !== start && <>{detail ? ' – ' : ' through '}<time datetime={last}>{formatDate(last)}</time></>}
+    {detail && ` · ${allDayEventLabel(event)}`}
+  </>
+) : (
+  <>
+    <time datetime={start}>{detail && `${formatDate(start)}, `}{formatTime(start)}</time>
+    {end && <> – <time datetime={end}>{overnight && `${formatDate(end)}, `}{formatTime(end)}</time></>}
+  </>
+)}

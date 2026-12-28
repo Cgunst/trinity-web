@@ -2,37 +2,33 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LandingHero from '../../components/LandingHero.astro';
 import LandingQuickLinks from '../../components/LandingQuickLinks.astro';
+import LandingEvents from '../../components/LandingEvents.astro';
 import PillarBand from '../../components/PillarBand.astro';
-import OtherHome from '../../components/OtherHome.astro';
+import Icon from '../../components/Icon.astro';
 import { siteUrl } from '../../lib/brand';
-import { SITE } from '../../lib/site';
-import { allDayEventLabel, getUpcomingConfirmedEvents, eventDateLabel, eventInBrand } from '../../lib/events';
+import { SITE, officePhoneLink } from '../../lib/site';
 import '../../styles/landing.css';
-const url = (path: string) => siteUrl('tcc', path);
-const upcoming = (await getUpcomingConfirmedEvents()).filter((event) => eventInBrand(event, 'tcc')).slice(0, 4);
 ---
 <BaseLayout brand="tcc" title="Home" description="Find rooms, rentals, the farmers market, and visitor information for Trinity Community Center." pathname="/community-center/">
-  <LandingHero title="Trinity Community Center" eyebrow="Town of Herman · Hartford area" line="A gathering place for the Town of Herman and the Hartford area." photos={[
-    ['tcc-exterior','Center exterior'],['community-room','Community room'],['gym','Gym'],['farmers-market','Farmers market'],['kitchen','Kitchen'],
-  ]} actions={[["Rent a Space",url('/rent/')],["What’s Happening",url('/events/')]]} />
-  <LandingQuickLinks links={[
-    ['Farmers Market', url('/market/'), 'Season details, vendors and how to apply.', 'farmers-market', 'Farmers market'],
-    ['Community Pantry', url('/pantry/'), 'How to get help, what’s available and how to donate.', 'community-pantry', 'Community pantry'],
-    ['Events', url('/events/'), 'See what is happening at the center.', 'great-room', 'Great room'],
-    ['Rent a Space', url('/rent/'), 'Send a rental inquiry and see what happens next.', 'kitchen', 'Kitchen'],
-    ['Spaces', url('/spaces/'), 'Explore the room directory.', 'community-room', 'Community room'],
-    ['Find Your Way', url('/map/'), 'Find rooms and see what arrival details are known.', 'tcc-exterior', 'Center exterior'],
-  ]} />
-  <PillarBand labels={['Gather','Celebrate','Learn','Serve the community']} />
-  <section class="landing-band"><div class="wrap">
-    <h2 class="landing-heading">Upcoming community events</h2>
-    {upcoming.length ? <ul>{upcoming.map((event) => <li><a href={url(`/events/${event.id}/`)}>{event.data.title}</a> — {eventDateLabel(event)}{event.data.allDay && ` · ${allDayEventLabel(event)}`}</li>)}</ul> : <p>No confirmed community events are listed right now.</p>}
-    <a href={url('/events/')}>Browse Community Center events</a>
-  </div></section>
-  <OtherHome brand="tcc" />
-  <section class="landing-band landing-band--tinted"><div class="wrap">
-    <h2 class="landing-heading">Plan your event here</h2><small class="copy-note">[[TODO: approve copy]]</small>
-    <p>{SITE.tcc.hostNote}</p>
-    <div class="btn-row"><a class="btn" href={url('/rent/')}>Rent a Space</a><a class="btn btn--ghost" href={url('/contact/')}>Contact</a></div>
-  </div></section>
+  <LandingHero brand="tcc" title="Trinity Community Center" eyebrow="Town of Herman · Hartford area" photos={[
+    ['tcc-exterior', 'Center exterior'], ['community-room', 'Community room'], ['gym', 'Gym'],
+    ['farmers-market', 'Farmers market'], ['kitchen', 'Kitchen'],
+  ]}>
+    <div class="btn-row">
+      <a class="btn" href={siteUrl('tcc', '/market/')}><Icon name="market" /> Farmers market</a>
+      <a class="btn btn--ghost" href={siteUrl('tcc', '/pantry/')}><Icon name="basket" /> Food pantry</a>
+    </div>
+    <p class="arrival-note" id="address-note"><strong>Call to confirm the Center’s address</strong> before visiting.</p>
+    <a class="hero-location" aria-describedby="address-note" {...officePhoneLink}><Icon name="phone" /> {SITE.phone}</a>
+  </LandingHero>
+  <PillarBand brand="tcc" />
+  <div class="landing-guide shell">
+    <LandingEvents brand="tcc" />
+    <LandingQuickLinks brand="tcc" links={[
+      { label: 'Call or email the office', path: '/contact/' },
+      { label: 'Printable visit handout', path: '/print/' },
+      { label: 'Group directory', path: '/directory/' },
+      { label: 'Guest Wi-Fi', path: '/wifi/' },
+    ]} />
+  </div>
 </BaseLayout>

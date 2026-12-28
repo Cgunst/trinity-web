@@ -1,0 +1,5 @@
+---
+import { SITE, officePhoneLink } from '../lib/site';
+import Icon from './Icon.astro';
+---
+<a class="btn office-call" {...officePhoneLink}><Icon name="phone" /> Call {SITE.phone}</a>

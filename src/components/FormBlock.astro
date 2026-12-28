@@ -1,5 +1,5 @@
 ---
-import { SITE } from '../lib/site';
+import { SITE, officePhoneLink } from '../lib/site';
 import { resolveEndpoint, type FormId } from '../lib/forms';
 
 interface Props {
@@ -30,13 +30,11 @@ const live = endpoint !== null;
 
 {!live && (
   <div id={id}>
-    <h2>{heading}</h2>
-    <p class="form-coming-soon">
-      <strong>Online form coming soon.</strong> Until then, please call
-      <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a> or email
-      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
-
-    </p>
+    <slot name="offline">
+      <h2>{heading}</h2>
+      <p>Online submissions are unavailable. Call <a {...officePhoneLink}>{SITE.phone}</a>
+        or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> with general questions.</p>
+    </slot>
   </div>
 )}
 

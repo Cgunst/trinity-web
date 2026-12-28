@@ -1,27 +1,30 @@
 ---
 import { brandInfo, otherBrand, siteUrl, type Brand } from '../lib/brand';
+import ServiceFinder from './ServiceFinder.astro';
 interface Props { brand: Brand }
 const { brand } = Astro.props;
 const other = otherBrand(brand);
 const destination = brandInfo[other];
 ---
 <nav class="cross-bar" data-cross-site-bar={brand} aria-label={destination.name}>
-  <div class="wrap cross-bar__inner" data-cross-content>
-    <a href={siteUrl(other)}>Looking for {destination.name}? Go to {other === 'tcc' ? 'the Community Center' : 'Trinity Church'} <span aria-hidden="true">→</span></a>
-    <button type="button" aria-label="Dismiss the other site banner" hidden>×</button>
+  <div class="cross-bar__inner">
+    {other === 'church' ? <ServiceFinder compact /> : (
+      <a href={siteUrl(other)}>Looking for the Community Center? <span aria-hidden="true">→</span></a>
+    )}
+    <button type="button" aria-label={`Hide the shortcut to ${destination.name}`} title="Hide this shortcut" hidden>×</button>
   </div>
   <script is:inline>
     (() => {
       const bar = document.currentScript.parentElement;
-      const content = bar.querySelector('[data-cross-content]');
       const button = bar.querySelector('button');
       const key = 'trinity-cross-bar-' + bar.dataset.crossSiteBar;
-      try { if (localStorage.getItem(key) === 'dismissed') content.style.visibility = 'hidden'; } catch {}
+      const hide = () => bar.setAttribute('aria-hidden', 'true');
+      try { if (localStorage.getItem(key) === 'dismissed') hide(); } catch {}
       button.hidden = false;
       button.addEventListener('click', () => {
-        content.style.visibility = 'hidden';
+        document.querySelector('.pillar-band a')?.focus();
+        hide();
         try { localStorage.setItem(key, 'dismissed'); } catch {}
-        document.querySelector('.brand')?.focus({ preventScroll: true });
       });
     })();
   </script>

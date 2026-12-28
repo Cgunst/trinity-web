@@ -2,4 +2,4 @@
 title: "Guest Wi-Fi"
 description: "Guest Wi-Fi information for Trinity Community Center."
 ---
-[[TODO: confirm availability and obtain approved guest Wi-Fi terms matching the local captive portal before publication.]]
+Guest Wi-Fi availability and terms are not confirmed. If you’ll need internet access during a visit or event, please check with the office first.
