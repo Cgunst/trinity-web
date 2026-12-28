@@ -2,6 +2,9 @@ import site from '../data/site.json';
 
 export const SITE = site;
 
+/** Only links that show the actual office number replace the print fallback. */
+export const officePhoneLink = { href: `tel:${SITE.phoneHref}`, 'data-office-phone': true } as const;
+
 /** Prefix an internal path with the configured base (default '/trinity-web'). */
 export function withBase(path: string): string {
   if (/^https?:|^mailto:|^tel:/.test(path)) return path;

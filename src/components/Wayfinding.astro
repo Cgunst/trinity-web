@@ -1,17 +1,16 @@
 ---
-import { withBase } from '../lib/site';
-
-interface Props {
-  entrance?: string;
-  roomName?: string;
-}
-const { entrance, roomName } = Astro.props;
+import { siteUrl } from '../lib/brand';
+import OfficeCall from './OfficeCall.astro';
+import { rentalDraft } from '../lib/rental';
+interface Props { mapSelection: string; roomName: string }
+const { mapSelection, roomName } = Astro.props;
 ---
-
-<div class="notice no-print">
-  <h2>Finding us</h2>
-  {roomName && <p><strong>Confirmed room:</strong> {roomName}</p>}
-  <p><strong>Which door:</strong> {entrance || '[[TODO: confirm door]]'}</p>
-  <p><strong>Parking:</strong> [[TODO: confirm parking guidance]]</p>
-  <p><a href={withBase('/contact/')}>Contact the office to confirm how to arrive</a></p>
+<h2>Before you visit</h2>
+<p>Check the address, entrance, parking and accessible routes with the office. The map preview is not a guide to the building.</p>
+<div class="btn-row">
+  <OfficeCall />
+  <a class="btn btn--ghost no-print" href={rentalDraft(roomName)}>Start an email draft</a>
 </div>
+<p class="no-print">The draft includes this room’s name. It does not reserve a room.</p>
+<p><a href={siteUrl('tcc', '/rent/')}>What to include in a rental inquiry</a></p>
+<p><a href={mapSelection}>Find {roomName} in the room directory</a></p>

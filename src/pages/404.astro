@@ -1,22 +1,32 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { withBase } from '../lib/site';
+import OfficeCall from '../components/OfficeCall.astro';
+import { siteUrl } from '../lib/brand';
 
-const description = 'Page not found — Trinity Ev. Lutheran Church and Trinity Community Center, Hartford, WI.';
+const description = 'Find the church or Community Center, check a calendar, or call the office.';
 ---
-
-<BaseLayout brand="church" title="Page Not Found" description={description} pathname="/404.html">
+<BaseLayout brand="church" title="Page not found" {description} pathname="/404.html">
   <div class="wrap section prose">
     <h1>Page not found</h1>
-    <p>That page doesn't exist — it may have moved, or we may still be building it.</p>
-    <p>Try one of these instead:</p>
-    <ul>
-      <li><a href={withBase('/')}>Home</a></li>
-      <li><a href={withBase('/events/')}>Events calendar</a></li>
-      <li><a href={withBase('/visit/')}>Plan a visit</a></li>
-      <li><a href={withBase('/community-center/')}>Trinity Community Center</a></li>
-      <li><a href={withBase('/contact/')}>Contact us</a> — or call 262-525-1853</li>
-    </ul>
-    <p>Coming from the old website? Some addresses have changed — the links above cover the main destinations.</p>
+    <p class="lede">This link may be out of date. Where were you headed?</p>
+    <div class="grid-2">
+      <section>
+        <h2><a href={siteUrl('church')}>Trinity Lutheran</a></h2>
+        <a href={siteUrl('church', '/visit/')}>Plan a visit</a>
+        <a href={siteUrl('church', '/events/')}>Church events</a>
+      </section>
+      <section>
+        <h2><a href={siteUrl('tcc')}>Community Center</a></h2>
+        <a href={siteUrl('tcc', '/rent/')}>Rent a space</a>
+        <a href={siteUrl('tcc', '/events/')}>Center events</a>
+      </section>
+    </div>
+    <div class="btn-row">
+      <OfficeCall />
+      <a class="btn btn--ghost" href={siteUrl('church', '/contact/')}>Office contact</a>
+    </div>
   </div>
 </BaseLayout>
+<style>
+  section a { display: flex; align-items: center; min-height: var(--tap); }
+</style>

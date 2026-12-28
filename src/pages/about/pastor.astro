@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PhotoPlaceholder from '../../components/PhotoPlaceholder.astro';
-import { SITE } from '../../lib/site';
+import { SITE, officePhoneLink } from '../../lib/site';
 
 const description =
   'Meet Pastor Michael Gorte of Trinity Ev. Lutheran Church in Hartford, WI — and how to reach him.';
@@ -10,15 +10,11 @@ const description =
 <BaseLayout brand="church" title="Our Pastor" description={description} pathname="/about/pastor/">
   <div class="wrap section prose">
     <h1>Pastor Michael Gorte</h1>
-    <PhotoPlaceholder placeholder="Pastor photo pending" caption="Photo of Pastor Michael Gorte" ratio="3 / 4" />
-    <p>
-      Pastor Michael Gorte has served Trinity since [[TODO: confirm year Pastor Gorte began at Trinity]].
-      [[TODO: rewrite bio from the current site — keep facts, add photo, review with Pastor Gorte]]
-    </p>
+    <PhotoPlaceholder photo="pastor-gorte" fallback="omit" caption="Pastor Michael Gorte" ratio="3 / 4" />
     <h2>Contact Pastor Gorte</h2>
     <p>
       Email: <a href={`mailto:${SITE.pastorEmail}`}>{SITE.pastorEmail}</a><br />
-      Church office: <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>
+      Church office: <a {...officePhoneLink}>{SITE.phone}</a>
     </p>
     <p>Private online prayer requests are not available. Do not send sensitive details through the general contact form or inbox.</p>
   </div>

@@ -1,17 +1,20 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/site';
 import { getEntry, render } from 'astro:content';
 
 
 const page = (await getEntry('pages', 'beliefs'))!;
 const { Content } = await render(page);
 
-const description = 'A plain-language introduction to what Trinity teaches, reviewed by Pastor Gorte, with links to the WELS.';
+const description = page.data.description;
 ---
 
 <BaseLayout brand="church" title="What We Believe" description={description} pathname="/about/beliefs/">
   <div class="wrap section prose">
     <h1>What we believe</h1>
+    {/* [[TODO: pastor-written / pastor-approved]] No doctrinal copy until supplied. */}
     <Content />
+    <p><a href={withBase('/about/pastor/')}>Ask Pastor Gorte a question</a></p>
   </div>
 </BaseLayout>

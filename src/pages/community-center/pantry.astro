@@ -1,40 +1,20 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FromTrinity from '../../components/FromTrinity.astro';
-import { SITE, withBase } from '../../lib/site';
-
-const description = 'Community pantry information at Trinity Community Center.';
+import OfficeCall from '../../components/OfficeCall.astro';
+import { withBase } from '../../lib/site';
 ---
-
-<BaseLayout brand="tcc" title="Community Pantry" description={description} pathname="/community-center/pantry/">
+<BaseLayout brand="tcc" title="Community Pantry" description="Call before visiting the pantry or bringing donations. Hours and entry details are not confirmed." pathname="/community-center/pantry/">
   <div class="wrap section prose">
     <h1>Community pantry</h1>
-    <p>[[TODO: confirm pantry eligibility and visitor information]]</p>
-
-    <h2>Hours</h2>
-    <p>[[TODO: confirm pantry hours and open/close schedule]]</p>
-
-    <h2>What's available</h2>
-    <p>[[TODO: confirm what the pantry typically stocks (shelf-stable, fresh, personal care)]]</p>
-
-    <h2>How to get help</h2>
-    <p>
-      [[TODO: confirm pantry entrance and how to get help]]
-      Questions? Call <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>.
-    </p>
-
-    <h2>How to donate</h2>
-    <ul>
-      <li>[[TODO: confirm accepted donations, drop-off procedure and hours]]</li>
-      <li>We <strong>never</strong> photograph or name pantry visitors, ever.</li>
-    </ul>
-
-    <h2>More at the Community Center</h2>
-    <ul>
-      <li><a href={withBase('/community-center/events/')}>See what’s happening at the center</a></li>
-      <li><a href={withBase('/community-center/map/')}>Find your way around</a></li>
-    </ul>
-
-    <FromTrinity />
+    <p class="lede">Please call before you make the trip. Pantry hours, the address and the entrance are not confirmed here.</p>
+    <OfficeCall />
+    <h2>Getting food</h2>
+    <p>Ask when the pantry will be open, who can visit, what’s available and whether you need to bring anything.</p>
+    <p>Please don’t send personal records through the website or general inbox.</p>
+    <h2>Bringing a donation</h2>
+    <p>Check which items the pantry needs and where and when to drop them off.</p>
+    <p><a href={withBase('/community-center/privacy/')}>How we protect visitors’ privacy</a></p>
+    <FromTrinity section="pantry" />
   </div>
 </BaseLayout>

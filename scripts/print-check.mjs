@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 
 const BASE = process.env.TRINITY_TEST_BASE_URL || 'http://127.0.0.1:4321/trinity-web';
-const PAGES = ['/', '/visit/', '/events/', '/community-center/map/', '/print/'];
+const PAGES = ['/', '/visit/', '/events/', '/community-center/map/', '/print/', '/community-center/print/'];
 const REQUIRED_CHROME = ['.site-header', '.site-footer', '.skip-link'];
 const OPTIONAL_CHROME = ['.btn-row', '.event-filters', '.seasonal-banner', '.no-print'];
 
@@ -23,14 +23,17 @@ async function checkPrint() {
       await page.emulateMedia({ media: 'screen' });
       const response = await page.goto(`${BASE}${path}`, { timeout: 15_000 });
       assert.equal(response?.status(), 200, `${path} exists`);
-      if (path === '/community-center/map/') await page.locator('#floorplan button').first().waitFor();
-      if (path === '/print/') await page.locator('.visit-handout .print-instructions').waitFor();
+      if (path === '/community-center/map/') {
+        await page.locator('#room-list button.room-pick').first().click();
+        await page.locator('#floorplan #room-info-panel a[href^="mailto:"]').waitFor();
+      }
+      if (path.endsWith('/print/')) await page.locator('.visit-handout .print-instructions').waitFor();
       await page.emulateMedia({ media: 'print' });
       const mandatory = [...REQUIRED_CHROME];
       if (path === '/') mandatory.push('.btn-row');
       if (path === '/events/') mandatory.push('.event-filters');
-      if (path === '/community-center/map/') mandatory.push('#floorplan');
-      if (path === '/print/') mandatory.push('.visit-handout .print-instructions');
+      if (path === '/community-center/map/') mandatory.push('#floorplan', '#room-list .room-pick', '#room-help', '#room-info-link');
+      if (path.endsWith('/print/')) mandatory.push('.visit-handout .print-instructions');
       for (const selector of mandatory) {
         assert.ok(await page.locator(selector).count(), `${path}: missing ${selector}`);
       }
@@ -43,16 +46,20 @@ async function checkPrint() {
         const directory = page.locator('#room-list');
         assert.ok(await directory.isVisible() && await directory.getByRole('link').count() > 0, 'map prints the textual room directory');
       }
-      if (path === '/print/') {
+      if (path.endsWith('/print/')) {
         const handout = page.locator('.visit-handout');
         assert.ok(await handout.isVisible(), 'handout text is visible in print');
-        for (const heading of ['Church address', 'Service times', 'Community Center directions', 'Office contact']) {
+        const headings = ['Community Center directions', 'Office contact', 'Notes for your visit'];
+        if (path === '/print/') headings.push('Church address', 'Service times');
+        else assert.doesNotMatch(await handout.innerText(), /County Rd S|Sunday worship|Bible class/);
+        for (const heading of headings) {
           assert.ok(await handout.getByRole('heading', { name: heading }).isVisible(), `${heading} is visible in print`);
         }
         await page.evaluate(() => document.fonts.ready);
         assertLetterPage(await page.pdf({ format: 'Letter', preferCSSPageSize: true }));
       }
-      console.log(`checked print media: ${path}${path === '/print/' ? ' (one Letter page)' : ''}`);
+      const result = path.endsWith('/print/') ? 'one Letter page' : 'print media';
+      process.stdout.write(`Checked ${result}: ${path}\n`);
     }
   } finally {
     await browser.close();

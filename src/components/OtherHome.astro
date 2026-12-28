@@ -1,18 +1,16 @@
 ---
-import PhotoPlaceholder from './PhotoPlaceholder.astro';
-import { siteUrl, otherBrand, brandInfo, type Brand } from '../lib/brand';
+import { brandInfo, otherBrand, siteUrl, type Brand } from '../lib/brand';
+import { SITE } from '../lib/site';
 interface Props { brand: Brand }
-const other = otherBrand(Astro.props.brand);
-const tcc = other === 'tcc';
+const { brand } = Astro.props;
+const other = otherBrand(brand);
+const destination = brandInfo[other];
 ---
-<section class="landing-band">
-  <div class="wrap landing-pair">
-    <PhotoPlaceholder photo={tcc ? 'tcc-exterior' : 'church-exterior'} caption={tcc ? 'Community Center exterior' : 'Church exterior'} compact />
-    <div>
-      <p class="eyebrow">Our other home</p>
-      <h2 class="landing-heading">{brandInfo[other].name}</h2>
-      <p>{tcc ? 'The Community Center is a gathering place for the Town of Herman and the Hartford area. Explore its rooms, rentals, and events.' : 'Trinity Ev. Lutheran Church (WELS) hosts the Community Center. Visit the church website for worship times and first-visit information.'} <small class="copy-note">[[TODO: approve copy]]</small></p>
-      <a class="btn btn--ghost" href={siteUrl(other)}>{tcc ? 'Visit the Community Center' : 'Visit the church website'}</a>
-    </div>
-  </div>
+<section>
+  <h2>Our other home</h2>
+  <p><a href={siteUrl(other)}>{destination.name}</a> — {destination.blurb}</p>
+  <p class="footer-links">
+    <a href={siteUrl(other, '/events/')}>{destination.crossLabel} events <span aria-hidden="true">→</span></a>
+  </p>
+  {brand === 'church' ? <p><a href="https://www.wels.net/">{SITE.church.affiliation}</a></p> : <p>{SITE.tcc.hostNote}</p>}
 </section>

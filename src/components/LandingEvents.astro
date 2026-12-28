@@ -1,0 +1,33 @@
+---
+import { siteUrl, type Brand } from '../lib/brand';
+import { eventInBrand, eventLocationLabel, eventStartLabel, getUpcomingConfirmedEvents, isThisWeekEvent } from '../lib/events';
+import { formatDate } from '../lib/site';
+
+interface Props { brand: Brand }
+const { brand } = Astro.props;
+const church = brand === 'church';
+const events = (await getUpcomingConfirmedEvents()).filter(event => eventInBrand(event, brand));
+const thisWeek = church ? events.filter(event => isThisWeekEvent(event)) : [];
+const upcoming = thisWeek.length ? thisWeek.slice(0, 5) : events.slice(0, church ? 3 : 4);
+const title = church ? (thisWeek.length ? 'This week at Trinity' : 'Church events') : 'Community events';
+---
+<section class="landing-events" aria-labelledby="this-week">
+  <h2 class="landing-heading" id="this-week">{title}</h2>
+  {upcoming.length ? (
+    <ul role="list">
+      {upcoming.map(event => (
+        <li><a href={siteUrl(brand, `/events/${event.id}/`)}>
+          <time datetime={event.data.start}>
+            {formatDate(event.data.start)} · {eventStartLabel(event)}
+          </time>
+          <strong>{event.data.title}</strong>
+          {event.location && <span class="event-place">{eventLocationLabel(event)}</span>}
+        </a></li>
+      ))}
+    </ul>
+  ) : (
+    <p>No confirmed dates are listed here. <a href={siteUrl(brand, '/contact/')}>Ask the office</a>
+      {church ? ' about a service or Bible class.' : ' about a market day, pantry hours or a meeting.'}</p>
+  )}
+  <a class="text-link" href={siteUrl(brand, '/events/')}>Browse {church ? 'church' : 'Community Center'} events <span aria-hidden="true">→</span></a>
+</section>

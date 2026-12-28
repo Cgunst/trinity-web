@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560" width="600" height="560">
+  <title>Blue and amber window pattern</title>
+  <path fill="#204762" d="M0 0h600v560H0z"/>
+  <path fill="#336480" d="M0 38l300 215L132 0H0zM600 50L300 253 468 0h132z"/>
+  <path fill="#588fa1" d="M0 94l300 159L0 187zm600 0L300 253l300-66z"/>
+  <path fill="#78acb8" d="M0 187l300 66 300-66v153H0z"/>
+  <path fill="#abd0cb" d="M0 272l300-19 300 19v71H0z"/>
+  <path fill="#e3d196" d="M0 318l300-65 300 65v107H0z"/>
+  <g fill="none" stroke="#fff6d6" stroke-width="2" opacity=".8">
+    <path d="M300 253L150 0m150 253L450 0M300 253L0 94m300 159L600 94M300 253L0 187m300 66l300-66M0 272l300-19 300 19"/>
+    <circle cx="300" cy="253" r="184"/>
+    <circle cx="300" cy="253" r="131"/>
+  </g>
+  <circle cx="300" cy="253" r="116" fill="#edb450"/>
+  <circle cx="300" cy="253" r="89" fill="#ffe3a1"/>
+  <path fill="#fff3c9" d="M211 253a89 89 0 0 1 178 0Z"/>
+  <path d="M300 163v181m-42-129h84" fill="none" stroke="#1a3c56" stroke-width="15"/>
+  <g fill="#fff6d6">
+    <path d="M300 58l3 14 11 4-11 3-3 14-3-14-11-3 11-4zM178 145l2 9 8 2-8 2-2 9-2-9-8-2 8-2zm244-31 2 9 8 2-8 2-2 9-2-9-8-2 8-2z"/>
+  </g>
+  <path fill="#548f90" d="M0 265Q125 268 327 357L600 424V560H0Z"/>
+  <path fill="#367483" d="M600 278Q478 272 290 350L0 470V560H600Z"/>
+  <path fill="#dfad59" d="M600 325Q427 295 206 404L0 530V560H600Z"/>
+  <path fill="#234f69" d="M0 352Q220 347 600 492V560H0Z"/>
+  <path fill="#16334e" d="M600 370Q398 360 70 560H600Z"/>
+  <g stroke="#fff0ca" stroke-width="2" fill="none" opacity=".86">
+    <path d="M0 265Q125 268 300 346M600 278Q478 272 261 362M600 325Q448 298 244 387M0 352Q135 348 339 406M600 370Q398 360 70 560"/>
+    <path d="M600 405Q399 393 151 560M600 450Q452 421 252 560M600 507Q486 471 368 560"/>
+  </g>
+</svg>

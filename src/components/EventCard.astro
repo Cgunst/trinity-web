@@ -1,57 +1,57 @@
 ---
-import { siteUrl, type Brand } from '../lib/brand';
 import { getEntry } from 'astro:content';
-import { allDayEventLabel, eventDateLabel, isCalendarEvent, type AnyEvent } from '../lib/events';
-import { withBase, formatDate, formatTime, CATEGORY_LABELS, scheduleStartDay, centralDateKey, shiftCivilDate } from '../lib/site';
-import { googleCalendarLink } from '../lib/ics';
+import { siteUrl, type Brand } from '../lib/brand';
+import { eventDateLabel, eventLocationLabel, eventStartLabel, isCalendarEvent, type AnyEvent } from '../lib/events';
+import { CATEGORY_LABELS, SITE, officePhoneLink, withBase } from '../lib/site';
+import EventCalendar from './EventCalendar.astro';
+import EventTime from './EventTime.astro';
+import '../styles/events.css';
 
 interface Props { event: AnyEvent; brand: Brand; detail?: boolean }
 const { event, brand, detail = false } = Astro.props;
 const { data } = event;
+const location = eventLocationLabel(event);
 const href = siteUrl(brand, `/events/${event.id}/`);
-const download = isCalendarEvent(event);
-const googleLink = download ? googleCalendarLink({
-  title: data.title,
-  startIso: event.data.start,
-  endIso: event.data.end,
-  summary: data.summary,
-  location: event.location,
-  allDay: event.data.allDay,
-}) : undefined;
+const confirmed = isCalendarEvent(event) ? event : undefined;
+const category = CATEGORY_LABELS[data.category];
+const showCategory = data.title !== category;
+const date = eventDateLabel(event);
+// Screen reader link lists should distinguish repeated, identically named services.
+const label = confirmed
+  ? `${data.title}, ${date}, ${eventStartLabel(confirmed)}`
+  : data.title;
 const room = data.room && data.roomConfirmed && !data.sample ? await getEntry(data.room) : undefined;
-const allDayLast = data.dateConfirmed && data.allDay && data.end ? shiftCivilDate(data.end, -1) : undefined;
-const timedEnd = data.dateConfirmed && !data.allDay && data.end;
-const endsAnotherDay = timedEnd && data.dateConfirmed && centralDateKey(timedEnd) !== scheduleStartDay(data);
-const communityEvent = data.category === 'community' || data.category === 'groups' || data.category === 'market';
+// The office address in the footer is not an event location.
+const missingLocation = confirmed && !location && !room?.data.nameConfirmed;
+const callPrompt = missingLocation ? 'Call the office for the location'
+  : event.locationUnconfirmed ? 'Call the office to confirm the address' : undefined;
 ---
 
 <article class="event-card" data-category={data.category}>
-  <p>
-    <span class={`badge badge--${communityEvent ? 'community' : 'worship'}`}>{CATEGORY_LABELS[data.category]}</span>
-    {data.sample && <span class="badge badge--sample">Sample event — date not confirmed</span>}
-  </p>
-  {detail ? <h1>{data.title}</h1> : <h3><a href={href}>{data.title}</a></h3>}
-  <p class="meta">
-    {data.dateConfirmed ? (
-      <>
-        <time datetime={data.start}>{eventDateLabel(event)}{!data.allDay && `, ${formatTime(data.start)}`}</time>
-        {data.allDay && allDayLast && allDayLast !== data.start && <> – <time datetime={allDayLast}>{formatDate(allDayLast)}</time></>}
-        {data.allDay && ` · ${allDayEventLabel(event)}`}
-        {timedEnd && <> – <time datetime={timedEnd}>{endsAnotherDay && `${formatDate(timedEnd)}, `}{formatTime(timedEnd)}</time></>}
-      </>
-    ) : <span>{eventDateLabel(event)}</span>}
-  </p>
-  {room?.data.nameConfirmed && <p class="meta">Room: <a href={withBase(`/community-center/spaces/${room.id}/`)}>{room.data.name}</a></p>}
-  {data.entrance && data.entranceConfirmed && !data.sample && <p class="meta">Door: {data.entrance}</p>}
-  {event.location && <p class="meta">Location: {event.location}{event.locationUnconfirmed && ' (address being confirmed)'}</p>}
-  {data.summary && <p>{data.summary}</p>}
-  {detail && <div class="prose"><slot /></div>}
-  {download && (
-    <p class="btn-row no-print">
-      <a class="btn btn--ghost" href={withBase(`/events/${event.id}.ics`)} download>Add to calendar (.ics)</a>
-      {googleLink && <a class="btn btn--ghost" href={googleLink} rel="noopener" target="_blank">Google Calendar<span class="visually-hidden"> (opens in a new tab)</span></a>}
+  {(detail || !confirmed) && (showCategory || data.sample) && (
+    <p class="event-labels">
+      {showCategory && <span class="badge">{category}</span>}
+      {data.sample && <span class="badge badge--sample">Sample event — date not confirmed</span>}
     </p>
   )}
+  {detail ? <h1>{data.title}</h1> : <h3><a href={href} aria-label={label}>{data.title}</a></h3>}
+  {confirmed ? (
+    <p class="event-time">
+      <EventTime event={confirmed} {detail} />
+      {!detail && showCategory && <span class="event-category">{category}</span>}
+    </p>
+  ) : (!data.sample || data.dateLabel) && <p class="meta">{date}</p>}
+  {room?.data.nameConfirmed && <p class="meta">Room: <a href={withBase(`/community-center/spaces/${room.id}/`)}>{room.data.name}</a></p>}
+  {data.entrance && data.entranceConfirmed && !data.sample && <p class="meta">Door: {data.entrance}</p>}
+  {location && <p class="meta">Location: {location}</p>}
+  {missingLocation && <p class="meta">Location not listed.</p>}
+  {detail && callPrompt && (
+    <p><a {...officePhoneLink}>{callPrompt}: <span class="phone-number">{SITE.phone}</span></a></p>
+  )}
+  {data.summary && <p>{data.summary}</p>}
+  {detail && <div class="prose"><slot /></div>}
+  {detail && !data.dateConfirmed && <p><a href={siteUrl(brand, '/contact/')}>Contact the office about this event</a></p>}
+  {confirmed && <EventCalendar event={confirmed} {detail} {label} />}
   {data.outreachNote && data.outreachConfirmed && !data.sample && (
     <div class="from-trinity no-print">
       {detail ? <h2>From Trinity</h2> : <h4>From Trinity</h4>}

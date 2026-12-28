@@ -1,0 +1,17 @@
+---
+import { SITE, officePhoneLink } from '../lib/site';
+import type { Brand } from '../lib/brand';
+import Icon from './Icon.astro';
+
+interface Props { brand: Brand }
+const { brand } = Astro.props;
+---
+<address class="office-details">
+  {brand === 'church' ? (
+    <a href={SITE.church.addressUrl}><Icon name="pin" />{SITE.church.address}</a>
+  ) : (
+    <span>Address not yet confirmed. Please call before visiting.</span>
+  )}
+  <a {...officePhoneLink}><Icon name="phone" />{SITE.phone}</a>
+  <a href={`mailto:${SITE.email}`}><Icon name="mail" />{SITE.email}</a>
+</address>

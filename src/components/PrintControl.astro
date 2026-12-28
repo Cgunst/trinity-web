@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+interface Props { label: 'Print this handout' | 'Print this event' }
+const { label } = Astro.props;
+---
+<div class="print-instructions no-print">
+  <button type="button" class="btn" data-print hidden><Icon name="print" /> {label}</button>
+  <p>Use your browser’s Print command to print on US Letter paper.</p>
+</div>
+<script>
+  if (typeof window.print === 'function') {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-print]')) {
+      button.addEventListener('click', () => window.print());
+      button.hidden = false;
+    }
+  }
+</script>
+<style>
+  .print-instructions button:not([hidden]) + p { display: none; }
+</style>

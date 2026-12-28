@@ -2,7 +2,7 @@ import { siteUrl, type Brand } from './brand';
 import { fixtureCalendarDate, loadCalendar } from './gcal';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { IcsEvent } from './ics';
-import { formatDate, isDuringChicagoWeek, isUpcomingSchedule, scheduleStartDay } from './site';
+import { formatDate, formatTime, isDuringChicagoWeek, isUpcomingSchedule, scheduleStartDay } from './site';
 export { CATEGORY_LABELS } from './site';
 
 type MarkdownEvent = CollectionEntry<'events'>;
@@ -14,8 +14,14 @@ export type EventCategory = (typeof CATEGORY_IDS)[number];
 export function eventInBrand(event: AnyEvent, brand: Brand): boolean {
   return event.data.brand === brand;
 }
+export function isDateOnlyService(event: AnyEvent): boolean {
+  return event.data.allDay && /\b(?:worship|services?)\b/i.test(event.data.title);
+}
 export function allDayEventLabel(event: AnyEvent): string {
-  return /\b(?:worship|services?)\b/i.test(event.data.title) ? 'Time to be announced' : 'All day';
+  return isDateOnlyService(event) ? 'Time to be announced' : 'All day';
+}
+export function eventStartLabel(event: ConfirmedEvent): string {
+  return event.data.allDay ? allDayEventLabel(event) : formatTime(event.data.start);
 }
 export const EVENT_FEED_PATH = '/events.ics';
 export const buildTime = fixtureCalendarDate();
@@ -65,8 +71,13 @@ function compareEvents(a: ConfirmedEvent, b: ConfirmedEvent): number {
   return time || compareIdentity(a, b);
 }
 
+// A detail page can outlive its listing. Only point back to a day the agenda contains.
+export function isListedDate(event: AnyEvent, now = buildTime): event is ConfirmedEvent {
+  return isCalendarEvent(event) && isUpcomingSchedule(event.data, now);
+}
+
 function upcomingConfirmed(events: AnyEvent[], now: Date): ConfirmedEvent[] {
-  return events.filter(isCalendarEvent).filter(({ data }) => isUpcomingSchedule(data, now)).sort(compareEvents);
+  return events.filter((event): event is ConfirmedEvent => isListedDate(event, now)).sort(compareEvents);
 }
 
 export async function getUpcomingConfirmedEvents(now = buildTime): Promise<ConfirmedEvent[]> {
@@ -82,16 +93,33 @@ export async function getAllEvents(now = buildTime): Promise<AnyEvent[]> {
   const events = await getPublicEvents();
   return [
     ...upcomingConfirmed(events, now),
-    ...events.filter((event) => !isCalendarEvent(event)).sort(compareIdentity),
+    // A retired sample can still explain an old bookmark. Never match or hide real items by title.
+    ...events.filter((event) => !isCalendarEvent(event) && !event.data.samplePageOnly).sort(compareIdentity),
   ];
+}
+
+// Only the imported and already filtered venue can identify a meeting place.
+// The church and the Community Center can each host a church calendar event.
+export function eventLocationLabel(event: AnyEvent): string | undefined {
+  if (!event.location) return undefined;
+  return event.locationUnconfirmed ? `${event.location} (address being confirmed)` : event.location;
 }
 
 export function eventDateLabel(event: AnyEvent): string {
   return event.data.dateConfirmed ? formatDate(event.data.start) : event.data.dateLabel ?? 'Date not confirmed';
 }
 
-export function groupByDate(events: AnyEvent[]): Array<[string | undefined, AnyEvent[]]> {
-  const groups = new Map<string | undefined, AnyEvent[]>();
+// Details, the service date picker and their destinations use the same Central day key.
+export function agendaDayId(day: string): string {
+  return `day-${day}`;
+}
+
+export function worshipDayId(day: string): string {
+  return `service-${day}`;
+}
+
+export function groupByDate<T extends AnyEvent>(events: T[]): Array<[string | undefined, T[]]> {
+  const groups = new Map<string | undefined, T[]>();
   for (const event of events) {
     const key = event.data.dateConfirmed ? scheduleStartDay(event.data) : undefined;
     const entries = groups.get(key) ?? [];

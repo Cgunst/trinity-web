@@ -1,0 +1,155 @@
+/* Agenda: keep the time and venue visible without opening an event. */
+.events-page { container-type: inline-size; }
+.events-page h1 { margin-bottom: .4rem; }
+.events-page .calendar-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem 1.25rem;
+  justify-content: space-between;
+  align-items: center;
+  margin: .25rem 0;
+}
+.calendar-tools a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: var(--tap);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.events-page .calendar-note { font-size: 1rem; margin-block: .7rem .15rem; }
+.events-page .month-index { margin-top: 0; }
+/* Event filters are regular links. The selected category needs no color cue. */
+.event-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem .5rem;
+  padding-block: .3rem;
+  border-block: 1px solid var(--rule);
+}
+.event-filters a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: .45rem .8rem;
+  border-radius: .3rem;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+@container (max-width: 26rem) {
+  .event-filters { column-gap: .2rem; }
+  .event-filters a { padding-inline: .35rem; }
+}
+@container (max-width: 21rem) {
+  .event-filters a { flex: 1 1 8rem; }
+}
+.event-filters a:is(:hover, [aria-current]) { text-decoration: underline; text-underline-offset: .24em; }
+.event-filters a[aria-current] { background: var(--color-primary); color: var(--color-bg); }
+.calendar-note, .event-card .meta { color: var(--color-text-muted); }
+.event-card .phone-number { display: inline-block; max-inline-size: 100%; }
+.month-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem 1rem;
+  align-items: center;
+  font-size: 1rem;
+}
+.month-index a, .month-return {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: var(--tap);
+  font-weight: 700;
+}
+.month-return { margin-top: .7rem; font-size: 1rem; }
+.events-page .event-group { margin: 1.65rem 0; }
+.events-page .event-group h2 {
+  margin: 0;
+  padding-bottom: .6rem;
+  font-size: clamp(1.25rem, 3vw, 1.55rem);
+  border-bottom: 2px solid var(--color-primary);
+}
+/* Mark the selected date without recoloring the rest of the agenda. */
+@media screen {
+  .event-group:target h2 {
+    padding: .45rem .6rem;
+    color: var(--color-bg);
+    background: var(--color-primary);
+  }
+}
+.event-group .event-card {
+  position: relative;
+  padding-block: .65rem .9rem;
+  border-bottom: 1px solid var(--rule);
+  line-height: 1.4;
+}
+.event-group .event-card h3 { margin: 0; font-size: 1.25rem; }
+.event-group h3 a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.event-group .event-card p { margin: .2rem 0; }
+.event-group .event-card .event-time { margin-top: 0; font-weight: 700; }
+.event-group .event-card .meta { font-size: 1rem; }
+.event-category { margin-left: .65em; color: var(--color-accent); font-size: .95rem; }
+.event-save summary {
+  list-style-position: inside;
+  width: max-content;
+  max-width: 100%;
+  min-height: var(--tap);
+  align-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  padding-inline: .45rem;
+  border: 1px solid var(--color-border);
+  border-radius: .35rem;
+  cursor: pointer;
+  color: var(--color-link);
+}
+.event-save[open] summary, .event-save summary:hover { background: var(--color-surface-alt); }
+/* Keep both links in the flow. Only the native toggle shares the title row. */
+@media screen {
+  @container (min-width: 20rem) {
+    .event-group .event-card:has(.event-save) h3 { padding-inline-end: 5.5rem; }
+    .event-save summary { position: absolute; inset: .65rem 0 auto auto; }
+  }
+}
+.event-labels { display: flex; gap: .55rem; align-items: center; flex-wrap: wrap; }
+.badge {
+  display: inline-block;
+  font-size: .95rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+.badge--sample {
+  color: var(--color-text);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: .25rem;
+  padding: .25rem .55rem;
+}
+@media (max-width: 40rem) {
+  .event-labels { flex-direction: column; align-items: flex-start; }
+}
+@media print {
+  /* Keep each date with its entries when a day fits on one sheet. Longer
+     titles or overnight times can wrap without pushing out the venue. */
+  .events-page .event-group { break-inside: avoid; margin: 12pt 0; }
+  .events-page .event-group h2 { font-size: 14pt; padding-bottom: 3pt; border-width: 1pt; }
+  .event-group .event-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 1em;
+    padding-block: 4pt;
+    line-height: 1.25;
+  }
+  .event-group .event-card h3 { margin: 0; font: 700 13pt/1.25 var(--font-body); }
+  .event-group h3 a { display: inline; text-decoration: none; }
+  .event-group .event-card p { margin: 0; }
+  .event-group .event-card p:not(.event-time) { flex-basis: 100%; }
+  .event-category, .badge { font-size: 12pt; }
+  .event-category { font-weight: 400; }
+}

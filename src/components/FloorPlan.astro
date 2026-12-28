@@ -1,10 +1,4 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-
-interface Props {
-  rooms: CollectionEntry<'rooms'>[];
-}
-const { rooms } = Astro.props;
 // A public-only, reviewed trace may be displayed as an inert image. Never inline
 // an input SVG or use its text, links, or geometry to create live controls.
 // For intake validation each room with mapId has one SVG group id="room-<mapId>".
@@ -19,60 +13,60 @@ const trace = traces['/src/assets/floorplan.svg'];
 {trace && (
   <figure class="map-illustration no-print">
     <img src={trace} alt="Building reference illustration; do not use for directions." />
-    <figcaption>The room list below is separate from this illustration.</figcaption>
+    <figcaption>Use the room directory below to ask about a space.</figcaption>
   </figure>
 )}
 
-<section id="floorplan" class="no-print" hidden aria-labelledby="floorplan-heading">
-  <h2 id="floorplan-heading">Explore the preview schematic</h2>
-  <p>These tiles are not placed in building order and do not show routes.</p>
-  <ul class="map-tiles" role="list">
-    {rooms.filter(({ data }) => data.mapId).map(({ data }) => (
-      <li>
-        <button id={`room-${data.mapId}`} type="button" data-room={data.mapId}
-          aria-pressed="false" aria-controls="room-info-panel">
-          {data.name}{!data.nameConfirmed && <small>Draft name</small>}
-        </button>
-      </li>
-    ))}
-  </ul>
+<p id="room-help" class="no-print" hidden>Select a room name to start an email inquiry, or follow the room details link. The list is alphabetical, not a floor plan.</p>
+<div id="floorplan" class="no-print" hidden>
   <section id="room-info-panel" class="map-panel" aria-labelledby="room-info-heading">
-    <h3 id="room-info-heading">Selected room</h3>
-    <p id="room-info-status" role="status">Select a room to show its details.</p>
-    <p id="room-info-link" hidden><a href="#room-list">Room directory</a></p>
+    <h3 id="room-info-heading">Ask about this room</h3>
+    <p id="room-info-status" role="status"></p>
+    <a id="room-info-link" hidden>Start an email draft</a>
+    <p>The draft opens in your email app. It does not reserve a room.</p>
   </section>
-</section>
+</div>
 
 <script>
-  const schematic = document.getElementById('floorplan');
+  const panel = document.getElementById('floorplan');
   const status = document.getElementById('room-info-status');
-  const linkRow = document.getElementById('room-info-link');
-  const link = linkRow?.querySelector('a');
-  const cards = new Map(Array.from(document.querySelectorAll<HTMLElement>('#room-list [data-room]'),
-    card => [card.dataset.room, card]));
-  const buttons = Array.from(schematic?.querySelectorAll<HTMLButtonElement>('button[data-room]') ?? []);
+  const link = document.querySelector<HTMLAnchorElement>('#room-info-link');
+  const help = document.getElementById('room-help');
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('#room-list .room-pick'));
 
-  if (schematic && status && linkRow && link && buttons.length) {
+  if (panel && status && link && help && buttons.length) {
     const select = (button: HTMLButtonElement) => {
-      const card = cards.get(button.dataset.room);
-      const roomLink = card?.querySelector('a');
-      const roomStatus = card?.querySelector('[data-room-status]');
-      if (!roomLink || !roomStatus) return;
-      for (const candidate of buttons) candidate.setAttribute('aria-pressed', String(candidate === button));
-      const name = roomLink.textContent?.trim();
-      status.textContent = `${name}. ${roomStatus.textContent?.trim()}`;
-      link.href = roomLink.href;
-      link.textContent = `View space details: ${name}`;
-      linkRow.hidden = false;
+      const row = button.closest('li');
+      const name = row?.querySelector('.room-name')?.textContent?.trim();
+      const details = row?.querySelector('[data-room-status]')?.textContent?.trim();
+      if (!name || !details || !button.dataset.inquiry) return;
+      for (const choice of buttons) choice.setAttribute('aria-pressed', String(choice === button));
+      // Keep the next action immediately below the chosen room, including at large text sizes.
+      button.after(panel);
+      panel.hidden = false;
+      status.textContent = `${name}. ${details}`;
+      link.href = button.dataset.inquiry;
+      link.hidden = false;
     };
-
-    for (const button of buttons) button.addEventListener('click', () => select(button));
-    schematic.hidden = false;
-
-    // Match the bare ID without interpolating untrusted query text into selectors.
-    // Do not move focus; the optional list fragment also works with scripts off.
+    help.hidden = false;
+    for (const button of buttons) {
+      const details = button.closest('li')?.querySelector('.room-link');
+      if (!details) continue;
+      const label = document.createElement('span');
+      label.className = 'room-action';
+      label.textContent = 'Room details →';
+      details.setAttribute('aria-label', `Room details: ${details.textContent?.trim()}`);
+      details.prepend(label);
+      button.addEventListener('click', () => {
+        select(button);
+        // A transient panel may open behind the bottom bar. Leave deep links and focus alone.
+        button.closest('li')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      });
+      button.hidden = false;
+    }
+    // Only an exact match can select a room. Query text never enters a selector or email.
     const room = new URLSearchParams(location.search).get('room');
-    const target = buttons.find(button => button.dataset.room === room);
+    const target = buttons.find(button => button.closest('li')?.dataset.room === room);
     if (target) select(target);
   }
 </script>

@@ -45,6 +45,19 @@ describe('PhotoPlaceholder rendered by Astro', () => {
     expect(html()).not.toContain('<img');
   }, 60_000);
 
+  it('leaves optional media out of the layout but still requires alt text for a real image', async () => {
+    const before = render({ fallback: 'omit' });
+    expect(before.status, before.stderr).toBe(0);
+    expect(html()).not.toContain('<figure');
+    await photo(320);
+    const missingAlt = render({ fallback: 'omit' });
+    expect(missingAlt.status).toBe(1);
+    expect(missingAlt.stderr).toMatch(/meaningful alt/i);
+    const approved = render({ fallback: 'omit', alt: description });
+    expect(approved.status, approved.stderr).toBe(0);
+    expect(html()).toContain(`alt="${description}"`);
+  }, 60_000);
+
   it.each(['', 'Placeholder: photo of the chapel', '[[TODO: describe photo]]', 'chapel.jpg'])('refuses placeholder alt %j when the photo exists', async (alt) => {
     await photo(100);
     const result = render({ alt });

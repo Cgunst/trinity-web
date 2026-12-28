@@ -4,7 +4,7 @@
  * Rules:
  *  1. A sample event must not claim dateConfirmed: true (sample ⇒ unconfirmed).
  *  2. An event with an `entrance` must have `entranceConfirmed: true`.
- *  3. A room with a `capacity` must have `capacityConfirmed: true`.
+ *  3. Room capacity and accessibility claims each require explicit confirmation.
  *  4. Banner text and content titles/summaries (which reach <title>, meta
  *     description and ICS fields) must never contain a raw [[TODO marker.
  *  5. calendar.locationAliases entries are { display, confirmed }; an
@@ -32,6 +32,9 @@ for (const f of readdirSync(eventsDir)) {
   if (fm.sample === true && fm.dateConfirmed !== false) {
     errors.push(`${f}: sample event must have dateConfirmed: false`);
   }
+  if (fm.samplePageOnly === true && (fm.sample !== true || fm.dateConfirmed !== false || fm.googleUid !== undefined)) {
+    errors.push(`${f}: samplePageOnly requires an unlinked sample with dateConfirmed: false`);
+  }
   if (fm.entrance && fm.entranceConfirmed !== true) {
     errors.push(`${f}: has entrance "${fm.entrance}" without entranceConfirmed: true`);
   }
@@ -44,6 +47,9 @@ for (const f of readdirSync(roomsDir)) {
   const fm = parseFrontmatter(readFileSync(join(roomsDir, f), 'utf8'));
   if (fm.capacity !== undefined && fm.capacityConfirmed !== true) {
     errors.push(`${f}: has capacity ${fm.capacity} without capacityConfirmed: true`);
+  }
+  if (fm.accessibleConfirmed === true ? typeof fm.accessible !== 'boolean' : fm.accessible !== undefined) {
+    errors.push(`${f}: provide accessible: true/false only together with accessibleConfirmed: true`);
   }
   if (typeof fm.nameConfirmed !== 'boolean') {
     errors.push(`${f}: missing nameConfirmed (true/false) — room names are draft until confirmed`);

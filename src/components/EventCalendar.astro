@@ -1,0 +1,27 @@
+---
+import { googleCalendarLink } from '../lib/ics';
+import { withBase } from '../lib/site';
+import { isDateOnlyService, type ConfirmedEvent } from '../lib/events';
+
+interface Props { event: ConfirmedEvent; detail: boolean; label: string }
+const { event, detail, label } = Astro.props;
+const { data } = event;
+const googleLink = googleCalendarLink({
+  title: data.title,
+  startIso: data.start,
+  endIso: data.end,
+  summary: data.summary,
+  location: event.location,
+  allDay: data.allDay,
+});
+// Native disclosure keeps a long agenda scannable even without scripts.
+const Container = detail ? 'div' : 'details';
+---
+<Container class:list={['no-print', { 'event-save': !detail }]}>
+  {!detail && <summary aria-label={`Save ${label} to your calendar`}>Save</summary>}
+  {isDateOnlyService(event) && <p>Until the time is announced, this saves as an all-day entry.</p>}
+  <p class="btn-row">
+    <a class="btn btn--ghost" href={withBase(`/events/${event.id}.ics`)} download>Add to calendar (.ics)</a>
+    {googleLink && <a class="btn btn--ghost" href={googleLink} rel="noopener" target="_blank">Google Calendar<span class="visually-hidden"> (opens in a new tab)</span></a>}
+  </p>
+</Container>

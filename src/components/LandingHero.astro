@@ -1,17 +1,28 @@
 ---
+import type { Brand } from '../lib/brand';
 import PhotoPlaceholder from './PhotoPlaceholder.astro';
-interface Props { title: string; eyebrow: string; line: string; photos: readonly (readonly [string, string])[]; actions: readonly (readonly [string, string])[] }
-const { title, eyebrow, line, photos, actions } = Astro.props;
+import CrossSiteBar from './CrossSiteBar.astro';
+
+interface Props {
+  brand: Brand;
+  title: string;
+  eyebrow: string;
+  photos: readonly (readonly [slug: string, label: string])[];
+}
+const { brand, title, eyebrow, photos } = Astro.props;
 ---
-<section class="landing-hero wrap" aria-labelledby="landing-title">
-  <div class="mosaic">
-    {photos.map(([slug, label], i) => <div data-mosaic-tile><PhotoPlaceholder caption={label} placeholder={`${label} photo coming`} photo={slug} compact ratio={i % 2 === 0 ? '1 / 1' : '4 / 5'} sizes="(max-width: 640px) 30vw, 18vw" eager={i < 3} /></div>)}
-  </div>
+<section class="landing-hero shell" aria-labelledby="landing-title">
   <div class="hero-copy">
     <p class="eyebrow">{eyebrow}</p>
     <h1 id="landing-title">{title}</h1>
-    <slot />
-    <p class="lede">{line} <small class="copy-note">[[TODO: approve copy]]</small></p>
-    <div class="btn-row">{actions.map(([label, href], i) => <a class:list={['btn', {'btn--ghost': i > 0}]} href={href}>{label}</a>)}</div>
+    <div class="hero-details"><slot /></div>
   </div>
+  <div class="mosaic">
+    {photos.map(([slug, label], i) => (
+      <div data-mosaic-tile>
+        <PhotoPlaceholder photo={slug} caption={label} fallback="omit" compact sizes="(max-width: 48rem) 8vw, 7rem" eager={i < 3} />
+      </div>
+    ))}
+  </div>
+  <CrossSiteBar brand={brand} />
 </section>

@@ -3,11 +3,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE, withBase } from '../../lib/site';
 ---
 
-<BaseLayout brand="church" title="Watch Online" description="Trinity's YouTube channel and pending video information." pathname="/worship/watch/">
+<BaseLayout brand="church" title="Watch Online" description="Find Trinity’s YouTube channel and check service times." pathname="/worship/watch/">
   <div class="wrap section prose">
     <h1>Watch online</h1>
     <p><a class="btn" href={SITE.youtube.channel}>Open Trinity’s YouTube channel</a></p>
-    <p>[[TODO: confirm livestream schedule and the approved video embed or direct link]]</p>
+    <p>A livestream schedule has not been confirmed. Check the channel for available videos.</p>
     <p><a href={withBase('/worship/')}>Back to worship information</a></p>
   </div>
 </BaseLayout>

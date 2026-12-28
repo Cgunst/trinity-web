@@ -1,13 +1,25 @@
 ---
+import { siteUrl, type Brand } from '../lib/brand';
 import Icon from './Icon.astro';
-interface Props { labels: readonly string[] }
-const { labels } = Astro.props;
-const icons = ['door','calendar','people','heart'] as const;
+
+interface Props { brand: Brand }
+const { brand } = Astro.props;
+const destinations = brand === 'church' ? [
+  ['Worship', '/worship/', 'clock'],
+  ['Church events', '/events/', 'calendar'],
+  ['Visit handout', '/print/', 'print'],
+  ['Church office', '/contact/', 'phone'],
+] as const : [
+  ['Room rentals', '/rent/', 'inquiry'],
+  ['Room directory', '/spaces/', 'door'],
+  ['Center events', '/events/', 'calendar'],
+  ['Map preview', '/map/', 'pin'],
+] as const;
 ---
-<section class="landing-band pillar-band" aria-labelledby="pillar-title">
-  <div class="wrap">
-    <h2 id="pillar-title" class="landing-heading">Life at Trinity</h2>
-    <ul>{labels.map((label, i) => <li><Icon name={icons[i]} /><span>{label}</span></li>)}</ul>
-    <small class="copy-note">[[TODO: approve copy]]</small>
-  </div>
-</section>
+<nav class="pillar-band no-print" aria-label={brand === 'church' ? 'Church shortcuts' : 'Community Center shortcuts'}>
+  <ul class="shell" role="list">
+    {destinations.map(([label, path, icon]) => (
+      <li><a href={siteUrl(brand, path)}><Icon name={icon} />{label}</a></li>
+    ))}
+  </ul>
+</nav>

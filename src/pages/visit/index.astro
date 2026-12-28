@@ -1,66 +1,28 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormBlock from '../../components/FormBlock.astro';
-import { SITE, withBase } from '../../lib/site';
+import OfficeCall from '../../components/OfficeCall.astro';
 import ServiceTimes from '../../components/ServiceTimes.astro';
-
-const description =
-  'Plan a visit to Trinity and find church contact information.';
+import ServiceLocations from '../../components/ServiceLocations.astro';
+import { SITE, withBase } from '../../lib/site';
 ---
-
-<BaseLayout brand="church" title="Plan a Visit" description={description} pathname="/visit/">
+<BaseLayout brand="church" title="Plan a Visit" description="Check Sunday times, get the church address and contact the office about your first visit." pathname="/visit/">
   <div class="wrap section prose">
     <h1>Plan a visit</h1>
-    <p class="lede">
-      Visiting a church for the first time can feel like a lot of unknowns. Here's everything up front —
-      and if you have a question we didn't answer, <a href={withBase('/contact/')}>call or write</a>.
-    </p>
-
-    <h2>Where to go</h2>
-    <p><strong>Church address:</strong> <a href={SITE.church.addressUrl}>{SITE.church.address}</a>. [[TODO: confirm entrance and parking]]</p>
-    <h2>Service times</h2>
-    <ServiceTimes />
-    <p><a href={withBase('/print/')}>Printable church visit handout</a></p>
-
-    <h2>What to expect</h2>
-    <p>
-      [[TODO: PASTOR-WRITTEN "what to expect in a Lutheran (WELS) service" explainer]]
-    </p>
-
-    <h2>Common questions</h2>
-    <details>
-      <summary>What should I wear?</summary>
-      <div><p>[[TODO: pastor-approved guidance]]</p></div>
-    </details>
-    <details>
-      <summary>How long is the service?</summary>
-      <div><p>[[TODO: confirm with Pastor Gorte]]</p></div>
-    </details>
-    <details>
-      <summary>Are kids welcome?</summary>
-      <div><p>[[TODO: pastor-approved welcome and Sunday school details]]</p></div>
-    </details>
-    <details>
-      <summary>Is there a nursery or parents' space?</summary>
-      <div><p>[[TODO: confirm nursery/parents' space availability and location]]</p></div>
-    </details>
-    <details>
-      <summary>Where do I park and which door do I use?</summary>
-      <div><p>[[TODO: confirm parking location and which entrance to use]]</p></div>
-    </details>
-    <details>
-      <summary>Is the building accessible?</summary>
-      <div><p>[[TODO: confirm accessibility details — entrances, restrooms, hearing assistance]]</p></div>
-    </details>
-    <details>
-      <summary>Do I have to be a member to attend Bible class?</summary>
-      <div><p>[[TODO: confirm with Pastor Gorte]]</p></div>
-    </details>
-    <details>
-      <summary>What about communion?</summary>
-      <div><p>[[TODO: pastor-written note on the Lord's Supper practice]]</p></div>
-    </details>
-
+    <ServiceTimes summary />
+    <p>Call to confirm the time and where to meet before you leave.</p>
+    <div class="btn-row">
+      <OfficeCall />
+      <a class="btn btn--ghost" href={withBase('/print/')}>Printable visit handout</a>
+    </div>
+    <ServiceLocations />
+    <h2>Church address</h2>
+    <p><a href={SITE.church.addressUrl}>{SITE.church.address}</a></p>
+    <p>For parking, an accessible entrance, hearing assistance or a place to care for a child, check with the office. This preview doesn’t confirm those details.</p>
+    <h2>Questions about your first Sunday?</h2>
+    {/* [[TODO: pastor-written / pastor-approved]] First visit, worship, children and communion guidance. */}
+    <p><a href={withBase('/about/pastor/')}>Ask Pastor Gorte</a> about the service, Sunday school, Bible class or communion.</p>
+    <p>You can also <a href={withBase('/worship/watch/')}>watch a service online</a>.</p>
     <FormBlock
       id="visit-form"
       heading="Let us know you're coming (optional)"
@@ -72,7 +34,8 @@ const description =
         { name: 'guests', label: 'How many people?', type: 'number' },
         { name: 'questions', label: 'Questions for us?', type: 'textarea' },
       ]}
-
-    />
+    >
+      <p slot="offline">To let us know you’re coming, <a href={withBase('/contact/')}>contact the church office</a>.</p>
+    </FormBlock>
   </div>
 </BaseLayout>
